@@ -82,12 +82,13 @@ main{flex:1;min-height:0}
 .view.eltern.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .elzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .elzeile h2{margin:0 auto 0 0;font-size:24px}
-.elgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;overflow:auto;align-content:start;min-height:0;flex:1}
-.ek{border:2px solid var(--line);border-radius:14px;padding:6px 8px;display:flex;align-items:center;gap:6px;background:var(--card)}
+.elgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;overflow:auto;align-content:start;min-height:0;flex:1}
+.ek{border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.ekk{display:flex;gap:8px}
 .ek.hat{border-color:var(--gruen);background:#eefaf2}
-.ek .nm{flex:1;font-size:22px;white-space:nowrap;overflow:hidden}
-.rk{width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.rk.auf{background:#e5484d;color:#fff}.rk.auf.an{animation:puls 1s infinite}
+.ek .nm{font-size:26px;white-space:nowrap;overflow:hidden}
+.rk{flex:1;height:48px;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-size:16px;font-weight:700}
+.rk.auf{background:#e5484d;color:#fff}.rk.auf.an{background:#23202a}.rk.auf.an{animation:puls 1s infinite}
 .rk.ab{background:var(--blauf);color:var(--ink)}.rk.ab:disabled{opacity:.3}
 .rk svg{width:22px;height:22px}
 @keyframes puls{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
@@ -98,7 +99,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.2</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.3</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -171,7 +172,7 @@ main{flex:1;min-height:0}
         </div>
         <button class="btn" id="elFertig">Fertig</button>
       </div>
-      <p class="hint" id="elHinweis">Roten Knopf tippen, kurz warten, deutlich sprechen – stoppt nach 4 Sekunden von selbst oder beim zweiten Tippen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
+      <p class="hint" id="elHinweis">„Aufnehmen“ tippen, sprechen, „Stopp“ tippen. Mit „Anhören“ prüfen, bei Bedarf neu aufnehmen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
     </div>
     <div class="panel"><div class="elgrid" id="elListe"></div><p class="foot" id="elStand"></p></div>
   </section>
@@ -270,12 +271,12 @@ const starteAufnahme=async(id,knopf)=>{
   rec.onstop=async()=>{
     knopf.classList.remove('an');
     const roh=new Blob(teile,{type:rec.mimeType||typ||'audio/mp4'});
-    let fertig;try{fertig=await aufbereiten(roh);}catch(e){if(e&&e.message==='leise'){meldung('Nichts gehört – bitte nochmal.');return;}fertig=roh;}
+    let fertig;try{fertig=await aufbereiten(roh);}catch(e){if(e&&e.message==='leise'){meldung('Nichts gehört – bitte nochmal.');zeigeEltern();return;}fertig=roh;}
     await dbPut(id,fertig);HAT.add(id);zeigeEltern();aktualisiereKnoepfe();
-    still();spiele(id);
+    meldung('Gespeichert – mit „Anhören“ prüfen.');
   };
   try{rec.start();}catch(e){meldung('Aufnahme startet nicht ('+((e&&e.name)||'?')+')');mikroAus();return;}
-  knopf.classList.add('an');recZeit=setTimeout(stoppeAufnahme,4000);
+  knopf.classList.add('an');knopf.innerHTML=IK_STOP+'<span>Stopp</span>';recZeit=setTimeout(stoppeAufnahme,20000);
 };
 
 /* ---------- Nachspur-Feld mit vier Schullinien ---------- */
@@ -393,6 +394,7 @@ $('hoWahl').addEventListener('click',async e=>{
 
 /* ---------- Eltern-Bereich ---------- */
 const IK_AUF='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>';
+const IK_STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const IK_AB='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const SILBEN=[...new Set([...MIT.flatMap(m=>VOK.flatMap(v=>[m.toLowerCase()+v,v+m.toLowerCase()])),...WOERTER.flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
 const LISTEN={
@@ -403,7 +405,7 @@ const LISTEN={
 let elArt='laut';
 const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
-  $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><button class="rk auf" data-auf="'+esc(x.id)+'" aria-label="'+esc(x.t)+' aufnehmen">'+IK_AUF+'</button><button class="rk ab" data-ab="'+esc(x.id)+'" aria-label="'+esc(x.t)+' anhören"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'</button></div>').join('');
+  $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   $('elStand').textContent=elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.';
 };
