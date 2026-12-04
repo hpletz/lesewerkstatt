@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Lesewerkstatt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Lesewerkstatt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff8ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a six-year-old: warm, bright, calm enough to concentrate
+   IDEA a school letter box: wooden-ish tiles to tap, vowels marked yellow like the "Piloten" on her school sheets
+   PICTURE the working thing itself: big letter, sound button, tracing pad with four school lines
+   COLOUR paper ground, ink, Piloten-yellow, letter-blue, coral for stars, green for right
+   TYPE Andika for everything (made for beginning readers); lowercase l drawn with a curved tail
+   LAYOUT one screen: tabs on top, picker left, big work panel right; portrait stacks picker over panel */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fff8ec;--card:#ffffff;--ink:#23202a;--soft:#6a6474;--line:#e6dccb;--gelb:#ffd23f;--blau:#2f6fd6;--blauf:#e8f0fd;--koralle:#ef5b3c;--gruen:#2f9e5f;--guide:#d9dfea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.3 "Andika","Comic Sans MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(20px,3vw,30px);line-height:1.05;margin-right:auto}
+nav{display:flex;gap:8px}
+.tab{font:inherit;font-size:22px;font-weight:700;min-width:64px;height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--blau);border-color:var(--blau);color:#fff}
+.tab svg{width:26px;height:26px}
+main{flex:1;min-height:0}
+.view{height:100%;display:none;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+.view.on{display:grid}
+@media(orientation:portrait),(max-width:760px){.view{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+@media(orientation:portrait),(max-width:760px){.grid.bu{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.tile{font:inherit;font-size:clamp(26px,4.2vw,44px);border-radius:16px;border:2px solid var(--line);background:var(--blauf);color:var(--ink);min-height:64px;aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;gap:.15em;cursor:pointer}
+@media(orientation:portrait),(max-width:760px){.grid.bu .tile{font-size:clamp(18px,3.6vw,32px);aspect-ratio:.9;min-height:56px}}
+.tile.v{background:#fff3c4;color:#23202a}
+.tile[aria-pressed=true]{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
+.lg{height:.74em;width:.32em;vertical-align:baseline;overflow:visible;flex:none}
+.gi{height:.68em;width:.26em;vertical-align:baseline;overflow:visible;flex:none}
+.p{background:linear-gradient(transparent 50%,rgba(255,210,63,.8) 50%,rgba(255,210,63,.8) 80%,transparent 80%)}
+.big{font-size:clamp(64px,11vw,120px);line-height:1;text-align:center;font-weight:400}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{font:inherit;font-size:20px;font-weight:700;height:56px;padding:0 20px;border-radius:16px;border:0;background:var(--blau);color:#fff;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.btn.leise{background:var(--blauf);color:var(--ink);border:2px solid var(--line)}
+.btn svg{width:26px;height:26px;flex:none}
+.btn:active,.tile:active,.tab:active{transform:scale(.96)}
+.pad{position:relative;flex:1;min-height:150px;border-radius:16px;border:2px dashed var(--line);overflow:hidden;touch-action:none;background:var(--card)}
+.pad .lin{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--guide)}
+.pad .mid{position:absolute;left:0;right:0;background:color-mix(in srgb,var(--blau) 7%,transparent)}
+.pad .gd{position:absolute;left:0;right:0;text-align:center;color:var(--guide);white-space:nowrap;pointer-events:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:15px;color:var(--soft);text-align:center;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-content:start;overflow:auto}
+.chip{font:inherit;font-size:22px;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
+.bogen{display:inline-flex;gap:.08em}
+.bogen>span{display:inline-block;padding:0 .04em .12em;border-bottom:.06em solid var(--koralle);border-radius:0 0 .5em .5em}
+.lab{font-size:15px;color:var(--soft);margin:0}
+.kast{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kast.vok{grid-template-columns:repeat(5,minmax(0,1fr))}
+.paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-height:0}
+.karte{font:inherit;border-radius:18px;border:2px solid var(--line);background:var(--blauf);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:8px}
+.karte .big{font-size:clamp(56px,9vw,104px)}
+.sterne{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:34px}
+.sterne svg{width:30px;height:30px}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.wahl .tile{aspect-ratio:auto;font-size:clamp(56px,10vw,110px)}
+.wahl .tile.ok{background:#c9f0d8;border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen)}
+.wahl .tile.no{animation:wackel .4s}
+@keyframes wackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){.wahl .tile.no{animation:none;opacity:.5}}
+.hoer{height:72px;font-size:24px;align-self:center}
+.foot{font-size:13px;color:var(--soft);margin:0;text-align:center}
+.tab.eltern{min-width:52px;padding:0 10px;color:var(--soft)}
+.tab.eltern.halten{background:var(--blauf);border-color:var(--blau)}
+.view.eltern.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.elzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.elzeile h2{margin:0 auto 0 0;font-size:24px}
+.elgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;overflow:auto;align-content:start;min-height:0;flex:1}
+.ek{border:2px solid var(--line);border-radius:14px;padding:6px 8px;display:flex;align-items:center;gap:6px;background:var(--card)}
+.ek.hat{border-color:var(--gruen);background:#eefaf2}
+.ek .nm{flex:1;font-size:22px;white-space:nowrap;overflow:hidden}
+.rk{width:44px;height:44px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.rk.auf{background:#e5484d;color:#fff}.rk.auf.an{animation:puls 1s infinite}
+.rk.ab{background:var(--blauf);color:var(--ink)}.rk.ab:disabled{opacity:.3}
+.rk svg{width:22px;height:22px}
+@keyframes puls{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
+.meldung{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#23202a;color:#fff;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.meldung.an{opacity:1}
+.btn.fehlt{opacity:.45}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lesewerkstatt</h1>
+  <nav role="tablist" aria-label="Bereiche">
+    <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
+    <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
+    <button class="tab" role="tab" id="t-wo" aria-selected="false" aria-controls="v-wo">Mama</button>
+    <button class="tab" role="tab" id="t-ho" aria-selected="false" aria-controls="v-ho" aria-label="Hör-Spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 15a6 6 0 1 1 10-4.5c0 2.5-2 3.4-2.8 4.6-.8 1.2-.5 3.9-3.2 3.9"/><path d="M10 11a2 2 0 1 1 4 0"/></svg></button>
+  </nav>
+  <button class="tab eltern" id="t-el" aria-label="Eltern-Bereich: gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</header>
+
+<main>
+  <section class="view on" id="v-bu" role="tabpanel" aria-labelledby="t-bu">
+    <div class="panel"><div class="grid bu" id="buListe"></div></div>
+    <div class="panel">
+      <div class="big" id="buGross"></div>
+      <div class="row">
+        <button class="btn" id="buLaut"></button>
+        <button class="btn leise" id="buWort"></button>
+      </div>
+      <div class="pad" id="buPad"></div>
+      <div class="row"><button class="btn leise" id="buWeg">Löschen</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-si" role="tabpanel" aria-labelledby="t-si">
+    <div class="panel">
+      <p class="lab">Mitlaut</p><div class="kast" id="siMit"></div>
+      <p class="lab">Pilot</p><div class="kast vok" id="siVok"></div>
+      <p class="hint">Tippe einen Mitlaut und einen Piloten. Dann hör die Silbe – und rückwärts.</p>
+    </div>
+    <div class="panel">
+      <div class="paar">
+        <button class="karte" id="siVor"></button>
+        <button class="karte" id="siRueck"></button>
+      </div>
+      <div class="pad" id="siPad" style="flex:0 0 34%"></div>
+      <div class="row"><button class="btn leise" id="siWeg">Löschen</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-wo" role="tabpanel" aria-labelledby="t-wo">
+    <div class="panel"><div class="chips" id="woListe"></div></div>
+    <div class="panel">
+      <div class="big" id="woGross" style="font-size:clamp(52px,9vw,100px)"></div>
+      <div class="row">
+        <button class="btn" id="woSilben"></button>
+        <button class="btn leise" id="woGanz"></button>
+      </div>
+      <div class="pad" id="woPad"></div>
+      <div class="row"><button class="btn leise" id="woWeg">Löschen</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-ho" role="tabpanel" aria-labelledby="t-ho">
+    <div class="panel">
+      <button class="btn hoer" id="hoAb"></button>
+      <p class="hint">Hör gut zu. Welcher Buchstabe war das?</p>
+      <div class="sterne" id="hoSterne" aria-live="polite"></div>
+      <p class="foot" id="hoZahl"></p>
+    </div>
+    <div class="panel"><div class="wahl" id="hoWahl"></div></div>
+  </section>
+  <section class="view eltern" id="v-el" aria-label="Eltern-Bereich">
+    <div class="panel elkopf">
+      <div class="elzeile">
+        <h2>Aufnehmen</h2>
+        <div class="row" role="tablist">
+          <button class="chip" id="el-laut" aria-pressed="true">Laute</button>
+          <button class="chip" id="el-silbe" aria-pressed="false">Silben</button>
+          <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
+        </div>
+        <button class="btn" id="elFertig">Fertig</button>
+      </div>
+      <p class="hint" id="elHinweis">Roten Knopf tippen, kurz warten, deutlich sprechen – stoppt nach 4 Sekunden von selbst oder beim zweiten Tippen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
+    </div>
+    <div class="panel"><div class="elgrid" id="elListe"></div><p class="foot" id="elStand"></p></div>
+  </section>
+</main>
+<div class="meldung" id="meldung" role="status" aria-live="polite"></div>
+
+<script>
+{
+const IKON_LAUT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const IKON_STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const L_SVG='<svg class="lg" viewBox="0 0 32 100" role="img" aria-label="l"><path d="M11,4V68Q11,96 30,89" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/></svg>';
+const I_SVG='<svg class="gi" viewBox="0 0 26 100" role="img" aria-label="I"><path d="M13,6V94" fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"/></svg>';
+
+/* Buchstaben in Schul-Reihenfolge; v = Selbstlaut (Pilot) */
+const BU=[
+ {g:'I',k:'i',v:1,w:'Ilse'},{g:'O',k:'o',v:1,w:'Oma'},{g:'U',k:'u',v:1,w:'Uli'},
+ {g:'A',k:'a',v:1,w:'Alma'},{g:'E',k:'e',v:1,w:'Emil'},{g:'M',k:'m',w:'Mama'},
+ {g:'L',k:'l',w:'Lama'},{g:'S',k:'s',w:'Salami'},{g:'W',k:'w',w:'Wal'}];
+const MIT=['M','L','S','W'],VOK=['a','e','i','o','u'];
+const WOERTER=['Il-se','U-li','Al-ma','Ma-ma','O-ma','O-mi','Mi-a','A-mi','La-ma','Li-mo','li-la','Li-sa','Su-si','Sa-la-mi','ma-le','le-se','al-so','Wal','Wol-le','Wel-le','Wil-ma','E-sel','E-mil','Em-ma','Ses-sel','Ich','mag','und','im','am','um'];
+const VERWECHSEL={L:['S','M'],S:['L','M'],M:['W','L','A'],W:['M','L'],A:['E','M'],E:['I','A'],I:['E','L'],O:['U','A'],U:['O','W']};
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Text mit Bogen-l und gelben Piloten */
+const schrift=(s,piloten)=>[...s].map(c=>{
+  const e=c==='l'?L_SVG:c==='I'?I_SVG:esc(c);
+  return piloten&&/[aeiouAEIOU]/.test(c)?'<span class="p">'+e+'</span>':e;
+}).join('');
+
+/* ---------- Ton: eigene Aufnahmen (IndexedDB), sonst iPad-Stimme ---------- */
+const meldung=t=>{const m=$('meldung');m.textContent=t;m.classList.add('an');clearTimeout(meldung.z);meldung.z=setTimeout(()=>m.classList.remove('an'),2600);};
+const DB=new Promise((ok,nein)=>{try{const r=indexedDB.open('lesewerkstatt',1);r.onupgradeneeded=()=>r.result.createObjectStore('ton');r.onsuccess=()=>ok(r.result);r.onerror=()=>nein(r.error);}catch(e){nein(e);}});
+const tx=(modus,f)=>DB.then(d=>new Promise((ok,nein)=>{const t=d.transaction('ton',modus),st=t.objectStore('ton'),q=f(st);t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>nein(t.error);})).catch(()=>null);
+const dbGet=k=>tx('readonly',st=>st.get(k));
+const dbPut=(k,v)=>tx('readwrite',st=>st.put(v,k));
+const dbKeys=()=>tx('readonly',st=>st.getAllKeys());
+const HAT=new Set();
+const geladen=dbKeys().then(k=>{(k||[]).forEach(x=>HAT.add(x));});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+
+let stimme=null;
+const waehleStimme=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));stimme=v.find(x=>/Anna|Petra|Helena|Marlene/i.test(x.name))||v[0]||null;}catch(e){}};
+try{waehleStimme();speechSynthesis.onvoiceschanged=waehleStimme;}catch(e){}
+let frei=false;
+const freischalten=()=>{if(frei)return;frei=true;try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}};
+document.addEventListener('touchend',freischalten,{capture:true});
+document.addEventListener('click',freischalten,{capture:true});
+const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=rate;u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000);}catch(e){res();}});
+let laeuft=null;
+const still=()=>{try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}try{if(laeuft){laeuft.pause();laeuft=null;}}catch(e){}};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+/* Spielt die Aufnahme zu id; sonst ersatz per Stimme; ohne ersatz: Hinweis */
+const spiele=async(id,ersatz,rate=.65)=>{
+  const blob=await dbGet(id);
+  if(blob){return new Promise(res=>{const u=URL.createObjectURL(blob),a=new Audio(u);laeuft=a;const fertig=()=>{URL.revokeObjectURL(u);res();};a.onended=fertig;a.onerror=fertig;const p=a.play();if(p&&p.catch)p.catch(fertig);setTimeout(res,6000);});}
+  if(ersatz)return sprich(ersatz,rate);
+  meldung('Dieser Laut ist noch nicht aufgenommen.');
+};
+const kSilbe=t=>'silbe:'+t.toLowerCase(),kWort=t=>'wort:'+t.replace(/-/g,'');
+const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
+
+/* ---------- Aufnehmen ---------- */
+let strom=null,rec=null,recId=null,recKnopf=null,recZeit=null;
+const mikroAus=()=>{try{strom&&strom.getTracks().forEach(t=>t.stop());}catch(e){}strom=null;};
+const alsWav=(d,sr)=>{const n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),st=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i));};
+  st(0,'RIFF');v.setUint32(4,36+n*2,true);st(8,'WAVE');st(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);st(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([ab],{type:'audio/wav'});};
+let dctx=null;
+/* Stille vorne/hinten abschneiden, Lautstärke angleichen */
+const aufbereiten=async blob=>{
+  if(!dctx){const A=window.AudioContext||window.webkitAudioContext;dctx=new A();}
+  const ab=await blob.arrayBuffer();
+  const buf=await new Promise((ok,nein)=>{const p=dctx.decodeAudioData(ab,ok,nein);if(p&&p.then)p.then(ok,nein);});
+  const d=buf.getChannelData(0),sr=buf.sampleRate;let max=0;for(let i=0;i<d.length;i++)max=Math.max(max,Math.abs(d[i]));
+  if(max<0.01)throw new Error('leise');
+  const sw=max*.08,rand=Math.floor(sr*.08);let a=0,e=d.length-1;while(a<e&&Math.abs(d[a])<sw)a++;while(e>a&&Math.abs(d[e])<sw)e--;
+  a=Math.max(0,a-rand);e=Math.min(d.length,e+rand*2);
+  const out=new Float32Array(e-a),k=.9/max,f=Math.floor(sr*.015);
+  for(let i=0;i<out.length;i++){let g=k;if(i<f)g*=i/f;if(i>out.length-f)g*=(out.length-i)/f;out[i]=d[a+i]*g;}
+  return alsWav(out,sr);
+};
+const stoppeAufnahme=()=>{clearTimeout(recZeit);try{rec&&rec.state==='recording'&&rec.stop();}catch(e){}};
+const starteAufnahme=async(id,knopf)=>{
+  if(rec&&rec.state==='recording'){const war=recId;stoppeAufnahme();if(war===id)return;}
+  still();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){meldung('Aufnehmen geht hier nicht. Bitte die App vom Home-Bildschirm öffnen.');return;}
+  try{if(!strom)strom=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});}
+  catch(e){meldung('Kein Zugriff aufs Mikrofon. Bitte in den Einstellungen erlauben.');return;}
+  const typ=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+  const teile=[];rec=new MediaRecorder(strom,typ?{mimeType:typ}:undefined);recId=id;recKnopf=knopf;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)teile.push(e.data);};
+  rec.onstop=async()=>{
+    knopf.classList.remove('an');
+    const roh=new Blob(teile,{type:rec.mimeType||typ||'audio/mp4'});
+    let fertig;try{fertig=await aufbereiten(roh);}catch(e){if(e&&e.message==='leise'){meldung('Nichts gehört – bitte nochmal.');return;}fertig=roh;}
+    await dbPut(id,fertig);HAT.add(id);zeigeEltern();aktualisiereKnoepfe();
+    still();spiele(id);
+  };
+  knopf.classList.add('an');rec.start();recZeit=setTimeout(stoppeAufnahme,4000);
+};
+
+/* ---------- Nachspur-Feld mit vier Schullinien ---------- */
+const nachspur=(el)=>{
+  el.innerHTML='<div class="mid"></div><div class="lin"></div><div class="lin"></div><div class="lin"></div><div class="lin"></div><div class="gd"></div><canvas aria-label="Hier mit dem Finger schreiben"></canvas>';
+  const cv=el.querySelector('canvas'),g=cv.getContext('2d'),gd=el.querySelector('.gd'),lin=el.querySelectorAll('.lin'),mid=el.querySelector('.mid');
+  let striche=[],aktiv=null,text='';
+  const male=()=>{
+    const r=el.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+    cv.width=r.width*dpr;cv.height=r.height*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    g.font='100px Andika, sans-serif';
+    const m=g.measureText('x'),xr=(m.actualBoundingBoxAscent||50)/100,asc=(m.fontBoundingBoxAscent||95)/100,desc=(m.fontBoundingBoxDescent||28)/100;
+    const tw=Math.max(.6,g.measureText(text||'x').width/100);
+    const F=Math.max(0,Math.min(r.height/3.4/xr,r.width*.9/tw)),zone=F*xr,top=(r.height-zone*3)/2;
+    [0,1,2,3].forEach(i=>{lin[i].style.top=(top+zone*i)+'px';});
+    mid.style.top=(top+zone)+'px';mid.style.height=zone+'px';
+    gd.style.fontSize=F+'px';gd.style.top=(top+zone*2-asc*F)+'px';gd.style.height=((asc+desc)*F)+'px';gd.style.lineHeight=((asc+desc)*F)+'px';
+    g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(6,zone*.18);g.strokeStyle='#2f6fd6';
+    striche.forEach(s=>{g.beginPath();s.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();});
+  };
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);aktiv=[pos(e)];striche.push(aktiv);male();});
+  cv.addEventListener('pointermove',e=>{if(!aktiv)return;aktiv.push(pos(e));const n=aktiv.length;g.beginPath();g.moveTo(...aktiv[n-2]);g.lineTo(...aktiv[n-1]);g.stroke();});
+  const ende=()=>{aktiv=null;};cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+  const ro=new ResizeObserver(male);ro.observe(el);
+  try{document.fonts.ready.then(male);}catch(e){}
+  return{vorlage(t){text=t;gd.innerHTML=schrift(t,false);striche=[];male();},leeren(){striche=[];male();}};
+};
+
+/* ---------- Bereich 1: Buchstaben ---------- */
+const buPad=nachspur($('buPad'));
+let buWahl=BU[0];
+$('buListe').innerHTML=BU.map((b,i)=>'<button class="tile'+(b.v?' v':'')+'" data-i="'+i+'" aria-pressed="false"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
+const zeigeBu=(b,anhoeren)=>{
+  buWahl=b;
+  document.querySelectorAll('#buListe .tile').forEach(t=>t.setAttribute('aria-pressed',BU[t.dataset.i]===b));
+  $('buGross').innerHTML=schrift(b.g+' '+b.k,b.v);
+  $('buLaut').innerHTML=IKON_LAUT+'<span>'+(b.v?schrift(b.k,true):schrift(b.k+b.k+b.k,false))+'</span>';
+  $('buWort').innerHTML=IKON_LAUT+'<span>'+schrift(b.w,true)+'</span>';
+  buPad.vorlage(b.g+b.k);
+  try{aktualisiereKnoepfe();}catch(e){}
+  if(anhoeren)laut(b);
+};
+$('buListe').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)zeigeBu(BU[t.dataset.i],true);});
+$('buLaut').addEventListener('click',()=>laut(buWahl));
+$('buWort').addEventListener('click',()=>{still();spiele(kWort(buWahl.w),buWahl.w,.7);});
+$('buWeg').addEventListener('click',()=>buPad.leeren());
+
+/* ---------- Bereich 2: Silben-Baukasten ---------- */
+const siPad=nachspur($('siPad'));
+let siM='M',siV='a';
+$('siMit').innerHTML=MIT.map(m=>'<button class="tile" data-m="'+m+'" aria-pressed="false"><span>'+schrift(m.toLowerCase(),false)+'</span></button>').join('');
+$('siVok').innerHTML=VOK.map(v=>'<button class="tile v" data-v="'+v+'" aria-pressed="false">'+v+'</button>').join('');
+const zeigeSi=(hoeren)=>{
+  document.querySelectorAll('#siMit .tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.m===siM));
+  document.querySelectorAll('#siVok .tile').forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===siV));
+  const vor=siM.toLowerCase()+siV,rueck=siV+siM.toLowerCase();
+  $('siVor').innerHTML='<span class="big">'+schrift(vor,true)+'</span>'+IKON_LAUT.replace('<svg','<svg width="30" height="30"');
+  $('siRueck').innerHTML='<span class="big">'+schrift(rueck,true)+'</span>'+IKON_LAUT.replace('<svg','<svg width="30" height="30"');
+  $('siVor').setAttribute('aria-label','Silbe '+vor+' anhören');$('siRueck').setAttribute('aria-label','Silbe '+rueck+' anhören');
+  siPad.vorlage(vor);
+  if(hoeren){still();spiele(kSilbe(vor),vor);}
+};
+$('siMit').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siM=t.dataset.m;zeigeSi(false);laut(BU.find(b=>b.g===siM));});
+$('siVok').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siV=t.dataset.v;zeigeSi(true);});
+$('siVor').addEventListener('click',()=>{still();const t=siM.toLowerCase()+siV;spiele(kSilbe(t),t);});
+$('siRueck').addEventListener('click',()=>{still();const t=siV+siM.toLowerCase();spiele(kSilbe(t),t);});
+$('siWeg').addEventListener('click',()=>siPad.leeren());
+
+/* ---------- Bereich 3: Lernwörter ---------- */
+const woPad=nachspur($('woPad'));
+let woWahl=WOERTER[0];
+$('woListe').innerHTML=WOERTER.map((w,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+schrift(w.replace(/-/g,''),false)+'</button>').join('');
+const zeigeWo=(w,hoeren)=>{
+  woWahl=w;const ganz=w.replace(/-/g,''),silben=w.split('-');
+  document.querySelectorAll('#woListe .chip').forEach(c=>c.setAttribute('aria-pressed',WOERTER[c.dataset.i]===w));
+  $('woGross').innerHTML='<span class="bogen">'+silben.map(s=>'<span>'+schrift(s,true)+'</span>').join('')+'</span>';
+  $('woSilben').innerHTML=IKON_LAUT+'<span>'+silben.map(s=>schrift(s,false)).join(' – ')+'</span>';
+  $('woGanz').innerHTML=IKON_LAUT+'<span>'+schrift(ganz,false)+'</span>';
+  woPad.vorlage(ganz);
+  if(hoeren){still();spiele(kWort(ganz),ganz,.7);}
+};
+$('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)zeigeWo(WOERTER[c.dataset.i],true);});
+$('woSilben').addEventListener('click',async()=>{still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);});
+$('woGanz').addEventListener('click',()=>{still();spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);});
+$('woWeg').addEventListener('click',()=>woPad.leeren());
+
+/* ---------- Bereich 4: Hör-Spiel ---------- */
+let ziel=null,sterne=0,runden=0,sperre=false;
+const mische=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const hatTon=b=>b.v||HAT.has('laut:'+b.g);
+const neueRunde=()=>{
+  const pool=BU.filter(hatTon),vorher=ziel;
+  do{ziel=pool[Math.floor(Math.random()*pool.length)];}while(ziel===vorher&&pool.length>1);
+  let andere=VERWECHSEL[ziel.g].map(g=>BU.find(b=>b.g===g)).filter(hatTon);
+  andere=mische(andere).slice(0,2);
+  mische(pool.filter(b=>b!==ziel&&!andere.includes(b))).forEach(b=>{if(andere.length<2)andere.push(b);});
+  const wahl=mische([ziel,...andere]);
+  $('hoWahl').innerHTML=wahl.map(b=>'<button class="tile'+(b.v?' v':'')+'" data-g="'+b.g+'"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
+  sperre=false;
+};
+const zeigeSterne=()=>{$('hoSterne').innerHTML=IKON_STERN.repeat(sterne%10||(sterne?10:0));$('hoZahl').textContent=sterne?sterne+' Sterne':'';};
+$('hoAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
+$('hoAb').addEventListener('click',()=>laut(ziel));
+$('hoWahl').addEventListener('click',async e=>{
+  const t=e.target.closest('.tile');if(!t||sperre)return;
+  if(t.dataset.g===ziel.g){
+    sperre=true;t.classList.add('ok');sterne++;runden++;zeigeSterne();
+    still();await spiele('wort:super','Super!',.9);await pause(400);neueRunde();await pause(300);laut(ziel);
+  }else{
+    t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
+    still();await pause(200);laut(ziel);
+  }
+});
+
+/* ---------- Eltern-Bereich ---------- */
+const IK_AUF='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>';
+const IK_AB='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const SILBEN=[...new Set([...MIT.flatMap(m=>VOK.flatMap(v=>[m.toLowerCase()+v,v+m.toLowerCase()])),...WOERTER.flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
+const LISTEN={
+  laut:()=>BU.map(b=>({id:'laut:'+b.g,t:b.v?b.k:b.k+b.k+b.k})),
+  silbe:()=>SILBEN.map(x=>({id:kSilbe(x),t:x})),
+  wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),{id:'wort:super',t:'Super!'}],
+};
+let elArt='laut';
+const zeigeEltern=()=>{
+  const l=LISTEN[elArt]();
+  $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><button class="rk auf" data-auf="'+esc(x.id)+'" aria-label="'+esc(x.t)+' aufnehmen">'+IK_AUF+'</button><button class="rk ab" data-ab="'+esc(x.id)+'" aria-label="'+esc(x.t)+' anhören"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'</button></div>').join('');
+  ['laut','silbe','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
+  $('elStand').textContent=elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.';
+};
+$('elListe').addEventListener('click',e=>{
+  const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
+  if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
+});
+['laut','silbe','wort'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+const aktualisiereKnoepfe=()=>{$('buLaut').classList.toggle('fehlt',!hatTon(buWahl));};
+
+/* ---------- Reiter ---------- */
+const reiter=['bu','si','wo','ho','el'];
+const zeige=r=>{
+  reiter.forEach(x=>{if(x!=='el')$('t-'+x).setAttribute('aria-selected',x===r);$('v-'+x).classList.toggle('on',x===r);});
+  still();if(r!=='el'){stoppeAufnahme();mikroAus();}
+  if(r==='ho')neueRunde();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
+};
+['bu','si','wo','ho'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+$('elFertig').addEventListener('click',()=>zeige('bu'));
+/* Eltern-Knopf: 2 Sekunden gedrückt halten */
+{let z=null;const el=$('t-el');
+ const los=e=>{e.preventDefault();el.classList.add('halten');z=setTimeout(()=>{el.classList.remove('halten');zeige('el');},1500);};
+ const ab=()=>{if(z){clearTimeout(z);z=null;if(el.classList.contains('halten'))meldung('Für Eltern: Knopf gedrückt halten.');}el.classList.remove('halten');};
+ el.addEventListener('pointerdown',los);el.addEventListener('pointerup',ab);el.addEventListener('pointerleave',ab);el.addEventListener('pointercancel',ab);
+ el.addEventListener('contextmenu',e=>e.preventDefault());}
+
+zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');}catch(e){}
+geladen.then(()=>{neueRunde();aktualisiereKnoepfe();if(!BU.some(b=>!b.v&&HAT.has('laut:'+b.g)))meldung('Tipp für Eltern: Mikrofon-Knopf oben rechts gedrückt halten und die Laute aufnehmen.');});
+}
+</script>
+</body>
+</html>
