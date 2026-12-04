@@ -95,11 +95,12 @@ main{flex:1;min-height:0}
 .meldung{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#23202a;color:#fff;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .meldung.an{opacity:1}
 .btn.fehlt{opacity:.45}
+.btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.6</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.7</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -115,7 +116,7 @@ main{flex:1;min-height:0}
     <div class="panel">
       <div class="big" id="buGross"></div>
       <div class="row">
-        <button class="btn" id="buLaut"></button>
+        <button class="btn leise" id="buLaut"></button>
         <button class="btn leise" id="buWort"></button>
       </div>
       <div class="pad" id="buPad"></div>
@@ -144,7 +145,7 @@ main{flex:1;min-height:0}
     <div class="panel">
       <div class="big" id="woGross" style="font-size:clamp(52px,9vw,100px)"></div>
       <div class="row">
-        <button class="btn" id="woSilben"></button>
+        <button class="btn leise" id="woSilben"></button>
         <button class="btn leise" id="woGanz"></button>
       </div>
       <div class="pad" id="woPad"></div>
@@ -246,6 +247,8 @@ const spiele=async(id,ersatz,rate=.65)=>{
   if(ersatz)return sprich(ersatz,rate);
   meldung(HAT.has(id)?'Aufnahme lässt sich nicht abspielen – bitte neu aufnehmen.':'Dieser Laut ist noch nicht aufgenommen.');
 };
+/* Knopf leuchtet blau, solange der Ton läuft */
+const licht=(k,p)=>{k.classList.add('spielt');Promise.resolve(p).finally(()=>k.classList.remove('spielt'));};
 const kSilbe=t=>'silbe:'+t.toLowerCase(),kWort=t=>'wort:'+t.replace(/-/g,'');
 const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
 
@@ -335,8 +338,8 @@ const zeigeBu=(b,anhoeren)=>{
   if(anhoeren)laut(b);
 };
 $('buListe').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)zeigeBu(BU[t.dataset.i],true);});
-$('buLaut').addEventListener('click',()=>laut(buWahl));
-$('buWort').addEventListener('click',()=>{still();spiele(kWort(buWahl.w),buWahl.w,.7);});
+$('buLaut').addEventListener('click',e=>licht(e.currentTarget,laut(buWahl)));
+$('buWort').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(buWahl.w),buWahl.w,.7));});
 $('buWeg').addEventListener('click',()=>buPad.leeren());
 
 /* ---------- Bereich 2: Silben-Baukasten ---------- */
@@ -356,8 +359,8 @@ const zeigeSi=(hoeren)=>{
 };
 $('siMit').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siM=t.dataset.m;zeigeSi(false);laut(BU.find(b=>b.g===siM));});
 $('siVok').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siV=t.dataset.v;zeigeSi(true);});
-$('siVor').addEventListener('click',()=>{still();const t=siM.toLowerCase()+siV;spiele(kSilbe(t),t);});
-$('siRueck').addEventListener('click',()=>{still();const t=siV+siM.toLowerCase();spiele(kSilbe(t),t);});
+$('siVor').addEventListener('click',e=>{still();const t=siM.toLowerCase()+siV;licht(e.currentTarget,spiele(kSilbe(t),t));});
+$('siRueck').addEventListener('click',e=>{still();const t=siV+siM.toLowerCase();licht(e.currentTarget,spiele(kSilbe(t),t));});
 $('siWeg').addEventListener('click',()=>siPad.leeren());
 
 /* ---------- Bereich 3: Lernwörter ---------- */
@@ -374,8 +377,8 @@ const zeigeWo=(w,hoeren)=>{
   if(hoeren){still();spiele(kWort(ganz),ganz,.7);}
 };
 $('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)zeigeWo(WOERTER[c.dataset.i],true);});
-$('woSilben').addEventListener('click',async()=>{still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);});
-$('woGanz').addEventListener('click',()=>{still();spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);});
+$('woSilben').addEventListener('click',async e=>{const k=e.currentTarget;k.classList.add('spielt');still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);k.classList.remove('spielt');});
+$('woGanz').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7));});
 $('woWeg').addEventListener('click',()=>woPad.leeren());
 
 /* ---------- Bereich 4: Hör-Spiel ---------- */
