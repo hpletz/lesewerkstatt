@@ -100,7 +100,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.8</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.9</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -171,6 +171,9 @@ main{flex:1;min-height:0}
           <button class="chip" id="el-silbe" aria-pressed="false">Silben</button>
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
         </div>
+        <button class="btn leise" id="elSichern">Sichern</button>
+        <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
+        <input type="file" id="elDatei" accept=".json,application/json" hidden>
         <button class="btn" id="elFertig">Fertig</button>
       </div>
       <p class="hint" id="elHinweis">„Aufnehmen“ tippen, sprechen, „Stopp“ tippen. Mit „Anhören“ prüfen, bei Bedarf neu aufnehmen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
@@ -213,7 +216,7 @@ const dbPut=(k,v)=>tx('readwrite',st=>st.put(v,k));
 const dbKeys=()=>tx('readonly',st=>st.getAllKeys());
 const HAT=new Set();
 const geladen=dbKeys().then(k=>{(k||[]).forEach(x=>HAT.add(x));});
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+let dauerhaft=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(v=>{dauerhaft=!!v;});}catch(e){}
 
 let stimme=null;
 const waehleStimme=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));stimme=v.find(x=>/Anna|Petra|Helena|Marlene/i.test(x.name))||v[0]||null;}catch(e){}};
@@ -424,13 +427,31 @@ const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
   $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
-  $('elStand').textContent=(elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–');
+  $('elStand').textContent=(elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
 };
 $('elListe').addEventListener('click',e=>{
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
 });
 ['laut','silbe','wort'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+/* Sichern: alle Aufnahmen in eine Datei; Laden: Datei zurückspielen */
+const b64=ab=>{const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const ausB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
+$('elSichern').addEventListener('click',async()=>{
+  const daten={app:'lesewerkstatt',stand:new Date().toLocaleString('de-AT'),ton:{}};
+  for(const id of HAT){const ab=await alsAB(await dbGet(id));if(ab)daten.ton[id]=b64(ab);}
+  const n=Object.keys(daten.ton).length;if(!n){meldung('Noch nichts aufgenommen.');return;}
+  const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei],title:'Lesewerkstatt Aufnahmen'});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(datei);a.download=datei.name;document.body.appendChild(a);a.click();a.remove();meldung(n+' Aufnahmen gesichert.');
+});
+$('elDatei').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
+    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    zeigeEltern();aktualisiereKnoepfe();meldung(n+' Aufnahmen geladen.');
+  }catch(x){meldung('Diese Datei passt nicht.');}
+});
 const aktualisiereKnoepfe=()=>{$('buLaut').classList.toggle('fehlt',!hatTon(buWahl));};
 
 /* ---------- Reiter ---------- */
