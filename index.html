@@ -99,7 +99,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.5</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.6</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -219,7 +219,8 @@ const waehleStimme=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^de/i
 try{waehleStimme();speechSynthesis.onvoiceschanged=waehleStimme;}catch(e){}
 let frei=false;
 let dctx=null;
-const ctxHol=()=>{if(!dctx){const A=window.AudioContext||window.webkitAudioContext;dctx=new A();}if(dctx.state!=='running'){try{dctx.resume();}catch(e){}}return dctx;};
+const sitzung=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t;}catch(e){}};
+const ctxHol=()=>{if(!strom)sitzung('playback');if(!dctx){const A=window.AudioContext||window.webkitAudioContext;dctx=new A();}if(dctx.state!=='running'){try{dctx.resume();}catch(e){}}return dctx;};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dctx&&dctx.state!=='running'){try{dctx.resume();}catch(e){}}});
 const freischalten=()=>{try{ctxHol();}catch(e){}if(frei)return;frei=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}};
 document.addEventListener('touchend',freischalten,{capture:true});
@@ -250,7 +251,7 @@ const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
 
 /* ---------- Aufnehmen ---------- */
 let strom=null,rec=null,recId=null,recKnopf=null,recZeit=null;
-const mikroAus=()=>{try{strom&&strom.getTracks().forEach(t=>t.stop());}catch(e){}strom=null;};
+const mikroAus=()=>{try{strom&&strom.getTracks().forEach(t=>t.stop());}catch(e){}strom=null;sitzung('playback');};
 const alsWav=(d,sr)=>{const n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),st=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i));};
   st(0,'RIFF');v.setUint32(4,36+n*2,true);st(8,'WAVE');st(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);st(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([ab],{type:'audio/wav'});};
@@ -273,6 +274,7 @@ const starteAufnahme=async(id,knopf)=>{
   if(rec&&rec.state==='recording'){const war=recId;stoppeAufnahme();if(war===id)return;}
   still();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){meldung('Aufnehmen geht hier nicht. Bitte die App vom Home-Bildschirm öffnen.');return;}
+  sitzung('play-and-record');
   if(!strom){
     try{strom=await navigator.mediaDevices.getUserMedia({audio:true});}
     catch(e){meldung('Kein Zugriff aufs Mikrofon ('+((e&&e.name)||'?')+': '+((e&&e.message)||'')+')');return;}
