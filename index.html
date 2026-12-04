@@ -97,13 +97,14 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.btn.schlecht{background:#e5484d}
 .pad .gd.zeig{color:#8fd3a8}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.11</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.12</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -186,6 +187,7 @@ main{flex:1;min-height:0}
       </div>
       <div class="row" id="diKn2" hidden>
         <button class="btn gut" id="diRichtig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Richtig</span></button>
+        <button class="btn schlecht" id="diFalsch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Falsch</span></button>
         <button class="btn leise" id="diNochmal">Nochmal</button>
       </div>
     </div>
@@ -291,6 +293,12 @@ const spiele=async(id,ersatz,rate=.65)=>{
 };
 /* Knopf leuchtet blau, solange der Ton läuft */
 const licht=(k,p)=>{k.classList.add('spielt');Promise.resolve(p).finally(()=>k.classList.remove('spielt'));};
+/* Lob und Trost: eigene Aufnahme (lob:1 …) oder iPad-Stimme, zufällig */
+const LOB=['Super!','Spitze!','Toll gemacht!','Klasse!','Sehr gut!','Bravo!'];
+const TROST=['Schade!','Fast!','Nicht ganz.','Probier es nochmal!','Das schaffst du!'];
+const zufall=(liste,art)=>{const i=Math.floor(Math.random()*liste.length);return{id:art+':'+(i+1),t:liste[i]};};
+const lobe=()=>{const x=zufall(LOB,'lob');return spiele(x.id,x.t,.9);};
+const troeste=()=>{const x=zufall(TROST,'trost');return spiele(x.id,x.t,.85);};
 const kSilbe=t=>'silbe:'+t.toLowerCase(),kWort=t=>'wort:'+t.replace(/-/g,'');
 const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
 
@@ -444,10 +452,10 @@ $('hoWahl').addEventListener('click',async e=>{
   const t=e.target.closest('.tile');if(!t||sperre)return;
   if(t.dataset.g===ziel.g){
     sperre=true;t.classList.add('ok');sterne++;runden++;zeigeSterne();
-    still();await spiele('wort:super','Super!',.9);await pause(400);neueRunde();await pause(300);laut(ziel);
+    still();await lobe();await pause(400);neueRunde();await pause(300);laut(ziel);
   }else{
     t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
-    still();await pause(200);laut(ziel);
+    still();await troeste();await pause(200);laut(ziel);
   }
 });
 
@@ -459,7 +467,7 @@ const SILBEN=[...new Set([...HEFT_SILBEN,...MIT.flatMap(m=>VOK.flatMap(v=>[m.toL
 const LISTEN={
   laut:()=>BU.map(b=>({id:'laut:'+b.g,t:b.v?b.k:b.k+b.k+b.k})),
   silbe:()=>SILBEN.map(x=>({id:kSilbe(x),t:x})),
-  wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),{id:'wort:super',t:'Super!'}],
+  wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),...LOB.map((t,i)=>({id:'lob:'+(i+1),t})),...TROST.map((t,i)=>({id:'trost:'+(i+1),t}))],
 };
 let elArt='laut';
 const zeigeEltern=()=>{
@@ -487,7 +495,7 @@ $('elSichern').addEventListener('click',async()=>{
 $('elDatei').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
-    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
     zeigeEltern();aktualisiereKnoepfe();meldung(n+' Aufnahmen geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
@@ -517,7 +525,11 @@ $('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer(
 $('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
 $('diRichtig').addEventListener('click',async()=>{
   diKnoepfe(false);$('diKn1').hidden=true;diSterne++;zeigeDiSterne();
-  still();await spiele('wort:super','Super!',.9);await pause(300);neuesDiktat();await pause(300);diHoer();
+  still();await lobe();await pause(300);neuesDiktat();await pause(300);diHoer();
+});
+$('diFalsch').addEventListener('click',async()=>{
+  diPad.vorlage(diZiel.t,true);diKnoepfe(false);
+  still();await troeste();await pause(300);diHoer();
 });
 
 /* ---------- Reiter ---------- */
