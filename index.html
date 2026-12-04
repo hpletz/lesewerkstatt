@@ -56,8 +56,8 @@ main{flex:1;min-height:0}
 .pad .gd{position:absolute;left:0;right:0;text-align:center;color:var(--guide);white-space:nowrap;pointer-events:none}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%}
 .hint{font-size:15px;color:var(--soft);text-align:center;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;align-content:start;overflow:auto}
-.chip{font:inherit;font-size:22px;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:start;overflow:auto}
+.chip{font:inherit;font-size:20px;min-height:44px;padding:0 11px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
 .bogen{display:inline-flex;gap:.08em}
 .bogen>span{display:inline-block;padding:0 .04em .12em;border-bottom:.06em solid var(--koralle);border-radius:0 0 .5em .5em}
@@ -95,17 +95,21 @@ main{flex:1;min-height:0}
 .meldung{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#23202a;color:#fff;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .meldung.an{opacity:1}
 .btn.fehlt{opacity:.45}
+[hidden]{display:none!important}
+.btn.gut{background:var(--gruen)}
+.pad .gd.zeig{color:#8fd3a8}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.9</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.11</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
     <button class="tab" role="tab" id="t-wo" aria-selected="false" aria-controls="v-wo">Mama</button>
     <button class="tab" role="tab" id="t-ho" aria-selected="false" aria-controls="v-ho" aria-label="Hör-Spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 15a6 6 0 1 1 10-4.5c0 2.5-2 3.4-2.8 4.6-.8 1.2-.5 3.9-3.2 3.9"/><path d="M10 11a2 2 0 1 1 4 0"/></svg></button>
+    <button class="tab" role="tab" id="t-di" aria-selected="false" aria-controls="v-di" aria-label="Hör-Diktat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
   </nav>
   <button class="tab eltern" id="t-el" aria-label="Eltern-Bereich: gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 </header>
@@ -162,6 +166,30 @@ main{flex:1;min-height:0}
     </div>
     <div class="panel"><div class="wahl" id="hoWahl"></div></div>
   </section>
+  <section class="view" id="v-di" role="tabpanel" aria-labelledby="t-di">
+    <div class="panel">
+      <div class="row" id="diModus">
+        <button class="chip" data-m="bu" aria-pressed="true">A a</button>
+        <button class="chip" data-m="si" aria-pressed="false">ma</button>
+        <button class="chip" data-m="wo" aria-pressed="false">Mama</button>
+      </div>
+      <button class="btn hoer" id="diAb"></button>
+      <p class="hint">Hör gut zu und schreib es unten auf.</p>
+      <div class="sterne" id="diSterne" aria-live="polite"></div>
+      <p class="foot" id="diZahl"></p>
+    </div>
+    <div class="panel">
+      <div class="pad" id="diPad"></div>
+      <div class="row" id="diKn1">
+        <button class="btn leise" id="diWeg">Löschen</button>
+        <button class="btn" id="diZeig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Zeigen</span></button>
+      </div>
+      <div class="row" id="diKn2" hidden>
+        <button class="btn gut" id="diRichtig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Richtig</span></button>
+        <button class="btn leise" id="diNochmal">Nochmal</button>
+      </div>
+    </div>
+  </section>
   <section class="view eltern" id="v-el" aria-label="Eltern-Bereich">
     <div class="panel elkopf">
       <div class="elzeile">
@@ -196,7 +224,18 @@ const BU=[
  {g:'A',k:'a',v:1,w:'Alma'},{g:'E',k:'e',v:1,w:'Emil'},{g:'M',k:'m',w:'Mama'},
  {g:'L',k:'l',w:'Lama'},{g:'S',k:'s',w:'Salami'},{g:'W',k:'w',w:'Wal'}];
 const MIT=['M','L','S','W'],VOK=['a','e','i','o','u'];
-const WOERTER=['Il-se','U-li','Al-ma','Ma-ma','O-ma','O-mi','Mi-a','A-mi','La-ma','Li-mo','li-la','Li-sa','Su-si','Sa-la-mi','ma-le','le-se','al-so','Wal','Wol-le','Wel-le','Wil-ma','E-sel','E-mil','Em-ma','Ses-sel','Ich','mag','und','im','am','um'];
+/* Lernstoff aus den hochgeladenen Schulsachen – neue Hefte hier ergänzen */
+const WOERTER=[...new Set([
+ /* frühere Blätter */
+ 'Il-se','U-li','Al-ma','Ma-ma','O-ma','O-mi','Mi-a','A-mi','La-ma','Li-mo','li-la','Li-sa','Su-si','Sa-la-mi','ma-le','le-se','al-so','Wal','Wol-le','Wel-le','Wil-ma','E-sel','E-mil','Em-ma','Ses-sel','Ich','mag','und','im','am','um',
+ /* Schreibheft Dez. 2026: Wörter */
+ 'Ma-mi','Mi-mi','Mo-mo','E-mu','A-li','Le-o','Lo-la','Le-la','Lo-se','Wa-le','Am-sel','los','ist',
+ /* Schreibheft Dez. 2026: Silbenbogen-Übungswörter */
+ 'Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su'])];
+/* Silben und Piloten-Paare aus dem Heft */
+const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo'];
+/* Diktat-Silben: nur was im Heft steht oder in den Lernwörtern vorkommt */
+const DI_SILBEN=[...new Set([...HEFT_SILBEN,...WOERTER.filter(w=>w.includes('-')).flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
 const VERWECHSEL={L:['S','M'],S:['L','M'],M:['W','L','A'],W:['M','L'],A:['E','M'],E:['I','A'],I:['E','L'],O:['U','A'],U:['O','W']};
 
 const $=id=>document.getElementById(id);
@@ -310,7 +349,7 @@ const nachspur=(el)=>{
     g.font='100px Andika, sans-serif';
     const m=g.measureText('x'),xr=(m.actualBoundingBoxAscent||50)/100,asc=(m.fontBoundingBoxAscent||95)/100,desc=(m.fontBoundingBoxDescent||28)/100;
     const tw=Math.max(.6,g.measureText(text||'x').width/100);
-    const F=Math.max(0,Math.min(r.height/3.4/xr,r.width*.9/tw)),zone=F*xr,top=(r.height-zone*3)/2;
+    const F=Math.max(0,Math.min(r.height/3.4/xr,r.width*.8/tw)),zone=F*xr,top=(r.height-zone*3)/2;
     [0,1,2,3].forEach(i=>{lin[i].style.top=(top+zone*i)+'px';});
     mid.style.top=(top+zone)+'px';mid.style.height=zone+'px';
     gd.style.fontSize=F+'px';gd.style.top=(top+zone*2-asc*F)+'px';gd.style.height=((asc+desc)*F)+'px';gd.style.lineHeight=((asc+desc)*F)+'px';
@@ -323,7 +362,7 @@ const nachspur=(el)=>{
   const ende=()=>{aktiv=null;};cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
   const ro=new ResizeObserver(male);ro.observe(el);
   try{document.fonts.ready.then(male);}catch(e){}
-  return{vorlage(t){text=t;gd.innerHTML=schrift(t,false);striche=[];male();},leeren(){striche=[];male();}};
+  return{vorlage(t,versteckt){text=t;gd.innerHTML=schrift(t,false);gd.style.visibility=versteckt?'hidden':'';gd.classList.remove('zeig');striche=[];male();},zeigen(){gd.style.visibility='';gd.classList.add('zeig');},leeren(){striche=[];male();}};
 };
 
 /* ---------- Bereich 1: Buchstaben ---------- */
@@ -416,7 +455,7 @@ $('hoWahl').addEventListener('click',async e=>{
 const IK_AUF='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>';
 const IK_STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 const IK_AB='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-const SILBEN=[...new Set([...MIT.flatMap(m=>VOK.flatMap(v=>[m.toLowerCase()+v,v+m.toLowerCase()])),...WOERTER.flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
+const SILBEN=[...new Set([...HEFT_SILBEN,...MIT.flatMap(m=>VOK.flatMap(v=>[m.toLowerCase()+v,v+m.toLowerCase()])),...WOERTER.flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
 const LISTEN={
   laut:()=>BU.map(b=>({id:'laut:'+b.g,t:b.v?b.k:b.k+b.k+b.k})),
   silbe:()=>SILBEN.map(x=>({id:kSilbe(x),t:x})),
@@ -454,14 +493,41 @@ $('elDatei').addEventListener('change',async e=>{
 });
 const aktualisiereKnoepfe=()=>{$('buLaut').classList.toggle('fehlt',!hatTon(buWahl));};
 
+/* ---------- Bereich 5: Hör-Diktat – hören, selbst schreiben, dann vergleichen ---------- */
+const diPad=nachspur($('diPad'));
+let diArt='bu',diZiel=null,diSterne=0;
+const diPool=()=>{
+  if(diArt==='bu')return BU.filter(hatTon).map(b=>({t:b.g+b.k,hoer:()=>laut(b)}));
+  if(diArt==='si')return DI_SILBEN.map(t=>({t,hoer:()=>{still();return spiele(kSilbe(t),t);}}));
+  return WOERTER.map(w=>{const g=w.replace(/-/g,'');return{t:g,hoer:()=>{still();return spiele(kWort(g),g,.7);}};});
+};
+const diKnoepfe=zeigt=>{$('diKn1').hidden=zeigt;$('diKn2').hidden=!zeigt;};
+const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
+const neuesDiktat=()=>{
+  const p=diPool(),vorher=diZiel&&diZiel.t;let z;
+  do{z=p[Math.floor(Math.random()*p.length)];}while(z.t===vorher&&p.length>1);
+  diZiel=z;diPad.vorlage(z.t,true);diKnoepfe(false);
+};
+const zeigeDiSterne=()=>{$('diSterne').innerHTML=IKON_STERN.repeat(diSterne%10||(diSterne?10:0));$('diZahl').textContent=diSterne?diSterne+' Sterne':'';};
+$('diAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
+$('diAb').addEventListener('click',diHoer);
+$('diModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;diArt=c.dataset.m;document.querySelectorAll('#diModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neuesDiktat();});
+$('diWeg').addEventListener('click',()=>diPad.leeren());
+$('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer();});
+$('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
+$('diRichtig').addEventListener('click',async()=>{
+  diKnoepfe(false);$('diKn1').hidden=true;diSterne++;zeigeDiSterne();
+  still();await spiele('wort:super','Super!',.9);await pause(300);neuesDiktat();await pause(300);diHoer();
+});
+
 /* ---------- Reiter ---------- */
-const reiter=['bu','si','wo','ho','el'];
+const reiter=['bu','si','wo','ho','di','el'];
 const zeige=r=>{
   reiter.forEach(x=>{if(x!=='el')$('t-'+x).setAttribute('aria-selected',x===r);$('v-'+x).classList.toggle('on',x===r);});
   still();if(r!=='el'){stoppeAufnahme();mikroAus();}
-  if(r==='ho')neueRunde();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
+  if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
 };
-['bu','si','wo','ho'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+['bu','si','wo','ho','di'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
 $('elFertig').addEventListener('click',()=>zeige('bu'));
 /* Eltern-Knopf: 2 Sekunden gedrückt halten */
 {let z=null;const el=$('t-el');
@@ -470,7 +536,7 @@ $('elFertig').addEventListener('click',()=>zeige('bu'));
  el.addEventListener('pointerdown',los);el.addEventListener('pointerup',ab);el.addEventListener('pointerleave',ab);el.addEventListener('pointercancel',ab);
  el.addEventListener('contextmenu',e=>e.preventDefault());}
 
-zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();
+zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();zeigeDiSterne();
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');}catch(e){}
 geladen.then(()=>{neueRunde();aktualisiereKnoepfe();if(!BU.some(b=>!b.v&&HAT.has('laut:'+b.g)))meldung('Tipp für Eltern: Mikrofon-Knopf oben rechts gedrückt halten und die Laute aufnehmen.');});
 }
