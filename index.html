@@ -259,10 +259,12 @@ const starteAufnahme=async(id,knopf)=>{
   if(rec&&rec.state==='recording'){const war=recId;stoppeAufnahme();if(war===id)return;}
   still();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){meldung('Aufnehmen geht hier nicht. Bitte die App vom Home-Bildschirm öffnen.');return;}
-  try{if(!strom)strom=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}});}
-  catch(e){meldung('Kein Zugriff aufs Mikrofon. Bitte in den Einstellungen erlauben.');return;}
+  if(!strom){
+    try{strom=await navigator.mediaDevices.getUserMedia({audio:true});}
+    catch(e){meldung('Kein Zugriff aufs Mikrofon ('+((e&&e.name)||'?')+': '+((e&&e.message)||'')+')');return;}
+  }
   const typ=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
-  const teile=[];rec=new MediaRecorder(strom,typ?{mimeType:typ}:undefined);recId=id;recKnopf=knopf;
+  const teile=[];try{rec=new MediaRecorder(strom,typ?{mimeType:typ}:undefined);}catch(e){rec=new MediaRecorder(strom);}recId=id;recKnopf=knopf;
   rec.ondataavailable=e=>{if(e.data&&e.data.size)teile.push(e.data);};
   rec.onstop=async()=>{
     knopf.classList.remove('an');
@@ -271,7 +273,8 @@ const starteAufnahme=async(id,knopf)=>{
     await dbPut(id,fertig);HAT.add(id);zeigeEltern();aktualisiereKnoepfe();
     still();spiele(id);
   };
-  knopf.classList.add('an');rec.start();recZeit=setTimeout(stoppeAufnahme,4000);
+  try{rec.start();}catch(e){meldung('Aufnahme startet nicht ('+((e&&e.name)||'?')+')');mikroAus();return;}
+  knopf.classList.add('an');recZeit=setTimeout(stoppeAufnahme,4000);
 };
 
 /* ---------- Nachspur-Feld mit vier Schullinien ---------- */
