@@ -104,7 +104,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.12</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.13</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -549,7 +549,7 @@ $('elFertig').addEventListener('click',()=>zeige('bu'));
  el.addEventListener('contextmenu',e=>e.preventDefault());}
 
 zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();zeigeDiSterne();
-try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js');}catch(e){}
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const pr=()=>{try{r.update();}catch(e){}};pr();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pr();});});let neu=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu)return;neu=true;location.reload();});}catch(e){}
 geladen.then(()=>{neueRunde();aktualisiereKnoepfe();if(!BU.some(b=>!b.v&&HAT.has('laut:'+b.g)))meldung('Tipp für Eltern: Mikrofon-Knopf oben rechts gedrückt halten und die Laute aufnehmen.');});
 }
 </script>
