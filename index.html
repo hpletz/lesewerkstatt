@@ -100,7 +100,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.7</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.8</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -337,7 +337,7 @@ const zeigeBu=(b,anhoeren)=>{
   try{aktualisiereKnoepfe();}catch(e){}
   if(anhoeren)laut(b);
 };
-$('buListe').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)zeigeBu(BU[t.dataset.i],true);});
+$('buListe').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t){still();zeigeBu(BU[t.dataset.i],false);}});
 $('buLaut').addEventListener('click',e=>licht(e.currentTarget,laut(buWahl)));
 $('buWort').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(buWahl.w),buWahl.w,.7));});
 $('buWeg').addEventListener('click',()=>buPad.leeren());
@@ -357,8 +357,8 @@ const zeigeSi=(hoeren)=>{
   siPad.vorlage(vor);
   if(hoeren){still();spiele(kSilbe(vor),vor);}
 };
-$('siMit').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siM=t.dataset.m;zeigeSi(false);laut(BU.find(b=>b.g===siM));});
-$('siVok').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siV=t.dataset.v;zeigeSi(true);});
+$('siMit').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siM=t.dataset.m;still();zeigeSi(false);});
+$('siVok').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siV=t.dataset.v;still();zeigeSi(false);});
 $('siVor').addEventListener('click',e=>{still();const t=siM.toLowerCase()+siV;licht(e.currentTarget,spiele(kSilbe(t),t));});
 $('siRueck').addEventListener('click',e=>{still();const t=siV+siM.toLowerCase();licht(e.currentTarget,spiele(kSilbe(t),t));});
 $('siWeg').addEventListener('click',()=>siPad.leeren());
@@ -376,7 +376,7 @@ const zeigeWo=(w,hoeren)=>{
   woPad.vorlage(ganz);
   if(hoeren){still();spiele(kWort(ganz),ganz,.7);}
 };
-$('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)zeigeWo(WOERTER[c.dataset.i],true);});
+$('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();zeigeWo(WOERTER[c.dataset.i],false);}});
 $('woSilben').addEventListener('click',async e=>{const k=e.currentTarget;k.classList.add('spielt');still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);k.classList.remove('spielt');});
 $('woGanz').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7));});
 $('woWeg').addEventListener('click',()=>woPad.leeren());
