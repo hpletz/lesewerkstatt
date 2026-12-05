@@ -127,7 +127,8 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
-.geruest.ld .k{width:62px;height:72px;font-size:52px;border-radius:8px}
+.geruest.ld{flex-wrap:nowrap;gap:10px}
+.geruest.ld .k{width:54px;height:64px;font-size:46px;border-radius:8px}
 .geruest.ld .k.aktiv{border-color:var(--blau);box-shadow:0 0 0 4px var(--blau);animation:blaupuls 1.2s infinite}
 @keyframes blaupuls{50%{box-shadow:0 0 0 9px rgba(47,111,214,.25)}}
 .geruest.ld .k.frage::after{content:'?';color:var(--blau);font-weight:700}
@@ -174,7 +175,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.46</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.47</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -922,7 +923,9 @@ new ResizeObserver(geEinpassen).observe($('geText'));
    Anfang/Mitte/Ende: Wort hören, den Laut an der markierten Stelle aus 3 Buchstaben wählen (1 Punkt).
    Kästchen: Wort hören, Kästchen für Kästchen den richtigen Buchstaben antippen (fehlerfrei = ganze Pfote). */
 const bVon=c=>BU.find(b=>b.k===c.toLowerCase());
-const LD_W=WOERTER.map(w=>({s:w.split('-'),t:w.replace(/-/g,'')})).filter(x=>x.t.length>=2&&[...x.t].every(c=>bVon(c))&&!/au|ei|eu|ai|ie/i.test(x.t));
+/* nur echte, kurze Wörter (keine Silbenbogen-Quatschwörter wie „Sasomi“), höchstens 5 Buchstaben */
+const LD_QUATSCH=new Set(['Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su']);
+const LD_W=WOERTER.filter(w=>!LD_QUATSCH.has(w)).map(w=>({s:w.split('-'),t:w.replace(/-/g,'')})).filter(x=>x.t.length>=2&&x.t.length<=5&&[...x.t].every(c=>bVon(c))&&!/au|ei|eu|ai|ie/i.test(x.t));
 let ldArt='anf',ldZiel=null,ldPos=0,ldFehler=0,ldSperre=false,ldFalschHier=0;
 const ldHoer=()=>{if(!ldZiel)return;still();licht($('ldAb'),spiele(kWort(ldZiel.t),ldZiel.t,.5));};
 const ldBoxen=()=>{const g=$('ldGeruest');let i=0;
