@@ -94,7 +94,8 @@ main{flex:1;min-height:0}
 @keyframes hops{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.feier .gross,.bel.minus .weg{animation:none}}
 .wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
-.wahl .tile{aspect-ratio:auto;font-size:clamp(56px,10vw,110px)}
+.wahl .tile{aspect-ratio:auto;font-size:clamp(40px,5.6vw,96px);overflow:hidden}
+@media(orientation:portrait),(max-width:760px){.wahl .tile{font-size:clamp(40px,9vw,100px)}}
 .wahl .tile.ok{background:#c9f0d8;border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen)}
 .wahl .tile.no{animation:wackel .4s}
 @keyframes wackel{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -149,7 +150,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.24</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.25</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -526,24 +527,25 @@ const neueRunde=()=>{
 };
 /* ---------- Belohnung: Tiere sammeln. 5 Richtige = neues Tier; ein Fehler kostet einen Schritt ---------- */
 const TIERE=[['🐶','Hund'],['🐱','Katze'],['🐰','Hase'],['🦔','Igel'],['🐿️','Eichhörnchen'],['🦊','Fuchs'],['🐻','Bär'],['🐸','Frosch'],['🐞','Marienkäfer'],['🦉','Eule'],['🐼','Panda'],['🐧','Pinguin'],['🐢','Schildkröte'],['🦋','Schmetterling'],['🐷','Schwein'],['🐮','Kuh'],['🐔','Huhn'],['🐌','Schnecke'],['🐨','Koala'],['🦁','Löwe'],['🐯','Tiger'],['🐵','Affe'],['🦒','Giraffe'],['🐘','Elefant'],['🦓','Zebra'],['🐬','Delfin'],['🐳','Wal'],['🐙','Krake'],['🦜','Papagei'],['🦄','Einhorn']];
-const SCHRITTE=5;
+const SCHRITTE=5,PRO=3,ZIEL=SCHRITTE*PRO;/* Diktat (Schreiben) = 3 Punkte = 1 Pfote, Hör-Spiel = 1 Punkt */
 const heuteTag=()=>new Date().toDateString();
 let BEL={tiere:0,schritt:0,tag:heuteTag(),r:0,f:0};try{Object.assign(BEL,JSON.parse(localStorage.getItem('lw-belohnung'))||{});}catch(e){}
 const belSpeichern=()=>{try{localStorage.setItem('lw-belohnung',JSON.stringify(BEL));}catch(e){}};
 const belTag=()=>{if(BEL.tag!==heuteTag()){BEL.tag=heuteTag();BEL.r=0;BEL.f=0;}};
-if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>({t:i%TIERE.length,d:null}));delete BEL.tiere;
+if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>({t:i%TIERE.length,d:null}));delete BEL.tiere;if(!BEL.pkt){BEL.schritt=(BEL.schritt||0)*PRO;BEL.pkt=1;}
 const isoHeute=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
 const datumDe=d=>{if(!d)return'früher';const[y,m,t]=d.split('-');return +t+'.'+(+m)+'.'+y;};
 const anzahl=i=>BEL.liste.filter(x=>x.t===i).length;
 const naechstesI=()=>{let best=0;TIERE.forEach((_,i)=>{if(anzahl(i)<anzahl(best))best=i;});return best;};
 const naechstes=()=>TIERE[naechstesI()];
 const belHtml=verlor=>{const n=naechstes();
-  return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=SCHRITTE-1?' fast':'')+'" aria-label="Nächstes Tier">'+n[0]+'</span><div class="weg">'+
-   Array.from({length:SCHRITTE},(_,i)=>'<span class="fs'+(i<BEL.schritt?' an':'')+(verlor&&i===BEL.schritt?' verlor':'')+'">'+(i<BEL.schritt?'🐾':verlor&&i===BEL.schritt?'✗':'')+'</span>').join('')+'</div></div>'+
+  return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächstes Tier">'+n[0]+'</span><div class="weg">'+
+   Array.from({length:SCHRITTE},(_,i)=>{const teil=Math.max(0,Math.min(PRO,BEL.schritt-i*PRO)),voll=teil===PRO,vl=verlor&&i===Math.floor(BEL.schritt/PRO);
+     return '<span class="fs'+(voll?' an':'')+(vl&&!teil?' verlor':'')+'"'+(teil&&!voll?' style="background:linear-gradient(to top,#c9f0d8 '+Math.round(teil/PRO*100)+'%,transparent '+Math.round(teil/PRO*100)+'%);border-style:solid;border-color:var(--gruen)"':'')+'>'+(voll?'🐾':vl&&!teil?'✗':'')+'</span>';}).join('')+'</div></div>'+
    '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
 const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
-const belRichtig=()=>{belTag();BEL.r++;BEL.schritt++;let neu=null;if(BEL.schritt>=SCHRITTE){const i=naechstesI();neu=TIERE[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
-const belFalsch=()=>{belTag();BEL.f++;if(BEL.schritt>0)BEL.schritt--;belSpeichern();zeigeBel(true);};
+const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=TIERE[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);belSpeichern();zeigeBel(true);};
 const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neues Tier: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in „Meine Tiere“</div>';f.hidden=false;still();await Promise.all([sprich('Super! Du hast ein neues Tier. '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
 const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
   const n=naechstes(),fehlt=TIERE.filter((_,i)=>!anzahl(i)).length;
@@ -559,11 +561,11 @@ $('hoAb').addEventListener('click',()=>laut(ziel));
 $('hoWahl').addEventListener('click',async e=>{
   const t=e.target.closest('.tile');if(!t||sperre)return;
   if(t.dataset.g===ziel.g){
-    sperre=true;t.classList.add('ok');const neu=belRichtig();
+    sperre=true;t.classList.add('ok');const neu=belRichtig(1);
     still();await lobe();if(neu)await feiere(neu);await pause(400);neueRunde();await pause(300);laut(ziel);
   }else{
     t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
-    belFalsch();still();await troeste();await pause(200);laut(ziel);
+    belFalsch(1);still();await troeste();await pause(200);laut(ziel);
   }
 });
 
@@ -594,10 +596,10 @@ const zeigeRegalAdmin=()=>{
   const opt=TIERE.map((t,i)=>'<option value="'+i+'"'+(i===naechstesI()?' selected':'')+'>'+t[0]+' '+esc(t[1])+'</option>').join('');
   $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
    '<select id="rgTier" class="chip">'+opt+'</select><input type="date" id="rgDatum" class="chip" value="'+isoHeute()+'"><button class="chip gneu" data-rg="dazu">＋ Ins Regal stellen</button>'+
-   '<span class="chip" style="display:flex;align-items:center;gap:8px">Pfoten <button class="chip" data-rg="pm">−</button><b>'+BEL.schritt+'/'+SCHRITTE+'</b><button class="chip" data-rg="pp">＋</button></span>'+
+   '<span class="chip" style="display:flex;align-items:center;gap:8px">Punkte <button class="chip" data-rg="pm">−</button><b>'+BEL.schritt+'/'+ZIEL+'</b><button class="chip" data-rg="pp">＋</button></span>'+
    '<button class="chip" data-rg="heute">Heute ✓ '+BEL.r+' ✗ '+BEL.f+' zurücksetzen</button><button class="chip" data-rg="leer" style="color:#e5484d">Regal leeren</button></div></div>'+
    BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i).map(x=>'<div class="ek hat"><span class="nm">'+TIERE[x.t][0]+' '+esc(TIERE[x.t][1])+'</span><div class="ekk"><input type="date" class="chip" data-rgd="'+x.i+'" value="'+(x.d||'')+'" style="flex:1"><button class="rk auf" data-rgweg="'+x.i+'">Entfernen</button></div></div>').join('');
-  $('elStand').textContent='Datum antippen zum Ändern. Entfernte Tiere kann Katalena wieder neu verdienen.';
+  $('elStand').textContent='Hör-Spiel: 1 Punkt, Hör-Diktat: 3 Punkte (eine Pfote), 15 Punkte = neues Tier. Fehler kosten gleich viel. Datum antippen zum Ändern. Entfernte Tiere kann Katalena wieder neu verdienen.';
   $('elListe').querySelectorAll('[data-rgd]').forEach(inp=>inp.addEventListener('change',()=>{BEL.liste[+inp.dataset.rgd].d=inp.value||null;belSpeichern();zeigeBel(false);}));
 };
 const regalKlick=e=>{
@@ -606,7 +608,7 @@ const regalKlick=e=>{
   if(w!==undefined){const x=BEL.liste[+w];if(!confirm(TIERE[x.t][1]+' aus dem Regal nehmen?'))return true;BEL.liste.splice(+w,1);}
   else if(a==='dazu'){BEL.liste.push({t:+$('rgTier').value,d:$('rgDatum').value||isoHeute()});}
   else if(a==='pm'){BEL.schritt=Math.max(0,BEL.schritt-1);}
-  else if(a==='pp'){BEL.schritt=Math.min(SCHRITTE-1,BEL.schritt+1);}
+  else if(a==='pp'){BEL.schritt=Math.min(ZIEL-1,BEL.schritt+1);}
   else if(a==='heute'){BEL.r=0;BEL.f=0;}
   else if(a==='leer'){if(!confirm('Wirklich alle Tiere aus dem Regal nehmen?'))return true;BEL.liste=[];BEL.schritt=0;}
   belSpeichern();zeigeBel(false);zeigeEltern();return true;
