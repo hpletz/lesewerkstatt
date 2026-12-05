@@ -26,8 +26,8 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.3 "Andika","Comic Sans MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px;user-select:none;-webkit-user-select:none}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(20px,3vw,30px);line-height:1.05;margin-right:auto}
-nav{display:flex;gap:8px}
-.tab{font:inherit;font-size:22px;font-weight:700;min-width:64px;height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+nav{display:flex;gap:6px}
+.tab{font:inherit;font-size:20px;font-weight:700;min-width:50px;height:50px;padding:0 11px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--blau);border-color:var(--blau);color:#fff}
 .tab svg{width:26px;height:26px}
 main{flex:1;min-height:0}
@@ -138,7 +138,7 @@ main{flex:1;min-height:0}
 .tasten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;align-content:center}
 .tasten .tile{aspect-ratio:1.1;font-size:clamp(34px,4.5vw,64px)}
 .tempo{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px}
-.tempo button{font-size:24px;width:46px;height:42px;border:0;border-radius:10px;background:none;cursor:pointer;opacity:.45}
+.tempo button{font-size:21px;width:38px;height:40px;border:0;border-radius:10px;background:none;cursor:pointer;opacity:.45}
 .tempo button[aria-pressed=true]{background:var(--blauf);opacity:1;box-shadow:inset 0 0 0 2px var(--blau)}
 .pinpunkte{display:flex;gap:14px;min-height:26px}.pinpunkte span{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink)}.pinpunkte span.an{background:var(--ink)}
 .pinfeld{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pinfeld button{font:inherit;font-size:28px;height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -175,7 +175,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.47</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.48</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -290,6 +290,7 @@ main{flex:1;min-height:0}
         <button class="chip" data-m="anf" aria-pressed="true">Anfang</button>
         <button class="chip" data-m="mit" aria-pressed="false">Mitte</button>
         <button class="chip" data-m="end" aria-pressed="false">Ende</button>
+        <button class="chip" data-m="gan" aria-pressed="false">Ganzes Wort</button>
         <button class="chip" data-m="kas" aria-pressed="false">Kästchen</button>
       </div>
       <div class="row"><button class="btn hoer" id="ldAb"></button></div>
@@ -941,9 +942,9 @@ const neuesLd=()=>{
   let pool=LD_W;if(ldArt==='mit')pool=LD_W.filter(x=>x.t.length>=3);
   const vorher=ldZiel&&ldZiel.t;let z;do{z=pool[Math.floor(Math.random()*pool.length)];}while(z.t===vorher&&pool.length>1);
   ldZiel=z;ldFehler=0;ldFalschHier=0;ldSperre=false;ldBoxen();
-  ldPos=ldArt==='anf'||ldArt==='kas'?0:ldArt==='end'?z.t.length-1:1;
+  ldPos=ldArt==='anf'||ldArt==='kas'||ldArt==='gan'?0:ldArt==='end'?z.t.length-1:1;
   const kas=ldArt==='kas';$('ldWahl').hidden=kas;$('ldTasten').hidden=!kas;
-  $('ldHint').textContent=kas?'Hör gut zu. Tipp für jedes Kästchen den richtigen Buchstaben.':ldArt==='anf'?'Welchen Laut hörst du am Anfang?':ldArt==='end'?'Welchen Laut hörst du am Ende?':'Welchen Laut hörst du an der markierten Stelle?';
+  $('ldHint').textContent=ldArt==='gan'?'Welchen Laut hörst du hier? Von vorne bis hinten – Kästchen für Kästchen.':kas?'Hör gut zu. Tipp für jedes Kästchen den richtigen Buchstaben.':ldArt==='anf'?'Welchen Laut hörst du am Anfang?':ldArt==='end'?'Welchen Laut hörst du am Ende?':'Welchen Laut hörst du an der markierten Stelle?';
   ldMarkiere();if(!kas)ldWahlZeigen();
 };
 $('ldTasten').innerHTML=BU.map(b=>'<button class="tile'+(b.v?' v':'')+'" data-g="'+b.g+'"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
@@ -954,9 +955,17 @@ const ldWeiter=async()=>{await pause(500);neuesLd();await pause(250);ldHoer();};
 /* Anfang/Mitte/Ende */
 $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||ldSperre||!ldZiel)return;
   const b=bVon(ldZiel.t[ldPos]);
+  if(t.dataset.g===b.g&&ldArt==='gan'){t.classList.add('ok');ldFuelle(ldPos);ldFalschHier=0;ldPos++;
+    if(ldPos<ldZiel.t.length){ldSperre=true;await pause(350);ldSperre=false;ldMarkiere();ldWahlZeigen();return;}
+    ldSperre=true;still();
+    if(!ldFehler){const neu=belRichtig(PRO);await lobe();if(neu)await feiere(neu);}
+    else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+'.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
+    await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();return;}
   if(t.dataset.g===b.g){ldSperre=true;t.classList.add('ok');ldFuelle(ldPos);const neu=belRichtig(1);still();await lobe();if(neu)await feiere(neu);
     /* zur Kontrolle: das Wort noch einmal hören */
     await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();}
+  else if(ldArt==='gan'){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFehler++;ldFalschHier++;still();
+    if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
   else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
     await pause(200);
     /* ab dem 2. Fehler: Laut für Laut vorspielen, die gesuchte Stelle leuchtet mit */
