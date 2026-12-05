@@ -123,7 +123,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.20</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.21</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -527,15 +527,17 @@ const gedSpeichern=()=>{try{localStorage.setItem('lw-gedichte',JSON.stringify(GE
 const gWort=t=>t.replace(/[^\p{L}\p{N}'’-]/gu,'').replace(/^[-'’]+|[-'’]+$/g,'');
 const gWoerter=g=>[...new Set(g.text.split(/\s+/).map(gWort).filter(Boolean))];
 const kGed=g=>'ged:'+g.id;
-LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];return[{id:kGed(g),t:'★ ganzes Gedicht',lang:1},...gWoerter(g).map(w=>({id:kWort(w),t:w}))];};
-const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWort(w),1));});return[...m.keys()];};
+/* gleiches Wort, egal ob groß oder klein geschrieben: vorhandene Aufnahme verwenden */
+const kWortDa=w=>{const v=[w,w.toLowerCase(),w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()].map(kWort);return v.find(k=>HAT.has(k))||v[0];};
+LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];const w=gWoerter(g).map(w=>({id:kWortDa(w),t:w}));return[{id:kGed(g),t:'★ ganzes Gedicht'},...w.filter(x=>!HAT.has(x.id)),...w.filter(x=>HAT.has(x.id))];};
+const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWortDa(w),1));});return[...m.keys()];};
 const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip" data-gbe="1">Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
-  $('elStand').textContent=(elArt==='ge'?(GED.length?'Zuerst das ganze Gedicht langsam aufnehmen (bis 2 Minuten), dann die Wörter.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
+  $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
 };
 $('elListe').addEventListener('click',e=>{
   const gw=e.target.closest('[data-gew]');if(gw){elGe=+gw.dataset.gew;zeigeEltern();return;}
@@ -571,8 +573,8 @@ $('elDatei').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
     let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
-    if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(g&&g.id&&g.titel&&g.text&&!GED.some(x=>x.id===g.id))GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});});gedSpeichern();zeigeGeListe();}
-    zeigeEltern();aktualisiereKnoepfe();meldung(n+' Aufnahmen geladen.');
+    let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
+    zeigeEltern();aktualisiereKnoepfe();meldung((ng?ng+' Gedichte':'')+(ng&&n?' und ':'')+(n||!ng?n+' Aufnahmen':'')+' geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
 const aktualisiereKnoepfe=()=>{$('buLaut').classList.toggle('fehlt',!hatTon(buWahl));};
@@ -650,7 +652,7 @@ const zeigeGeListe=()=>{
   zeigeGe();
 };
 $('geListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();geWahl=+c.dataset.i;zeigeGe();}});
-$('geText').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;still();licht(b,spiele(kWort(b.dataset.w),b.dataset.w,.55));});
+$('geText').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;still();licht(b,spiele(kWortDa(b.dataset.w),b.dataset.w,.55));});
 $('geGanz').innerHTML=IK_BUCH+'<span>Ganzes Gedicht</span>';
 $('geGanz').addEventListener('click',e=>{const g=GED[geWahl];if(!g)return;still();licht(e.currentTarget,spiele(kGed(g),g.text.replace(/\n+/g,'. '),.8));});
 new ResizeObserver(geEinpassen).observe($('geText'));
