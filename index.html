@@ -165,7 +165,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.44</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.45</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -887,7 +887,9 @@ $('geGanz').addEventListener('click',async()=>{
   const g=GED[geWahl];if(!g)return;still();
   const kt='ki:gt:'+g.titel.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
   geSpielt=true;geKnopf();
-  try{await spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8);}finally{geSpielt=false;geKnopf();}
+  /* ganze Gedichte kennen nur zwei Tempi: normal oder langsam (Schildkröte) */
+  const vorher=SPEED;SPEED=SPEED<.99?.75:1;
+  try{await spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8);}finally{SPEED=vorher;geSpielt=false;geKnopf();}
 });
 new ResizeObserver(geEinpassen).observe($('geText'));
 
