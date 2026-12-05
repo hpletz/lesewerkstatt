@@ -111,7 +111,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.18</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.19</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -431,8 +431,8 @@ const zeigeSi=(hoeren)=>{
 };
 $('siMit').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siM=t.dataset.m;still();zeigeSi(false);});
 $('siVok').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;siV=t.dataset.v;still();zeigeSi(false);});
-$('siVor').addEventListener('click',e=>{still();const t=siM.toLowerCase()+siV;licht(e.currentTarget,spiele(kSilbe(t),t));});
-$('siRueck').addEventListener('click',e=>{still();const t=siV+siM.toLowerCase();licht(e.currentTarget,spiele(kSilbe(t),t));});
+$('siVor').addEventListener('click',e=>{still();const t=siM.toLowerCase()+siV;siPad.vorlage(t);licht(e.currentTarget,spiele(kSilbe(t),t));});
+$('siRueck').addEventListener('click',e=>{still();const t=siV+siM.toLowerCase();siPad.vorlage(t);licht(e.currentTarget,spiele(kSilbe(t),t));});
 $('siWeg').addEventListener('click',()=>siPad.leeren());
 
 /* ---------- Bereich 3: Lernwörter ---------- */
