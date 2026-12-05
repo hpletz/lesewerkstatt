@@ -155,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.29</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.30</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -240,9 +240,12 @@ main{flex:1;min-height:0}
       <div class="pad" id="diPad"></div>
       <div class="row" id="diKn1">
         <button class="btn leise" id="diWeg">Löschen</button>
-        <button class="btn" id="diZeig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Zeigen</span></button>
+        <button class="btn gut" id="diZeig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Prüfen</span></button>
       </div>
       <div class="row" id="diKn2" hidden>
+        <button class="btn" id="diNochmal2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Nochmal</span></button>
+      </div>
+      <div class="row" id="diKn3" hidden>
         <button class="btn gut" id="diRichtig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>Richtig</span></button>
         <button class="btn schlecht" id="diFalsch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Falsch</span></button>
         <button class="btn leise" id="diNochmal">Nochmal</button>
@@ -735,7 +738,7 @@ const silbenVorspielen=async()=>{
   }
   await pause(200);await diZiel.hoer();k.classList.remove('spielt');
 };
-const diKnoepfe=zeigt=>{$('diKn1').hidden=zeigt;$('diKn2').hidden=!zeigt;};
+const diKnoepfe=(zeigt,art)=>{$('diKn1').hidden=!!zeigt;$('diKn2').hidden=!(zeigt&&art==='nochmal');$('diKn3').hidden=!(zeigt&&art!=='nochmal');};
 const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
 const neuesDiktat=()=>{
   const p=diPool(),vorher=diZiel&&diZiel.t;let z;
@@ -749,12 +752,24 @@ $('diModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!
 $('diWeg').addEventListener('click',()=>diPad.leeren());
 $('diSilb').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9q4 7 8 0M13 9q4 7 8 0"/></svg><span>Silben</span>';
 $('diSilb').addEventListener('click',()=>{if(diZiel)silbenVorspielen();});
-$('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer();});
-$('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
+/* Prüfen: die App vergleicht selbst. Passt nicht = Fehler (zählt auch für die 5-Fehler-Regel), dann „Nochmal“.
+   Ist die Schrift-Prüfung im Eltern-Bereich aus, gibt es wie früher Zeigen + Richtig/Falsch. */
+let diPruefLaeuft=false;
+$('diZeig').addEventListener('click',async()=>{
+  if(!PRUEF){diPad.zeigen();diKnoepfe(true,'selbst');diHoer();return;}
+  if(diPruefLaeuft)return;
+  const e=pruefeSchrift(diZiel.t,diAndere());
+  if(e==='leer'){still();meldung('Zuerst schreiben, dann prüfen.');sprich('Zuerst schreiben!',1);return;}
+  diPruefLaeuft=true;diPad.zeigen();
+  try{
+    if(e==='passt'){diKnoepfe(true,'nochmal');$('diKn2').hidden=true;const neu=belRichtig();still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();}
+    else{diKnoepfe(true,'nochmal');const weg=belFalsch();still();if(weg)await verliere(weg);else{meldung('Das passt noch nicht. Schau dir an, wie es richtig aussieht.');await troeste();}}
+  }finally{diPruefLaeuft=false;}
+});
+const diNeu=()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();};
+$('diNochmal').addEventListener('click',diNeu);
+$('diNochmal2').addEventListener('click',diNeu);
 $('diRichtig').addEventListener('click',async()=>{
-  if(PRUEF){const e=pruefeSchrift(diZiel.t,diAndere());
-    if(e==='leer'){still();meldung('Zuerst schreiben – dann vergleichen.');sprich('Zuerst schreiben!',1);return;}
-    if(e==='passtnicht'){still();meldung('Schau nochmal genau hin – passt das wirklich?');await sprich('Schau nochmal genau hin. Passt das wirklich?',1.1);return;}}
   diKnoepfe(false);$('diKn1').hidden=true;const neu=belRichtig();
   still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();
 });
