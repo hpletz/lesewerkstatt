@@ -98,13 +98,20 @@ main{flex:1;min-height:0}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
 .btn.schlecht{background:#e5484d}
+.geruest{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;min-height:0}
+.geruest .sb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px 0;border-radius:10px;transition:background .2s}
+.geruest .sb.an{background:var(--blauf)}
+.geruest .kk{display:flex;gap:4px}
+.geruest .k{width:40px;height:46px;border:2px solid var(--ink);border-radius:5px;background:var(--card)}
+.geruest .k.p{background:#ffe48a}
+.geruest .bg{width:100%;height:12px;border:3px solid var(--koralle);border-top:0;border-radius:0 0 40px 40px}
 .pad .gd.zeig{color:#8fd3a8}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.14</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.15</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -175,8 +182,12 @@ main{flex:1;min-height:0}
         <button class="chip" data-m="wo" aria-pressed="false">Mama</button>
         <button class="chip" data-m="lw" aria-pressed="false">★ Lernwörter</button>
       </div>
-      <button class="btn hoer" id="diAb"></button>
-      <p class="hint">Hör gut zu und schreib es unten auf.</p>
+      <div class="row">
+        <button class="btn hoer" id="diAb"></button>
+        <button class="btn leise hoer" id="diSilb" hidden></button>
+      </div>
+      <div class="geruest" id="diGeruest" aria-label="Wortgerüst"></div>
+      <p class="hint" id="diHint">Hör gut zu und schreib es unten auf.</p>
       <div class="sterne" id="diSterne" aria-live="polite"></div>
       <p class="foot" id="diZahl"></p>
     </div>
@@ -519,18 +530,39 @@ const diPool=()=>{
   if(diArt==='lw')return [...LW_WOCHE,...LW_WOCHE,...LW_WOCHE,...[...new Set(LW_FRUEHER)].filter(w=>!LW_WOCHE.includes(w))].map(zuW);
   return WOERTER.map(w=>zuW(w.replace(/-/g,'')));
 };
+/* Wortgerüst: Silbenbögen mit je einem Kästchen pro Buchstabe, Piloten gelb */
+const TRENNUNG=new Map(WOERTER.map(w=>[w.replace(/-/g,''),w]));
+const silbenVon=t=>(TRENNUNG.get(t)||t).split('-');
+const zeigeGeruest=()=>{
+  const g=$('diGeruest'),wort=diArt!=='bu';
+  $('diSilb').hidden=!wort;
+  if(!wort||!diZiel){g.innerHTML='';$('diHint').textContent='Hör gut zu und schreib es unten auf.';return;}
+  g.innerHTML=silbenVon(diZiel.t).map((s,i)=>'<div class="sb" data-i="'+i+'"><div class="kk">'+[...s].map(c=>'<span class="k'+(/[aeiouAEIOU]/.test(c)?' p':'')+'"></span>').join('')+'</div><div class="bg"></div></div>').join('');
+  $('diHint').textContent='Jedes Kästchen ist ein Buchstabe, gelb ist der Pilot.';
+};
+const silbenVorspielen=async()=>{
+  const sil=silbenVon(diZiel.t),k=$('diSilb');k.classList.add('spielt');still();
+  for(let i=0;i<sil.length;i++){
+    const b=$('diGeruest').querySelector('[data-i="'+i+'"]');b&&b.classList.add('an');
+    await spiele(kSilbe(sil[i]),sil[i].toLowerCase(),.55);await pause(450);
+    b&&b.classList.remove('an');
+  }
+  await pause(200);await diZiel.hoer();k.classList.remove('spielt');
+};
 const diKnoepfe=zeigt=>{$('diKn1').hidden=zeigt;$('diKn2').hidden=!zeigt;};
 const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
 const neuesDiktat=()=>{
   const p=diPool(),vorher=diZiel&&diZiel.t;let z;
   do{z=p[Math.floor(Math.random()*p.length)];}while(z.t===vorher&&p.length>1);
-  diZiel=z;diPad.vorlage(z.t,true);diKnoepfe(false);
+  diZiel=z;diPad.vorlage(z.t,true);diKnoepfe(false);zeigeGeruest();
 };
 const zeigeDiSterne=()=>{$('diSterne').innerHTML=IKON_STERN.repeat(diSterne%10||(diSterne?10:0));$('diZahl').textContent=diSterne?diSterne+' Sterne':'';};
 $('diAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
 $('diAb').addEventListener('click',diHoer);
 $('diModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;diArt=c.dataset.m;document.querySelectorAll('#diModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neuesDiktat();});
 $('diWeg').addEventListener('click',()=>diPad.leeren());
+$('diSilb').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 9q4 7 8 0M13 9q4 7 8 0"/></svg><span>Silben</span>';
+$('diSilb').addEventListener('click',()=>{if(diZiel)silbenVorspielen();});
 $('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer();});
 $('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
 $('diRichtig').addEventListener('click',async()=>{
