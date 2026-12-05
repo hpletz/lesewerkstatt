@@ -127,6 +127,15 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.geruest.ld .k{width:62px;height:72px;font-size:52px;border-radius:8px}
+.geruest.ld .k.aktiv{border-color:var(--blau);box-shadow:0 0 0 4px var(--blau);animation:blaupuls 1.2s infinite}
+@keyframes blaupuls{50%{box-shadow:0 0 0 9px rgba(47,111,214,.25)}}
+.geruest.ld .k.frage::after{content:'?';color:var(--blau);font-weight:700}
+.geruest.ld .k.gut{background:#c9f0d8;border-color:var(--gruen)}
+.geruest.ld .k.p.gut{background:#ffe48a}
+.geruest.ld .k.no{animation:wackel .4s}
+.tasten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;align-content:center}
+.tasten .tile{aspect-ratio:1.1;font-size:clamp(34px,4.5vw,64px)}
 .tempo{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px}
 .tempo button{font-size:24px;width:46px;height:42px;border:0;border-radius:10px;background:none;cursor:pointer;opacity:.45}
 .tempo button[aria-pressed=true]{background:var(--blauf);opacity:1;box-shadow:inset 0 0 0 2px var(--blau)}
@@ -165,7 +174,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.45</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.46</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -173,6 +182,7 @@ main{flex:1;min-height:0}
     <button class="tab" role="tab" id="t-wo" aria-selected="false" aria-controls="v-wo">Mama</button>
     <button class="tab" role="tab" id="t-ho" aria-selected="false" aria-controls="v-ho" aria-label="Hör-Spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 15a6 6 0 1 1 10-4.5c0 2.5-2 3.4-2.8 4.6-.8 1.2-.5 3.9-3.2 3.9"/><path d="M10 11a2 2 0 1 1 4 0"/></svg></button>
     <button class="tab" role="tab" id="t-di" aria-selected="false" aria-controls="v-di" aria-label="Hör-Diktat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
+    <button class="tab" role="tab" id="t-ld" aria-selected="false" aria-controls="v-ld" aria-label="Laut-Detektiv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <button class="tab" role="tab" id="t-ge" aria-selected="false" aria-controls="v-ge" aria-label="Gedichte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></button>
   </nav>
   <button class="tab eltern" id="t-el" aria-label="Eltern-Bereich: gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -272,6 +282,21 @@ main{flex:1;min-height:0}
       <p class="hint" id="geHint">Tipp ein Wort an – es wird vorgelesen.</p>
       <div class="row"><button class="btn" id="geGanz"></button></div>
     </div>
+  </section>
+  <section class="view" id="v-ld" role="tabpanel" aria-labelledby="t-ld">
+    <div class="panel">
+      <div class="row" id="ldModus">
+        <button class="chip" data-m="anf" aria-pressed="true">Anfang</button>
+        <button class="chip" data-m="mit" aria-pressed="false">Mitte</button>
+        <button class="chip" data-m="end" aria-pressed="false">Ende</button>
+        <button class="chip" data-m="kas" aria-pressed="false">Kästchen</button>
+      </div>
+      <div class="row"><button class="btn hoer" id="ldAb"></button></div>
+      <div class="geruest ld" id="ldGeruest" aria-label="Wortgerüst"></div>
+      <p class="hint" id="ldHint"></p>
+      <div class="sterne" id="ldSterne" aria-live="polite"></div>
+    </div>
+    <div class="panel"><div class="wahl" id="ldWahl"></div><div class="tasten" id="ldTasten" hidden></div></div>
   </section>
   <section class="view eltern" id="v-el" aria-label="Eltern-Bereich">
     <div class="panel elkopf">
@@ -604,7 +629,7 @@ const belHtml=verlor=>{const n=naechstes();
    Array.from({length:SCHRITTE},(_,i)=>{const teil=Math.max(0,Math.min(PRO,BEL.schritt-i*PRO)),voll=teil===PRO,vl=verlor&&i===Math.floor(BEL.schritt/PRO);
      return '<span class="fs'+(voll?' an':'')+(vl&&!teil?' verlor':'')+'"'+(teil&&!voll?' style="background:linear-gradient(to top,#c9f0d8 '+Math.round(teil/PRO*100)+'%,transparent '+Math.round(teil/PRO*100)+'%);border-style:solid;border-color:var(--gruen)"':'')+'>'+(voll?'🐾':vl&&!teil?'✗':'')+'</span>';}).join('')+'</div></div>'+
    '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b>'+((BEL.serie||0)>=2&&BEL.liste.length?'<b class="f" title="Fehler hintereinander">⚠️ '+BEL.serie+'/'+SERIE+'</b>':'')+'<button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
-const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
+const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('ldSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
 const SERIE=5;/* 5 Fehler hintereinander = die zuletzt gewonnene Belohnung fällt aus dem Regal */
 const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.serie=0;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
 const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);BEL.serie=(BEL.serie||0)+1;let weg=null;
@@ -893,14 +918,70 @@ $('geGanz').addEventListener('click',async()=>{
 });
 new ResizeObserver(geEinpassen).observe($('geText'));
 
+/* ---------- Bereich 7: Laut-Detektiv ----------
+   Anfang/Mitte/Ende: Wort hören, den Laut an der markierten Stelle aus 3 Buchstaben wählen (1 Punkt).
+   Kästchen: Wort hören, Kästchen für Kästchen den richtigen Buchstaben antippen (fehlerfrei = ganze Pfote). */
+const bVon=c=>BU.find(b=>b.k===c.toLowerCase());
+const LD_W=WOERTER.map(w=>({s:w.split('-'),t:w.replace(/-/g,'')})).filter(x=>x.t.length>=2&&[...x.t].every(c=>bVon(c))&&!/au|ei|eu|ai|ie/i.test(x.t));
+let ldArt='anf',ldZiel=null,ldPos=0,ldFehler=0,ldSperre=false,ldFalschHier=0;
+const ldHoer=()=>{if(!ldZiel)return;still();licht($('ldAb'),spiele(kWort(ldZiel.t),ldZiel.t,.5));};
+const ldBoxen=()=>{const g=$('ldGeruest');let i=0;
+  g.innerHTML=ldZiel.s.map(sl=>'<div class="sb"><div class="kk">'+[...sl].map(c=>'<span class="k'+(/[aeiou]/i.test(c)?' p':'')+'" data-i="'+(i++)+'"></span>').join('')+'</div><div class="bg"></div></div>').join('');};
+const ldBox=i=>$('ldGeruest').querySelector('[data-i="'+i+'"]');
+const ldFuelle=i=>{const k=ldBox(i);k.innerHTML=schrift(ldZiel.t[i],false);k.classList.remove('aktiv','frage');k.classList.add('gut');};
+const ldMarkiere=()=>{$('ldGeruest').querySelectorAll('.k').forEach(k=>k.classList.remove('aktiv','frage'));const k=ldBox(ldPos);if(k){k.classList.add('aktiv');if(ldArt!=='kas')k.classList.add('frage');}};
+const ldWahlZeigen=()=>{
+  const b=bVon(ldZiel.t[ldPos]);let andere=(VERWECHSEL[b.g]||[]).map(g=>BU.find(x=>x.g===g)).filter(Boolean);
+  andere=mische(andere).slice(0,2);mische(BU.filter(x=>x!==b&&!andere.includes(x))).forEach(x=>{if(andere.length<2)andere.push(x);});
+  $('ldWahl').innerHTML=mische([b,...andere]).map(x=>'<button class="tile'+(x.v?' v':'')+'" data-g="'+x.g+'"><span>'+schrift(x.g+x.k,false)+'</span></button>').join('');};
+const neuesLd=()=>{
+  let pool=LD_W;if(ldArt==='mit')pool=LD_W.filter(x=>x.t.length>=3);
+  const vorher=ldZiel&&ldZiel.t;let z;do{z=pool[Math.floor(Math.random()*pool.length)];}while(z.t===vorher&&pool.length>1);
+  ldZiel=z;ldFehler=0;ldFalschHier=0;ldSperre=false;ldBoxen();
+  ldPos=ldArt==='anf'||ldArt==='kas'?0:ldArt==='end'?z.t.length-1:1;
+  const kas=ldArt==='kas';$('ldWahl').hidden=kas;$('ldTasten').hidden=!kas;
+  $('ldHint').textContent=kas?'Hör gut zu. Tipp für jedes Kästchen den richtigen Buchstaben.':ldArt==='anf'?'Welchen Laut hörst du am Anfang?':ldArt==='end'?'Welchen Laut hörst du am Ende?':'Welchen Laut hörst du an der markierten Stelle?';
+  ldMarkiere();if(!kas)ldWahlZeigen();
+};
+$('ldTasten').innerHTML=BU.map(b=>'<button class="tile'+(b.v?' v':'')+'" data-g="'+b.g+'"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
+$('ldAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
+$('ldAb').addEventListener('click',ldHoer);
+$('ldModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;ldArt=c.dataset.m;document.querySelectorAll('#ldModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neuesLd();setTimeout(ldHoer,250);});
+const ldWeiter=async()=>{await pause(500);neuesLd();await pause(250);ldHoer();};
+/* Anfang/Mitte/Ende */
+$('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||ldSperre||!ldZiel)return;
+  const b=bVon(ldZiel.t[ldPos]);
+  if(t.dataset.g===b.g){ldSperre=true;t.classList.add('ok');ldFuelle(ldPos);const neu=belRichtig(1);still();await lobe();if(neu)await feiere(neu);
+    /* zur Kontrolle: das Wort noch einmal hören */
+    await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();}
+  else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
+    await pause(200);
+    /* ab dem 2. Fehler: Laut für Laut vorspielen, die gesuchte Stelle leuchtet mit */
+    if(ldFalschHier>=2)await ldLautFuerLaut();else ldHoer();}
+});
+const ldLautFuerLaut=async()=>{const z=[...ldZiel.t];for(let i=0;i<z.length;i++){const k=ldBox(i),b=bVon(z[i]);k&&k.classList.add('aktiv');if(b&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(350);k&&k.classList.remove('aktiv');}ldMarkiere();await pause(200);await spiele(kWort(ldZiel.t),ldZiel.t,.5);};
+/* Kästchen */
+$('ldTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||ldSperre||!ldZiel)return;
+  const b=bVon(ldZiel.t[ldPos]);
+  if(t.dataset.g===b.g){ldFuelle(ldPos);ldFalschHier=0;ldPos++;
+    if(ldPos>=ldZiel.t.length){ldSperre=true;still();
+      if(!ldFehler){const neu=belRichtig(PRO);await lobe();if(neu)await feiere(neu);}
+      else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+' – beim nächsten Wort klappt es noch besser.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
+      await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();}
+    else ldMarkiere();}
+  else{const k=ldBox(ldPos);k.classList.remove('no');void k.offsetWidth;k.classList.add('no');ldFehler++;ldFalschHier++;still();
+    /* Hilfe: 1. Fehler → Wort nochmal, ab 2. Fehler → der gesuchte Laut allein */
+    if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
+});
+
 /* ---------- Reiter ---------- */
-const reiter=['bu','si','wo','ho','di','ge','el'];
+const reiter=['bu','si','wo','ho','di','ld','ge','el'];
 const zeige=r=>{
   reiter.forEach(x=>{if(x!=='el')$('t-'+x).setAttribute('aria-selected',x===r);$('v-'+x).classList.toggle('on',x===r);});
   still();if(r!=='el'){stoppeAufnahme();mikroAus();}
-  if(r==='ge')zeigeGe();if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
+  if(r==='ge')zeigeGe();if(r==='ld')neuesLd();if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
 };
-['bu','si','wo','ho','di','ge'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+['bu','si','wo','ho','di','ld','ge'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
 $('elTempo').value=TEMPO;
 $('elTempo').addEventListener('change',e=>{TEMPO=parseFloat(e.target.value);try{localStorage.setItem('lw-tempo',TEMPO);}catch(x){}still();sprich('Salami',.5);});
 $('elFertig').addEventListener('click',()=>zeige('bu'));
