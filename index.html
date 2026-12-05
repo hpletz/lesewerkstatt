@@ -162,7 +162,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.34</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.35</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -661,7 +661,7 @@ const zeigeEltern=()=>{
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
   $('el-regal').textContent='🗄️ Regal '+BEL.liste.length;$('el-regal').setAttribute('aria-pressed',elArt==='regal');
   if(elArt==='regal'){zeigeRegalAdmin();return;}
-  $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
+  $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal')+'  ·  Neue Stimme: '+[...HAT].filter(x=>x.startsWith('ki:')).length+' Wörter';
 };
 $('elListe').addEventListener('click',e=>{
   if(elArt==='regal'&&regalKlick(e))return;
