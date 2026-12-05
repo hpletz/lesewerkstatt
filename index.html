@@ -162,7 +162,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.35</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.36</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -851,7 +851,7 @@ const zeigeGeListe=()=>{
 $('geListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();geWahl=+c.dataset.i;zeigeGe();}});
 $('geText').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;still();licht(b,spiele(kWortDa(b.dataset.w),b.dataset.w,.55));});
 $('geGanz').innerHTML=IK_BUCH+'<span>Ganzes Gedicht</span>';
-$('geGanz').addEventListener('click',e=>{const g=GED[geWahl];if(!g)return;still();licht(e.currentTarget,spiele(kGed(g),g.text.replace(/\n+/g,'. '),.8));});
+$('geGanz').addEventListener('click',e=>{const g=GED[geWahl];if(!g)return;still();const kt='ki:gt:'+g.titel.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');licht(e.currentTarget,spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8));});
 new ResizeObserver(geEinpassen).observe($('geText'));
 
 /* ---------- Reiter ---------- */
