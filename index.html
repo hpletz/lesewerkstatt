@@ -111,7 +111,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.15</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.16</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -507,8 +507,8 @@ $('elSichern').addEventListener('click',async()=>{
   const daten={app:'lesewerkstatt',stand:new Date().toLocaleString('de-AT'),ton:{}};
   for(const id of HAT){const ab=await alsAB(await dbGet(id));if(ab)daten.ton[id]=b64(ab);}
   const n=Object.keys(daten.ton).length;if(!n){meldung('Noch nichts aufgenommen.');return;}
-  const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen.json',{type:'application/json'});
-  try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei],title:'Lesewerkstatt Aufnahmen'});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());})()+'.json',{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei]});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(datei);a.download=datei.name;document.body.appendChild(a);a.click();a.remove();meldung(n+' Aufnahmen gesichert.');
 });
 $('elDatei').addEventListener('change',async e=>{
