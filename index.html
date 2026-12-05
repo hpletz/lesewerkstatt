@@ -165,7 +165,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.42</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.43</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -389,7 +389,9 @@ const dehne=(buf,f)=>{const sr=buf.sampleRate,x=buf.getChannelData(0),N=Math.rou
     let best=0;if(k>0){const nat=prev+Ha;let bc=-1e9;for(let dl=-d;dl<=d;dl+=2){const a=ip+dl;if(a<0)continue;let c=0;for(let i=0;i<N;i+=4)c+=x[a+i]*x[nat+i];if(c>bc){bc=c;best=dl;}}}
     const a=Math.max(0,ip+best);prev=a;for(let i=0;i<N;i++)out[op+i]+=x[a+i]*w[i];}
   const n=Math.min(L,k*Ha+N),nb=new AudioBuffer({length:n,sampleRate:sr,numberOfChannels:1});nb.copyToChannel(out.subarray(0,n),0);return nb;};
-const gedehnt=(id,buf)=>{if(SPEED>=.99)return buf;const k=id+'|'+SPEED;if(!DEHN.has(k)){try{DEHN.set(k,dehne(buf,SPEED));}catch(e){return buf;}}return DEHN.get(k);};
+/* Einzelne Laute sind kurz – dort jede Stufe deutlich stärker dehnen, damit man die 4 Stufen klar hört */
+const faktor=id=>{if(SPEED>=.99)return 1;if(!/^laut:/.test(id))return SPEED;return SPEED>=.7?.6:SPEED>=.5?.4:.25;};
+const gedehnt=(id,buf)=>{const f=faktor(id);if(f>=.99)return buf;const k=id+'|'+f;if(!DEHN.has(k)){try{DEHN.set(k,dehne(buf,f));}catch(e){return buf;}}return DEHN.get(k);};
 let TEMPO=.6;try{TEMPO=parseFloat(localStorage.getItem('lw-tempo'))||.6;}catch(e){}
 const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=Math.max(.1,rate*TEMPO*SPEED);u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000+text.length*180/Math.max(.2,u.rate));}catch(e){res();}});
 let laeuft=null;
