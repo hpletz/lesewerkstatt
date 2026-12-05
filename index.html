@@ -165,7 +165,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.40</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.41</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -409,9 +409,11 @@ const holePuffer=async id=>{
 const kiVon=id=>{const m=id.match(/^(wort|ged|lob|trost):(.+)$/);if(!m)return null;return m[1]==='wort'?'ki:w:'+m[2].toLowerCase():m[1]==='ged'?'ki:g:'+m[2]:'ki:'+m[1]+':'+m[2];};
 let buchstabiert=false;
 const spiele=async(id,ersatz,rate=.65)=>{
-  /* 🦥 extrem langsam: Silben und Wörter zuerst Laut für Laut, dann das Ganze (nur wenn alle Buchstaben schon gelernt sind) */
+  /* 🦥 extrem langsam: Silben und Wörter in Laute zerlegen (Laut für Laut, langsam), dann das Ganze normal vorlesen (nur wenn alle Buchstaben schon gelernt sind) */
   if(SPEED<.5&&!buchstabiert&&ersatz&&/^(silbe|wort):/.test(id)){const z=[...ersatz].map(c=>BU.find(b=>b.k===c.toLowerCase()));
-    if(z.length>1&&z.every(b=>b&&hatTon(b))){buchstabiert=true;try{for(const b of z){await spiele('laut:'+b.g,b.v?b.k:null,.6);await pause(250);}}finally{buchstabiert=false;}await pause(400);}}
+    if(z.length>1&&z.every(b=>b&&hatTon(b))){buchstabiert=true;try{for(const b of z){await spiele('laut:'+b.g,b.v?b.k:null,.6);await pause(300);}await pause(400);
+      /* danach das Ganze in normalem Tempo, nicht gedehnt */
+      return await ansage(()=>spiele(id,ersatz,rate));}finally{buchstabiert=false;}}}
   const c=ctxHol();
   if(!HAT.has(id)){const k=kiVon(id);if(k&&HAT.has(k))id=k;}
   let buf=HAT.has(id)?await holePuffer(id):null;if(buf)buf=gedehnt(id,buf);
