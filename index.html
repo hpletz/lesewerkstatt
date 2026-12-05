@@ -111,7 +111,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.16</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.17</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -211,6 +211,7 @@ main{flex:1;min-height:0}
         <div class="row" role="tablist">
           <button class="chip" id="el-laut" aria-pressed="true">Laute</button>
           <button class="chip" id="el-silbe" aria-pressed="false">Silben</button>
+          <button class="chip" id="el-lw" aria-pressed="false">★ Lernwörter</button>
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
         </div>
         <button class="btn leise" id="elSichern">Sichern</button>
@@ -279,7 +280,7 @@ const geladen=dbKeys().then(k=>{(k||[]).forEach(x=>HAT.add(x));});
 let dauerhaft=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(v=>{dauerhaft=!!v;});}catch(e){}
 
 let stimme=null;
-const waehleStimme=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));stimme=v.find(x=>/Anna|Petra|Helena|Marlene/i.test(x.name))||v[0]||null;}catch(e){}};
+const waehleStimme=()=>{try{const v=speechSynthesis.getVoices().filter(x=>/^de/i.test(x.lang));const gut=x=>/premium|enhanced|erweitert/i.test(x.name+' '+x.voiceURI);stimme=v.find(x=>gut(x)&&/Anna/i.test(x.name))||v.find(gut)||v.find(x=>/Anna|Petra|Helena|Marlene/i.test(x.name))||v[0]||null;}catch(e){}};
 try{waehleStimme();speechSynthesis.onvoiceschanged=waehleStimme;}catch(e){}
 let frei=false;
 let dctx=null;
@@ -408,7 +409,7 @@ const zeigeBu=(b,anhoeren)=>{
 };
 $('buListe').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t){still();zeigeBu(BU[t.dataset.i],false);}});
 $('buLaut').addEventListener('click',e=>licht(e.currentTarget,laut(buWahl)));
-$('buWort').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(buWahl.w),buWahl.w,.7));});
+$('buWort').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(buWahl.w),buWahl.w,.5));});
 $('buWeg').addEventListener('click',()=>buPad.leeren());
 
 /* ---------- Bereich 2: Silben-Baukasten ---------- */
@@ -443,11 +444,11 @@ const zeigeWo=(w,hoeren)=>{
   $('woSilben').innerHTML=IKON_LAUT+'<span>'+silben.map(s=>schrift(s,false)).join(' – ')+'</span>';
   $('woGanz').innerHTML=IKON_LAUT+'<span>'+schrift(ganz,false)+'</span>';
   woPad.vorlage(ganz);
-  if(hoeren){still();spiele(kWort(ganz),ganz,.7);}
+  if(hoeren){still();spiele(kWort(ganz),ganz,.5);}
 };
 $('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();zeigeWo(WOERTER[c.dataset.i],false);}});
-$('woSilben').addEventListener('click',async e=>{const k=e.currentTarget;k.classList.add('spielt');still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7);k.classList.remove('spielt');});
-$('woGanz').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(woWahl),woWahl.replace(/-/g,''),.7));});
+$('woSilben').addEventListener('click',async e=>{const k=e.currentTarget;k.classList.add('spielt');still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.5);k.classList.remove('spielt');});
+$('woGanz').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(woWahl),woWahl.replace(/-/g,''),.5));});
 $('woWeg').addEventListener('click',()=>woPad.leeren());
 
 /* ---------- Bereich 4: Hör-Spiel ---------- */
@@ -486,20 +487,21 @@ const SILBEN=[...new Set([...HEFT_SILBEN,...MIT.flatMap(m=>VOK.flatMap(v=>[m.toL
 const LISTEN={
   laut:()=>BU.map(b=>({id:'laut:'+b.g,t:b.v?b.k:b.k+b.k+b.k})),
   silbe:()=>SILBEN.map(x=>({id:kSilbe(x),t:x})),
+  lw:()=>[...new Set([...LW_WOCHE,...LW_FRUEHER])].map(t=>({id:kWort(t),t})),
   wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),...LOB.map((t,i)=>({id:'lob:'+(i+1),t})),...TROST.map((t,i)=>({id:'trost:'+(i+1),t}))],
 };
 let elArt='laut';
 const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
   $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
-  ['laut','silbe','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
+  ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   $('elStand').textContent=(elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
 };
 $('elListe').addEventListener('click',e=>{
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
 });
-['laut','silbe','wort'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 /* Sichern: alle Aufnahmen in eine Datei; Laden: Datei zurückspielen */
 const b64=ab=>{const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
 const ausB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
@@ -526,7 +528,7 @@ let diArt='bu',diZiel=null,diSterne=0;
 const diPool=()=>{
   if(diArt==='bu')return BU.filter(hatTon).map(b=>({t:b.g+b.k,hoer:()=>laut(b)}));
   if(diArt==='si')return DI_SILBEN.map(t=>({t,hoer:()=>{still();return spiele(kSilbe(t),t);}}));
-  const zuW=g=>({t:g,hoer:()=>{still();return spiele(kWort(g),g,.7);}});
+  const zuW=g=>({t:g,hoer:()=>{still();return spiele(kWort(g),g,.5);}});
   if(diArt==='lw')return [...LW_WOCHE,...LW_WOCHE,...LW_WOCHE,...[...new Set(LW_FRUEHER)].filter(w=>!LW_WOCHE.includes(w))].map(zuW);
   return WOERTER.map(w=>zuW(w.replace(/-/g,'')));
 };
