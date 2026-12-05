@@ -104,7 +104,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.13</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.14</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -173,6 +173,7 @@ main{flex:1;min-height:0}
         <button class="chip" data-m="bu" aria-pressed="true">A a</button>
         <button class="chip" data-m="si" aria-pressed="false">ma</button>
         <button class="chip" data-m="wo" aria-pressed="false">Mama</button>
+        <button class="chip" data-m="lw" aria-pressed="false">★ Lernwörter</button>
       </div>
       <button class="btn hoer" id="diAb"></button>
       <p class="hint">Hör gut zu und schreib es unten auf.</p>
@@ -233,9 +234,16 @@ const WOERTER=[...new Set([
  /* Schreibheft Dez. 2026: Wörter */
  'Ma-mi','Mi-mi','Mo-mo','E-mu','A-li','Le-o','Lo-la','Le-la','Lo-se','Wa-le','Am-sel','los','ist',
  /* Schreibheft Dez. 2026: Silbenbogen-Übungswörter */
- 'Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su'])];
+ 'Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su',
+ /* Blätter 5.12.2026: Lernwörter W-Woche, Silbenreime-Blatt („… muss …“) */
+ 'wo','was','muss','Sa-mi','El-sa','E-li-as','Lu-is'])];
+/* Schul-Lernwörter, die diktiert werden – die aktuelle Woche zuerst (kommt im Diktat öfter dran) */
+const LW_WOCHE=['wo','was','Wale','Salami','los','also'];
+const LW_FRUEHER=['Esel','lese','male','Salami','Susi','Lisa','und','Oma','lila','im','Mama','Ich','Lama','am'];
 /* Silben und Piloten-Paare aus dem Heft */
-const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo'];
+const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo',
+ /* Silbenreime mit Mitlaut am Ende */
+ 'sim','sam','sum','mim','mam','mum','mom','som'];
 /* Diktat-Silben: nur was im Heft steht oder in den Lernwörtern vorkommt */
 const DI_SILBEN=[...new Set([...HEFT_SILBEN,...WOERTER.filter(w=>w.includes('-')).flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
 const VERWECHSEL={L:['S','M'],S:['L','M'],M:['W','L','A'],W:['M','L'],A:['E','M'],E:['I','A'],I:['E','L'],O:['U','A'],U:['O','W']};
@@ -507,7 +515,9 @@ let diArt='bu',diZiel=null,diSterne=0;
 const diPool=()=>{
   if(diArt==='bu')return BU.filter(hatTon).map(b=>({t:b.g+b.k,hoer:()=>laut(b)}));
   if(diArt==='si')return DI_SILBEN.map(t=>({t,hoer:()=>{still();return spiele(kSilbe(t),t);}}));
-  return WOERTER.map(w=>{const g=w.replace(/-/g,'');return{t:g,hoer:()=>{still();return spiele(kWort(g),g,.7);}};});
+  const zuW=g=>({t:g,hoer:()=>{still();return spiele(kWort(g),g,.7);}});
+  if(diArt==='lw')return [...LW_WOCHE,...LW_WOCHE,...LW_WOCHE,...[...new Set(LW_FRUEHER)].filter(w=>!LW_WOCHE.includes(w))].map(zuW);
+  return WOERTER.map(w=>zuW(w.replace(/-/g,'')));
 };
 const diKnoepfe=zeigt=>{$('diKn1').hidden=zeigt;$('diKn2').hidden=!zeigt;};
 const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
