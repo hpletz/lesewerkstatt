@@ -155,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.27</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.28</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -274,6 +274,7 @@ main{flex:1;min-height:0}
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
         <input type="file" id="elDatei" accept=".json,application/json" hidden>
         <label class="chip" style="display:flex;align-items:center;gap:8px">Tempo <input type="range" id="elTempo" min="0.3" max="1" step="0.1" style="width:110px"></label>
+        <label class="chip" style="display:flex;align-items:center;gap:8px">Schrift-Prüfung <input type="checkbox" id="elPruef"></label>
         <button class="btn" id="elFertig">Fertig</button>
       </div>
       <p class="hint" id="elHinweis">„Aufnehmen“ tippen, sprechen, „Stopp“ tippen. Mit „Anhören“ prüfen, bei Bedarf neu aufnehmen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
@@ -455,7 +456,7 @@ const nachspur=(el)=>{
   const ende=()=>{aktiv=null;};cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
   const ro=new ResizeObserver(male);ro.observe(el);
   try{document.fonts.ready.then(male);}catch(e){}
-  return{vorlage(t,versteckt){text=t;gd.innerHTML=schrift(t,false);gd.style.visibility=versteckt?'hidden':'';gd.classList.remove('zeig');striche=[];male();},zeigen(){gd.style.visibility='';gd.classList.add('zeig');},leeren(){striche=[];male();}};
+  return{striche:()=>striche,vorlage(t,versteckt){text=t;gd.innerHTML=schrift(t,false);gd.style.visibility=versteckt?'hidden':'';gd.classList.remove('zeig');striche=[];male();},zeigen(){gd.style.visibility='';gd.classList.add('zeig');},leeren(){striche=[];male();}};
 };
 
 /* ---------- Bereich 1: Buchstaben ---------- */
@@ -681,6 +682,28 @@ const aktualisiereKnoepfe=()=>{$('buLaut').classList.toggle('fehlt',!hatTon(buWa
 /* ---------- Bereich 5: Hör-Diktat – hören, selbst schreiben, dann vergleichen ---------- */
 const diPad=nachspur($('diPad'));
 let diArt='bu',diZiel=null,diSterne=0;
+/* ---------- Leichte Schrift-Prüfung: passt das Geschriebene eher zum Ziel als zu anderen Buchstaben/Wörtern? ---------- */
+const N=32;
+const inRaster=(zeichne,bw,bh)=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const k=(N-4)/Math.max(bw,bh,1);g.translate(N/2,N/2);g.scale(k,k);zeichne(g);const d=g.getImageData(0,0,N,N).data,b=new Uint8Array(N*N);for(let i=0;i<N*N;i++)b[i]=d[i*4+3]>70?1:0;return b;};
+const tinteRaster=st=>{const pts=st.flat();if(pts.length<3)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});
+  const bw=x1-x0,bh=y1-y0;if(Math.max(bw,bh)<15)return null;const cx=(x0+x1)/2,cy=(y0+y1)/2,lw=Math.max(bw,bh)/11;
+  return inRaster(g=>{g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='#000';st.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x-cx,y-cy):g.moveTo(x-cx,y-cy));if(s.length===1)g.lineTo(s[0][0]-cx+.1,s[0][1]-cy);g.stroke();});},bw,bh);};
+const TXT=new Map();
+const textRaster=t=>{if(TXT.has(t))return TXT.get(t);const c=document.createElement('canvas');c.width=900;c.height=300;const g=c.getContext('2d');g.font='160px Andika, sans-serif';g.textBaseline='middle';g.fillText(t,20,150);
+  const d=g.getImageData(0,0,900,300).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<300;y++)for(let x=0;x<900;x++)if(d[(y*900+x)*4+3]>70){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  const bw=x1-x0,bh=y1-y0,r=inRaster(h=>{h.drawImage(c,x0,y0,bw,bh,-bw/2,-bh/2,bw,bh);},bw,bh);TXT.set(t,r);return r;};
+const abstand=b=>{const D=new Float32Array(N*N).fill(99),q=[];for(let i=0;i<N*N;i++)if(b[i]){D[i]=0;q.push(i);}for(let h=0;h<q.length;h++){const i=q[h],x=i%N,y=(i-x)/N;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=ny*N+nx;if(D[j]>D[i]+1){D[j]=D[i]+1;q.push(j);}}}return D;};
+const vergleich=(a,b)=>{const da=abstand(a),db=abstand(b);let s1=0,n1=0,s2=0,n2=0;for(let i=0;i<N*N;i++){if(a[i]){s1+=db[i];n1++;}if(b[i]){s2+=da[i];n2++;}}return(n1?s1/n1:99)+(n2?s2/n2:99);};
+let PRUEF=true;try{PRUEF=localStorage.getItem('lw-pruefung')!=='aus';}catch(e){}
+/* Ergebnis: 'leer' | 'passt' | 'passtnicht' */
+const pruefeSchrift=(ziel,andere)=>{
+  const t=tinteRaster(diPad.striche());if(!t)return'leer';
+  const z=vergleich(t,textRaster(ziel));
+  const rest=[...new Set(andere)].filter(x=>x.toLowerCase()!==ziel.toLowerCase()).map(x=>vergleich(t,textRaster(x)));
+  const besser=rest.filter(v=>v*1.08<z).length,erlaubt=ziel.length<=2?0:Math.floor(rest.length/6);
+  return z<=3.4&&besser<=erlaubt?'passt':'passtnicht';
+};
+const diAndere=()=>{if(diArt==='bu')return BU.map(b=>b.g+b.k);const p=diPool().map(x=>x.t);const gl=p.filter(x=>Math.abs(x.length-diZiel.t.length)<=1);return mische([...new Set(gl.length>=6?gl:p)]).slice(0,14);};
 const diPool=()=>{
   if(diArt==='bu')return BU.filter(hatTon).map(b=>({t:b.g+b.k,hoer:()=>laut(b)}));
   if(diArt==='si')return DI_SILBEN.map(t=>({t,hoer:()=>{still();return spiele(kSilbe(t),t);}}));
@@ -724,6 +747,9 @@ $('diSilb').addEventListener('click',()=>{if(diZiel)silbenVorspielen();});
 $('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer();});
 $('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
 $('diRichtig').addEventListener('click',async()=>{
+  if(PRUEF){const e=pruefeSchrift(diZiel.t,diAndere());
+    if(e==='leer'){still();meldung('Zuerst schreiben – dann vergleichen.');sprich('Zuerst schreiben!',1);return;}
+    if(e==='passtnicht'){still();meldung('Schau nochmal genau hin – passt das wirklich?');await sprich('Schau nochmal genau hin. Passt das wirklich?',1.1);return;}}
   diKnoepfe(false);$('diKn1').hidden=true;const neu=belRichtig();
   still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();
 });
@@ -767,6 +793,7 @@ const zeige=r=>{
 $('elTempo').value=TEMPO;
 $('elTempo').addEventListener('change',e=>{TEMPO=parseFloat(e.target.value);try{localStorage.setItem('lw-tempo',TEMPO);}catch(x){}still();sprich('Salami',.5);});
 $('elFertig').addEventListener('click',()=>zeige('bu'));
+$('elPruef').checked=PRUEF;$('elPruef').addEventListener('change',e=>{PRUEF=e.target.checked;try{localStorage.setItem('lw-pruefung',PRUEF?'an':'aus');}catch(x){}meldung(PRUEF?'Schrift-Prüfung an':'Schrift-Prüfung aus');});
 /* Eltern-Knopf: 2 Sekunden gedrückt halten */
 {let z=null;const el=$('t-el');
  const los=e=>{e.preventDefault();el.classList.add('halten');z=setTimeout(()=>{el.classList.remove('halten');zeige('el');},1500);};
