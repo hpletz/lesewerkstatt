@@ -162,7 +162,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.33</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.34</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -388,8 +388,11 @@ const holePuffer=async id=>{
   try{const b=await dekodiere(ab);PUF.set(id,b);return b;}catch(e){return null;}
 };
 /* Spielt die Aufnahme zu id; sonst ersatz per Stimme; ohne ersatz: Hinweis */
+/* Reihenfolge: eigene Aufnahme → vorab erzeugte gute Computerstimme (ki:…, per „Laden“ eingespielt) → iPad-Stimme */
+const kiVon=id=>{const m=id.match(/^(wort|ged|lob|trost):(.+)$/);if(!m)return null;return m[1]==='wort'?'ki:w:'+m[2].toLowerCase():m[1]==='ged'?'ki:g:'+m[2]:'ki:'+m[1]+':'+m[2];};
 const spiele=async(id,ersatz,rate=.65)=>{
   const c=ctxHol();
+  if(!HAT.has(id)){const k=kiVon(id);if(k&&HAT.has(k))id=k;}
   const buf=HAT.has(id)?await holePuffer(id):null;
   if(buf){return new Promise(res=>{try{if(c.state!=='running')c.resume();const q=c.createBufferSource();q.buffer=buf;q.connect(c.destination);q.onended=res;laeuft=q;q.start();setTimeout(res,buf.duration*1000+400);}catch(e){res();}});}
   if(ersatz)return sprich(ersatz,rate);
@@ -694,7 +697,7 @@ $('elSichern').addEventListener('click',async()=>{
 $('elDatei').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
-    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged|ki):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
     let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
     if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Schätze)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<SCHATZ.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
     zeigeEltern();aktualisiereKnoepfe();meldung((ng?ng+' Gedichte':'')+(ng&&n?' und ':'')+(n||!ng?n+' Aufnahmen':'')+' geladen.');
