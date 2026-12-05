@@ -165,7 +165,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.43</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.44</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -875,10 +875,20 @@ const zeigeGeListe=()=>{
   $('geListe').innerHTML=GED.map((g,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+schrift(g.titel,false)+'</button>').join('');
   zeigeGe();
 };
-$('geListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();geWahl=+c.dataset.i;zeigeGe();}});
+$('geListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();geSpielt=false;geKnopf();geWahl=+c.dataset.i;zeigeGe();}});
 $('geText').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;still();licht(b,spiele(kWortDa(b.dataset.w),b.dataset.w,.55));});
-$('geGanz').innerHTML=IK_BUCH+'<span>Ganzes Gedicht</span>';
-$('geGanz').addEventListener('click',e=>{const g=GED[geWahl];if(!g)return;still();const kt='ki:gt:'+g.titel.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');licht(e.currentTarget,spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8));});
+const IK_STOPP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let geSpielt=false;
+const geKnopf=()=>{$('geGanz').innerHTML=geSpielt?IK_STOPP+'<span>Stopp</span>':IK_BUCH+'<span>Ganzes Gedicht</span>';$('geGanz').classList.toggle('schlecht',geSpielt);};
+geKnopf();
+/* Ganzes Gedicht: nochmal tippen = Stopp */
+$('geGanz').addEventListener('click',async()=>{
+  if(geSpielt){still();geSpielt=false;geKnopf();return;}
+  const g=GED[geWahl];if(!g)return;still();
+  const kt='ki:gt:'+g.titel.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');
+  geSpielt=true;geKnopf();
+  try{await spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8);}finally{geSpielt=false;geKnopf();}
+});
 new ResizeObserver(geEinpassen).observe($('geText'));
 
 /* ---------- Reiter ---------- */
