@@ -155,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.28</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.29</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -555,10 +555,15 @@ const belHtml=verlor=>{const n=naechstes();
   return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächster Schatz">'+n[0]+'</span><div class="weg">'+
    Array.from({length:SCHRITTE},(_,i)=>{const teil=Math.max(0,Math.min(PRO,BEL.schritt-i*PRO)),voll=teil===PRO,vl=verlor&&i===Math.floor(BEL.schritt/PRO);
      return '<span class="fs'+(voll?' an':'')+(vl&&!teil?' verlor':'')+'"'+(teil&&!voll?' style="background:linear-gradient(to top,#c9f0d8 '+Math.round(teil/PRO*100)+'%,transparent '+Math.round(teil/PRO*100)+'%);border-style:solid;border-color:var(--gruen)"':'')+'>'+(voll?'🐾':vl&&!teil?'✗':'')+'</span>';}).join('')+'</div></div>'+
-   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
+   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b>'+((BEL.serie||0)>=2&&BEL.liste.length?'<b class="f" title="Fehler hintereinander">⚠️ '+BEL.serie+'/'+SERIE+'</b>':'')+'<button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
 const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
-const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
-const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);belSpeichern();zeigeBel(true);};
+const SERIE=5;/* 5 Fehler hintereinander = die zuletzt gewonnene Belohnung fällt aus dem Regal */
+const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.serie=0;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);BEL.serie=(BEL.serie||0)+1;let weg=null;
+  if(BEL.serie>=SERIE){BEL.serie=0;if(BEL.liste.length){const x=BEL.liste.pop();weg=SCHATZ[x.t];}}
+  belSpeichern();zeigeBel(true);return weg;};
+const verliere=async t=>{const f=$('feier');f.innerHTML='<div class="gross" style="animation:none;opacity:.5;transform:rotate(25deg) translateY(20px)">'+t[0]+'</div><div>Oh nein! 5 Fehler hintereinander.</div><div>'+esc(t[1])+' ist aus dem Regal gefallen.</div><div style="font-size:20px;font-weight:400">Mit genauem Hinhören und Schreiben holst du dir wieder neue Schätze!</div>';f.hidden=false;still();
+  await Promise.all([sprich('Oh nein! Fünf Fehler hintereinander. '+t[1]+' ist aus dem Regal gefallen.',1.1),pause(3200)]);await pause(600);f.hidden=true;};
 const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in dein Regal</div>';f.hidden=false;still();await Promise.all([sprich('Super! Neu in deinem Regal: '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
 const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
   const n=naechstes(),fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size;
@@ -578,7 +583,7 @@ $('hoWahl').addEventListener('click',async e=>{
     still();await lobe();if(neu)await feiere(neu);await pause(400);neueRunde();await pause(300);laut(ziel);
   }else{
     t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
-    belFalsch(1);still();await troeste();await pause(200);laut(ziel);
+    const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();await pause(200);laut(ziel);
   }
 });
 
@@ -613,7 +618,7 @@ const zeigeRegalAdmin=()=>{
    '<span class="chip" style="display:flex;align-items:center;gap:8px">Punkte <button class="chip" data-rg="pm">−</button><b>'+BEL.schritt+'/'+ZIEL+'</b><button class="chip" data-rg="pp">＋</button></span>'+
    '<button class="chip" data-rg="heute">Heute ✓ '+BEL.r+' ✗ '+BEL.f+' zurücksetzen</button><button class="chip" data-rg="leer" style="color:#e5484d">Regal leeren</button></div></div>'+
    BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i).map(x=>'<div class="ek hat"><span class="nm">'+SCHATZ[x.t][0]+' '+esc(SCHATZ[x.t][1])+'</span><div class="ekk"><input type="date" class="chip" data-rgd="'+x.i+'" value="'+(x.d||'')+'" style="flex:1"><button class="rk auf" data-rgweg="'+x.i+'">Entfernen</button></div></div>').join('');
-  $('elStand').textContent='Hör-Spiel: 1 Punkt, Hör-Diktat: 3 Punkte (eine Pfote), 15 Punkte = neuer Schatz (1000 verschiedene). Fehler kosten gleich viel. Datum antippen zum Ändern. Entfernte Schätze kann sie wieder neu verdienen.';
+  $('elStand').textContent='5 Fehler hintereinander = letzte Belohnung fällt aus dem Regal (ab 2 Fehlern erscheint ⚠️). Hör-Spiel: 1 Punkt, Hör-Diktat: 3 Punkte (eine Pfote), 15 Punkte = neuer Schatz (1000 verschiedene). Fehler kosten gleich viel. Datum antippen zum Ändern. Entfernte Schätze kann sie wieder neu verdienen.';
   $('elListe').querySelectorAll('[data-rgd]').forEach(inp=>inp.addEventListener('change',()=>{BEL.liste[+inp.dataset.rgd].d=inp.value||null;belSpeichern();zeigeBel(false);}));
 };
 const regalKlick=e=>{
@@ -754,8 +759,8 @@ $('diRichtig').addEventListener('click',async()=>{
   still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();
 });
 $('diFalsch').addEventListener('click',async()=>{
-  diPad.vorlage(diZiel.t,true);diKnoepfe(false);belFalsch();
-  still();await troeste();await pause(300);diHoer();
+  diPad.vorlage(diZiel.t,true);diKnoepfe(false);const weg=belFalsch();
+  still();if(weg)await verliere(weg);else await troeste();await pause(300);diHoer();
 });
 
 /* ---------- Bereich 6: Gedichte ---------- */
