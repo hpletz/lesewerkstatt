@@ -88,6 +88,11 @@ main{flex:1;min-height:0}
 .album .regal .t{height:130px;justify-content:flex-end;padding-bottom:16px}
 .album .t b{font-size:15px}.album .t small{font-size:13px;color:var(--soft)}
 .album .t span{font-size:52px;line-height:1.1}
+.sz{position:relative;display:inline-block}
+.sz i{position:absolute;font-style:normal;pointer-events:none}
+.sz i.zk{font-size:.55em;left:50%;top:-.38em;transform:translateX(-50%) rotate(-8deg)}
+.sz i.zb{font-size:.5em;left:50%;top:.28em;transform:translateX(-50%)}
+.sz i.zm{font-size:.45em;right:-.15em;bottom:0}
 .album .t.zu span{filter:brightness(0);opacity:.15}
 .feier{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,248,236,.92);z-index:10;font-size:34px;font-weight:700;gap:6px}
 .feier .gross{font-size:170px;line-height:1;animation:hops 1s ease-out}
@@ -150,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.25</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.26</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -525,32 +530,37 @@ const neueRunde=()=>{
   $('hoWahl').innerHTML=wahl.map(b=>'<button class="tile'+(b.v?' v':'')+'" data-g="'+b.g+'"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
   sperre=false;
 };
-/* ---------- Belohnung: Tiere sammeln. 5 Richtige = neues Tier; ein Fehler kostet einen Schritt ---------- */
+/* ---------- Belohnung: Schätze fürs Regal sammeln (bis zu 1000). 15 Punkte = neuer Schatz ---------- */
 const TIERE=[['🐶','Hund'],['🐱','Katze'],['🐰','Hase'],['🦔','Igel'],['🐿️','Eichhörnchen'],['🦊','Fuchs'],['🐻','Bär'],['🐸','Frosch'],['🐞','Marienkäfer'],['🦉','Eule'],['🐼','Panda'],['🐧','Pinguin'],['🐢','Schildkröte'],['🦋','Schmetterling'],['🐷','Schwein'],['🐮','Kuh'],['🐔','Huhn'],['🐌','Schnecke'],['🐨','Koala'],['🦁','Löwe'],['🐯','Tiger'],['🐵','Affe'],['🦒','Giraffe'],['🐘','Elefant'],['🦓','Zebra'],['🐬','Delfin'],['🐳','Wal'],['🐙','Krake'],['🦜','Papagei'],['🦄','Einhorn']];
+const MEHR=[["🐭", "Maus"], ["🍎", "Apfel"], ["🧸", "Teddy"], ["🚗", "Auto"], ["🌞", "Sonne"], ["🧚", "Fee"], ["👒", "Sonnenhut"], ["🐹", "Hamster"], ["🍐", "Birne"], ["🪀", "Jojo"], ["🚕", "Taxi"], ["🌙", "Mond"], ["🧜‍♀️", "Meerjungfrau"], ["🧦", "Socken"], ["🐺", "Wolf"], ["🍊", "Orange"], ["🪁", "Flugdrachen"], ["🚌", "Bus"], ["⭐", "Stern"], ["🧙", "Zauberer"], ["🧤", "Handschuhe"], ["🦝", "Waschbär"], ["🍋", "Zitrone"], ["🎈", "Luftballon"], ["🚒", "Feuerwehrauto"], ["🌟", "Glitzerstern"], ["🤖", "Roboter"], ["🧣", "Schal"], ["🦦", "Otter"], ["🍌", "Banane"], ["🎁", "Geschenk"], ["🚑", "Rettungsauto"], ["☁️", "Wolke"], ["👽", "Außerirdischer"], ["👗", "Kleid"], ["🦥", "Faultier"], ["🍉", "Melone"], ["🎨", "Malkasten"], ["🚓", "Polizeiauto"], ["🌈", "Regenbogen"], ["👻", "Gespenst"], ["👟", "Turnschuh"], ["🦘", "Känguru"], ["🍇", "Trauben"], ["🖍️", "Wachsmalstift"], ["🚜", "Traktor"], ["❄️", "Schneeflocke"], ["🦸‍♀️", "Superheldin"], ["🥾", "Wanderschuh"], ["🦛", "Nilpferd"], ["🍓", "Erdbeere"], ["✏️", "Bleistift"], ["🚂", "Lokomotive"], ["⛄", "Schneemann"], ["🧞", "Flaschengeist"], ["🎒", "Schultasche"], ["🦏", "Nashorn"], ["🫐", "Heidelbeeren"], ["📚", "Bücher"], ["🚲", "Fahrrad"], ["🌻", "Sonnenblume"], ["🎅", "Nikolaus"], ["☂️", "Regenschirm"], ["🐪", "Kamel"], ["🍒", "Kirschen"], ["🧩", "Puzzle"], ["🛴", "Roller"], ["🌷", "Tulpe"], ["💩", "Gackihaufen"], ["🕯️", "Kerze"], ["🦙", "Lama"], ["🍑", "Pfirsich"], ["🎲", "Würfel"], ["🚁", "Hubschrauber"], ["🌹", "Rose"], ["🤪", "Quatschkopf"], ["🔔", "Glocke"], ["🐑", "Schaf"], ["🍍", "Ananas"], ["⚽", "Fußball"], ["✈️", "Flugzeug"], ["🌸", "Kirschblüte"], ["🥸", "Verkleidung"], ["🎄", "Christbaum"], ["🐐", "Ziege"], ["🥥", "Kokosnuss"], ["🏀", "Basketball"], ["🚀", "Rakete"], ["🌵", "Kaktus"], ["🤠", "Cowboy"], ["🧲", "Magnet"], ["🐴", "Pferd"], ["🥝", "Kiwi"], ["🎾", "Tennisball"], ["🛸", "Ufo"], ["🌴", "Palme"], ["🥳", "Partygesicht"], ["🔭", "Fernrohr"], ["🫏", "Esel"], ["🥕", "Karotte"], ["🏐", "Volleyball"], ["⛵", "Segelboot"], ["🌲", "Tanne"], ["😎", "Coole Sonne"], ["🔬", "Mikroskop"], ["🦌", "Hirsch"], ["🌽", "Mais"], ["🛼", "Rollschuh"], ["🚢", "Schiff"], ["🍀", "Kleeblatt"], ["🙃", "Kopfüber"], ["⏰", "Wecker"], ["🦫", "Biber"], ["🥦", "Brokkoli"], ["🛹", "Skateboard"], ["🛶", "Kanu"], ["🍁", "Ahornblatt"], ["🦄", "Glitzer-Einhorn"], ["💡", "Glühbirne"], ["🦆", "Ente"], ["🥒", "Gurke"], ["🪃", "Bumerang"], ["🏎️", "Rennauto"], ["🌰", "Kastanie"], ["🧌", "Troll"], ["🔑", "Schlüssel"], ["🦢", "Schwan"], ["🍅", "Tomate"], ["🥁", "Trommel"], ["🚛", "Lastwagen"], ["🐚", "Muschel"], ["🎃", "Kürbis"], ["🎀", "Masche"], ["🦩", "Flamingo"], ["🥔", "Kartoffel"], ["🎸", "Gitarre"], ["🚠", "Seilbahn"], ["🪐", "Planet"], ["👾", "Pixelmonster"], ["🪥", "Zahnbürste"], ["🦚", "Pfau"], ["🍄", "Pilz"], ["🎹", "Klavier"], ["🌍", "Erde"], ["🛁", "Badewanne"], ["🐓", "Hahn"], ["🥨", "Brezel"], ["🎺", "Trompete"], ["☄️", "Komet"], ["🦷", "Zahn"], ["🐤", "Küken"], ["🥐", "Kipferl"], ["🎻", "Geige"], ["🌋", "Vulkan"], ["🧭", "Kompass"], ["🦅", "Adler"], ["🍞", "Brot"], ["🎤", "Mikrofon"], ["🏔️", "Berg"], ["🗺️", "Schatzkarte"], ["🐊", "Krokodil"], ["🧀", "Käse"], ["🎠", "Karussell"], ["🏝️", "Insel"], ["🪙", "Goldmünze"], ["🦎", "Eidechse"], ["🥚", "Ei"], ["🎡", "Riesenrad"], ["🐍", "Schlange"], ["🥞", "Palatschinken"]];
+/* 1000 Schätze: 200 Dinge, danach dieselben mit Krone, Zylinder, Sonnenbrille, Masche. Reihenfolge NIE ändern (Regal speichert die Nummer) – Neues nur hinten anhängen. */
+const ZUB=[null,['👑','Krone','zk'],['🎩','Zylinder','zk'],['🕶️','Sonnenbrille','zb'],['🎀','Masche','zm']];
+const BASIS=[...TIERE,...MEHR];
+const SCHATZ=ZUB.flatMap(z=>BASIS.map(b=>z?['<span class="sz">'+b[0]+'<i class="'+z[2]+'">'+z[0]+'</i></span>',b[1]+' mit '+z[1],b[0]+z[0]]:[b[0],b[1],b[0]]));
 const SCHRITTE=5,PRO=3,ZIEL=SCHRITTE*PRO;/* Diktat (Schreiben) = 3 Punkte = 1 Pfote, Hör-Spiel = 1 Punkt */
 const heuteTag=()=>new Date().toDateString();
 let BEL={tiere:0,schritt:0,tag:heuteTag(),r:0,f:0};try{Object.assign(BEL,JSON.parse(localStorage.getItem('lw-belohnung'))||{});}catch(e){}
 const belSpeichern=()=>{try{localStorage.setItem('lw-belohnung',JSON.stringify(BEL));}catch(e){}};
 const belTag=()=>{if(BEL.tag!==heuteTag()){BEL.tag=heuteTag();BEL.r=0;BEL.f=0;}};
-if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>({t:i%TIERE.length,d:null}));delete BEL.tiere;if(!BEL.pkt){BEL.schritt=(BEL.schritt||0)*PRO;BEL.pkt=1;}
+if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>({t:i%SCHATZ.length,d:null}));delete BEL.tiere;if(!BEL.pkt){BEL.schritt=(BEL.schritt||0)*PRO;BEL.pkt=1;}
 const isoHeute=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
 const datumDe=d=>{if(!d)return'früher';const[y,m,t]=d.split('-');return +t+'.'+(+m)+'.'+y;};
 const anzahl=i=>BEL.liste.filter(x=>x.t===i).length;
-const naechstesI=()=>{let best=0;TIERE.forEach((_,i)=>{if(anzahl(i)<anzahl(best))best=i;});return best;};
-const naechstes=()=>TIERE[naechstesI()];
+const naechstesI=()=>{const c=new Map();BEL.liste.forEach(x=>c.set(x.t,(c.get(x.t)||0)+1));let best=0,bm=1e9;for(let i=0;i<SCHATZ.length;i++){const a=c.get(i)||0;if(a<bm){bm=a;best=i;if(!a)break;}}return best;};
+const naechstes=()=>SCHATZ[naechstesI()];
 const belHtml=verlor=>{const n=naechstes();
-  return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächstes Tier">'+n[0]+'</span><div class="weg">'+
+  return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächster Schatz">'+n[0]+'</span><div class="weg">'+
    Array.from({length:SCHRITTE},(_,i)=>{const teil=Math.max(0,Math.min(PRO,BEL.schritt-i*PRO)),voll=teil===PRO,vl=verlor&&i===Math.floor(BEL.schritt/PRO);
      return '<span class="fs'+(voll?' an':'')+(vl&&!teil?' verlor':'')+'"'+(teil&&!voll?' style="background:linear-gradient(to top,#c9f0d8 '+Math.round(teil/PRO*100)+'%,transparent '+Math.round(teil/PRO*100)+'%);border-style:solid;border-color:var(--gruen)"':'')+'>'+(voll?'🐾':vl&&!teil?'✗':'')+'</span>';}).join('')+'</div></div>'+
    '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
 const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
-const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=TIERE[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
 const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);belSpeichern();zeigeBel(true);};
-const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neues Tier: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in „Meine Tiere“</div>';f.hidden=false;still();await Promise.all([sprich('Super! Du hast ein neues Tier. '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
+const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in dein Regal</div>';f.hidden=false;still();await Promise.all([sprich('Super! Neu in deinem Regal: '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
 const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
-  const n=naechstes(),fehlt=TIERE.filter((_,i)=>!anzahl(i)).length;
-  $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+TIERE[x.t][0]+'</span><b>'+esc(TIERE[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
-  $('albumInfo').textContent=l.length?(l.length+(l.length===1?' Tier':' Tiere')+' im Regal'+(fehlt?' · noch '+fehlt+' zu entdecken':' · alle entdeckt!')):'Dein Regal ist noch leer. 5 Richtige = dein erstes Tier!';
+  const n=naechstes(),fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size;
+  $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+SCHATZ[x.t][0]+'</span><b>'+esc(SCHATZ[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
+  $('albumInfo').textContent=l.length?(l.length+(l.length===1?' Schatz':' Schätze')+' im Regal'+(fehlt?' · noch '+fehlt+' zu entdecken':' · alle entdeckt!')):'Dein Regal ist noch leer. Sammle Pfoten für deinen ersten Schatz!';
   $('album').hidden=false;};
 document.addEventListener('click',e=>{if(e.target.closest('[data-zoo]')){still();zeigeAlbum();}});
 $('albumZu').addEventListener('click',()=>{$('album').hidden=true;});
@@ -593,24 +603,25 @@ LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];const w=gWoerter(g).map(w=>({id:
 const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWortDa(w),1));});return[...m.keys()];};
 /* Regal bearbeiten (Eltern) */
 const zeigeRegalAdmin=()=>{
-  const opt=TIERE.map((t,i)=>'<option value="'+i+'"'+(i===naechstesI()?' selected':'')+'>'+t[0]+' '+esc(t[1])+'</option>').join('');
+  const nx=naechstesI();
+  const opt=SCHATZ.map((t,i)=>'<option value="'+i+'"'+(i===nx?' selected':'')+'>'+(i+1)+'. '+t[2]+' '+esc(t[1])+'</option>').join('');
   $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
    '<select id="rgTier" class="chip">'+opt+'</select><input type="date" id="rgDatum" class="chip" value="'+isoHeute()+'"><button class="chip gneu" data-rg="dazu">＋ Ins Regal stellen</button>'+
    '<span class="chip" style="display:flex;align-items:center;gap:8px">Punkte <button class="chip" data-rg="pm">−</button><b>'+BEL.schritt+'/'+ZIEL+'</b><button class="chip" data-rg="pp">＋</button></span>'+
    '<button class="chip" data-rg="heute">Heute ✓ '+BEL.r+' ✗ '+BEL.f+' zurücksetzen</button><button class="chip" data-rg="leer" style="color:#e5484d">Regal leeren</button></div></div>'+
-   BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i).map(x=>'<div class="ek hat"><span class="nm">'+TIERE[x.t][0]+' '+esc(TIERE[x.t][1])+'</span><div class="ekk"><input type="date" class="chip" data-rgd="'+x.i+'" value="'+(x.d||'')+'" style="flex:1"><button class="rk auf" data-rgweg="'+x.i+'">Entfernen</button></div></div>').join('');
-  $('elStand').textContent='Hör-Spiel: 1 Punkt, Hör-Diktat: 3 Punkte (eine Pfote), 15 Punkte = neues Tier. Fehler kosten gleich viel. Datum antippen zum Ändern. Entfernte Tiere kann Katalena wieder neu verdienen.';
+   BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i).map(x=>'<div class="ek hat"><span class="nm">'+SCHATZ[x.t][0]+' '+esc(SCHATZ[x.t][1])+'</span><div class="ekk"><input type="date" class="chip" data-rgd="'+x.i+'" value="'+(x.d||'')+'" style="flex:1"><button class="rk auf" data-rgweg="'+x.i+'">Entfernen</button></div></div>').join('');
+  $('elStand').textContent='Hör-Spiel: 1 Punkt, Hör-Diktat: 3 Punkte (eine Pfote), 15 Punkte = neuer Schatz (1000 verschiedene). Fehler kosten gleich viel. Datum antippen zum Ändern. Entfernte Schätze kann sie wieder neu verdienen.';
   $('elListe').querySelectorAll('[data-rgd]').forEach(inp=>inp.addEventListener('change',()=>{BEL.liste[+inp.dataset.rgd].d=inp.value||null;belSpeichern();zeigeBel(false);}));
 };
 const regalKlick=e=>{
   const b=e.target.closest('[data-rg],[data-rgweg]');if(!b)return false;
   const w=b.dataset.rgweg,a=b.dataset.rg;
-  if(w!==undefined){const x=BEL.liste[+w];if(!confirm(TIERE[x.t][1]+' aus dem Regal nehmen?'))return true;BEL.liste.splice(+w,1);}
+  if(w!==undefined){const x=BEL.liste[+w];if(!confirm(SCHATZ[x.t][1]+' aus dem Regal nehmen?'))return true;BEL.liste.splice(+w,1);}
   else if(a==='dazu'){BEL.liste.push({t:+$('rgTier').value,d:$('rgDatum').value||isoHeute()});}
   else if(a==='pm'){BEL.schritt=Math.max(0,BEL.schritt-1);}
   else if(a==='pp'){BEL.schritt=Math.min(ZIEL-1,BEL.schritt+1);}
   else if(a==='heute'){BEL.r=0;BEL.f=0;}
-  else if(a==='leer'){if(!confirm('Wirklich alle Tiere aus dem Regal nehmen?'))return true;BEL.liste=[];BEL.schritt=0;}
+  else if(a==='leer'){if(!confirm('Wirklich alles aus dem Regal nehmen?'))return true;BEL.liste=[];BEL.schritt=0;}
   belSpeichern();zeigeBel(false);zeigeEltern();return true;
 };
 const zeigeEltern=()=>{
@@ -659,7 +670,7 @@ $('elDatei').addEventListener('change',async e=>{
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
     let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
     let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
-    if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Tiere)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<TIERE.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
+    if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Schätze)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<SCHATZ.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
     zeigeEltern();aktualisiereKnoepfe();meldung((ng?ng+' Gedichte':'')+(ng&&n?' und ':'')+(n||!ng?n+' Aufnahmen':'')+' geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
