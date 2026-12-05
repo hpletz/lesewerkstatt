@@ -155,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.26</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.27</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -546,7 +546,9 @@ if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>(
 const isoHeute=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
 const datumDe=d=>{if(!d)return'früher';const[y,m,t]=d.split('-');return +t+'.'+(+m)+'.'+y;};
 const anzahl=i=>BEL.liste.filter(x=>x.t===i).length;
-const naechstesI=()=>{const c=new Map();BEL.liste.forEach(x=>c.set(x.t,(c.get(x.t)||0)+1));let best=0,bm=1e9;for(let i=0;i<SCHATZ.length;i++){const a=c.get(i)||0;if(a<bm){bm=a;best=i;if(!a)break;}}return best;};
+/* Reihenfolge der Belohnungen: fest durchgemischt (immer gleich, damit nichts doppelt kommt) */
+const REIHE=(()=>{let x=41226;const r=()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};const B=BASIS.length,ohne=mix(SCHATZ.map((_,i)=>i).filter(i=>i<B)),mit=mix(SCHATZ.map((_,i)=>i).filter(i=>i>=B)),o=[];while(ohne.length||mit.length){for(let k=0;k<3&&ohne.length;k++)o.push(ohne.shift());if(mit.length)o.push(mit.shift());}return o;})();/* 3 normale, dann 1 lustige mit Krone/Hut/Brille/Masche */
+const naechstesI=()=>{const c=new Map();BEL.liste.forEach(x=>c.set(x.t,(c.get(x.t)||0)+1));let best=REIHE[0],bm=1e9;for(const i of REIHE){const a=c.get(i)||0;if(a<bm){bm=a;best=i;if(!a)break;}}return best;};
 const naechstes=()=>SCHATZ[naechstesI()];
 const belHtml=verlor=>{const n=naechstes();
   return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächster Schatz">'+n[0]+'</span><div class="weg">'+
