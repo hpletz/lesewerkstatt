@@ -106,18 +106,31 @@ main{flex:1;min-height:0}
 .geruest .k.p{background:#ffe48a}
 .geruest .bg{width:100%;height:12px;border:3px solid var(--koralle);border-top:0;border-radius:0 0 40px 40px}
 .pad .gd.zeig{color:#8fd3a8}
+.gliste{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
+.gliste .chip{text-align:left;padding:8px 12px;font-size:20px}
+.gtitel{margin:0;font-size:clamp(22px,3vw,32px);text-align:center}
+.gtext{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.25em;font-size:40px;line-height:1.25}
+.gzeile{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:center;gap:0 .3em}
+.gtext.umbruch .gzeile{flex-wrap:wrap}
+.wd{font:inherit;font-size:1em;border:0;background:none;color:var(--ink);padding:0 .08em;border-radius:.2em;cursor:pointer}
+.wd.spielt{background:var(--gelb)}
+.gdlg{position:fixed;inset:0;background:rgba(35,32,42,.45);display:flex;align-items:center;justify-content:center;z-index:9}
+.gdlg .box{background:var(--card);border-radius:20px;padding:16px;width:min(720px,92vw);height:min(560px,86vh);display:flex;flex-direction:column;gap:10px}
+.gdlg input,.gdlg textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;user-select:text;-webkit-user-select:text}
+.gdlg textarea{flex:1;resize:none}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
 </style>
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.19</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.20</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
     <button class="tab" role="tab" id="t-wo" aria-selected="false" aria-controls="v-wo">Mama</button>
     <button class="tab" role="tab" id="t-ho" aria-selected="false" aria-controls="v-ho" aria-label="Hör-Spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 15a6 6 0 1 1 10-4.5c0 2.5-2 3.4-2.8 4.6-.8 1.2-.5 3.9-3.2 3.9"/><path d="M10 11a2 2 0 1 1 4 0"/></svg></button>
     <button class="tab" role="tab" id="t-di" aria-selected="false" aria-controls="v-di" aria-label="Hör-Diktat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
+    <button class="tab" role="tab" id="t-ge" aria-selected="false" aria-controls="v-ge" aria-label="Gedichte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></button>
   </nav>
   <button class="tab eltern" id="t-el" aria-label="Eltern-Bereich: gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 </header>
@@ -204,6 +217,15 @@ main{flex:1;min-height:0}
       </div>
     </div>
   </section>
+  <section class="view" id="v-ge" role="tabpanel" aria-labelledby="t-ge">
+    <div class="panel"><p class="lab">Gedichte</p><div class="gliste" id="geListe"></div></div>
+    <div class="panel">
+      <h2 class="gtitel" id="geTitel"></h2>
+      <div class="gtext" id="geText"></div>
+      <p class="hint" id="geHint">Tipp ein Wort an – es wird vorgelesen.</p>
+      <div class="row"><button class="btn" id="geGanz"></button></div>
+    </div>
+  </section>
   <section class="view eltern" id="v-el" aria-label="Eltern-Bereich">
     <div class="panel elkopf">
       <div class="elzeile">
@@ -213,6 +235,7 @@ main{flex:1;min-height:0}
           <button class="chip" id="el-silbe" aria-pressed="false">Silben</button>
           <button class="chip" id="el-lw" aria-pressed="false">★ Lernwörter</button>
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
+          <button class="chip" id="el-ge" aria-pressed="false">Gedichte</button>
         </div>
         <button class="btn leise" id="elSichern">Sichern</button>
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
@@ -225,6 +248,11 @@ main{flex:1;min-height:0}
     <div class="panel"><div class="elgrid" id="elListe"></div><p class="foot" id="elStand"></p></div>
   </section>
 </main>
+<div class="gdlg" id="geDlg" hidden><div class="box">
+  <input id="geDlgTitel" placeholder="Titel des Gedichts" autocomplete="off">
+  <textarea id="geDlgText" placeholder="Gedicht hier eintippen oder einfügen – jede Zeile in eine eigene Zeile"></textarea>
+  <div class="row"><button class="btn leise" id="geDlgWeg">Gedicht löschen</button><button class="btn leise" id="geDlgAb">Abbrechen</button><button class="btn" id="geDlgOk">Speichern</button></div>
+</div></div>
 <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
 
 <script>
@@ -292,7 +320,7 @@ const freischalten=()=>{try{ctxHol();}catch(e){}if(frei)return;frei=true;try{con
 document.addEventListener('touchend',freischalten,{capture:true});
 document.addEventListener('click',freischalten,{capture:true});
 let TEMPO=.6;try{TEMPO=parseFloat(localStorage.getItem('lw-tempo'))||.6;}catch(e){}
-const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=Math.max(.1,rate*TEMPO);u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000);}catch(e){res();}});
+const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=Math.max(.1,rate*TEMPO);u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000+text.length*180/Math.max(.2,u.rate));}catch(e){res();}});
 let laeuft=null;
 const still=()=>{try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}try{if(laeuft){laeuft.stop();}}catch(e){}laeuft=null;};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -365,7 +393,7 @@ const starteAufnahme=async(id,knopf)=>{
     meldung('Gespeichert – mit „Anhören“ prüfen.');
   };
   try{rec.start();}catch(e){meldung('Aufnahme startet nicht ('+((e&&e.name)||'?')+')');mikroAus();return;}
-  knopf.classList.add('an');knopf.innerHTML=IK_STOP+'<span>Stopp</span>';recZeit=setTimeout(stoppeAufnahme,20000);
+  knopf.classList.add('an');knopf.innerHTML=IK_STOP+'<span>Stopp</span>';recZeit=setTimeout(stoppeAufnahme,/^ged:/.test(id)?120000:20000);
 };
 
 /* ---------- Nachspur-Feld mit vier Schullinien ---------- */
@@ -492,25 +520,49 @@ const LISTEN={
   lw:()=>[...new Set([...LW_WOCHE,...LW_FRUEHER])].map(t=>({id:kWort(t),t})),
   wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),...LOB.map((t,i)=>({id:'lob:'+(i+1),t})),...TROST.map((t,i)=>({id:'trost:'+(i+1),t}))],
 };
-let elArt='laut';
+let elArt='laut',elGe=0;
+/* ---------- Gedichte: Text tippen die Eltern ein (bleibt nur am iPad und in der Sicherung) ---------- */
+let GED=[];try{GED=JSON.parse(localStorage.getItem('lw-gedichte'))||[];}catch(e){GED=[];}
+const gedSpeichern=()=>{try{localStorage.setItem('lw-gedichte',JSON.stringify(GED));}catch(e){}};
+const gWort=t=>t.replace(/[^\p{L}\p{N}'’-]/gu,'').replace(/^[-'’]+|[-'’]+$/g,'');
+const gWoerter=g=>[...new Set(g.text.split(/\s+/).map(gWort).filter(Boolean))];
+const kGed=g=>'ged:'+g.id;
+LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];return[{id:kGed(g),t:'★ ganzes Gedicht',lang:1},...gWoerter(g).map(w=>({id:kWort(w),t:w}))];};
+const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWort(w),1));});return[...m.keys()];};
 const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
-  $('elListe').innerHTML=l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
+  const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip" data-gbe="1">Bearbeiten</button>':'')+'</div></div>';
+  $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
-  $('elStand').textContent=(elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
+  {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
+  $('elStand').textContent=(elArt==='ge'?(GED.length?'Zuerst das ganze Gedicht langsam aufnehmen (bis 2 Minuten), dann die Wörter.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
 };
 $('elListe').addEventListener('click',e=>{
+  const gw=e.target.closest('[data-gew]');if(gw){elGe=+gw.dataset.gew;zeigeEltern();return;}
+  if(e.target.closest('[data-gneu]')){gedDialog(-1);return;}
+  if(e.target.closest('[data-gbe]')){gedDialog(elGe);return;}
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
 });
-['laut','silbe','lw','wort'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort','ge'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+let dlgI=-1;
+const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
+$('geDlgAb').addEventListener('click',()=>{$('geDlg').hidden=true;});
+$('geDlgOk').addEventListener('click',()=>{
+  const titel=$('geDlgTitel').value.trim(),text=$('geDlgText').value.replace(/\r/g,'').split('\n').map(z=>z.trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(!titel||!text){meldung('Bitte Titel und Text eintragen.');return;}
+  if(dlgI>=0){GED[dlgI].titel=titel;GED[dlgI].text=text;}else{GED.push({id:Date.now().toString(36),titel,text});elGe=GED.length-1;}
+  gedSpeichern();$('geDlg').hidden=true;zeigeEltern();zeigeGeListe();
+});
+$('geDlgWeg').addEventListener('click',()=>{if(dlgI<0)return;if(!confirm('Gedicht „'+GED[dlgI].titel+'“ löschen?'))return;GED.splice(dlgI,1);elGe=0;geWahl=0;gedSpeichern();$('geDlg').hidden=true;zeigeEltern();zeigeGeListe();});
 /* Sichern: alle Aufnahmen in eine Datei; Laden: Datei zurückspielen */
 const b64=ab=>{const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
 const ausB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;};
 $('elSichern').addEventListener('click',async()=>{
   const daten={app:'lesewerkstatt',stand:new Date().toLocaleString('de-AT'),ton:{}};
   for(const id of HAT){const ab=await alsAB(await dbGet(id));if(ab)daten.ton[id]=b64(ab);}
-  const n=Object.keys(daten.ton).length;if(!n){meldung('Noch nichts aufgenommen.');return;}
+  daten.gedichte=GED;
+  const n=Object.keys(daten.ton).length;if(!n&&!GED.length){meldung('Noch nichts aufgenommen.');return;}
   const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());})()+'.json',{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei]});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(datei);a.download=datei.name;document.body.appendChild(a);a.click();a.remove();meldung(n+' Aufnahmen gesichert.');
@@ -518,7 +570,8 @@ $('elSichern').addEventListener('click',async()=>{
 $('elDatei').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
-    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(g&&g.id&&g.titel&&g.text&&!GED.some(x=>x.id===g.id))GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});});gedSpeichern();zeigeGeListe();}
     zeigeEltern();aktualisiereKnoepfe();meldung(n+' Aufnahmen geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
@@ -578,14 +631,38 @@ $('diFalsch').addEventListener('click',async()=>{
   still();await troeste();await pause(300);diHoer();
 });
 
+/* ---------- Bereich 6: Gedichte ---------- */
+let geWahl=0;
+const IK_BUCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const geEinpassen=()=>{const t=$('geText');if(!t.offsetParent)return;const zu=()=>t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1;t.classList.remove('umbruch');let f=48;t.style.fontSize=f+'px';while(f>24&&zu()){f-=1;t.style.fontSize=f+'px';}if(zu()){t.classList.add('umbruch');while(f>14&&zu()){f-=1;t.style.fontSize=f+'px';}}};
+const zeigeGe=()=>{
+  const g=GED[geWahl];
+  document.querySelectorAll('#geListe .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.i===geWahl));
+  $('geGanz').hidden=!g;$('geHint').hidden=!g;
+  if(!g){$('geTitel').textContent='Noch keine Gedichte';$('geText').innerHTML='<p class="hint">Eltern: Mikrofon-Knopf oben rechts gedrückt halten → „Gedichte“ → „＋ Neues Gedicht“.</p>';return;}
+  $('geTitel').innerHTML=schrift(g.titel,false);
+  $('geText').innerHTML=g.text.split('\n').map(z=>'<div class="gzeile">'+z.split(/\s+/).filter(Boolean).map(w=>{const k=gWort(w);return k?'<button class="wd" data-w="'+esc(k)+'">'+schrift(w,false)+'</button>':'<span>'+esc(w)+'</span>';}).join('')+'&nbsp;</div>').join('');
+  geEinpassen();
+};
+const zeigeGeListe=()=>{
+  if(geWahl>=GED.length)geWahl=0;
+  $('geListe').innerHTML=GED.map((g,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+schrift(g.titel,false)+'</button>').join('');
+  zeigeGe();
+};
+$('geListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();geWahl=+c.dataset.i;zeigeGe();}});
+$('geText').addEventListener('click',e=>{const b=e.target.closest('.wd');if(!b)return;still();licht(b,spiele(kWort(b.dataset.w),b.dataset.w,.55));});
+$('geGanz').innerHTML=IK_BUCH+'<span>Ganzes Gedicht</span>';
+$('geGanz').addEventListener('click',e=>{const g=GED[geWahl];if(!g)return;still();licht(e.currentTarget,spiele(kGed(g),g.text.replace(/\n+/g,'. '),.8));});
+new ResizeObserver(geEinpassen).observe($('geText'));
+
 /* ---------- Reiter ---------- */
-const reiter=['bu','si','wo','ho','di','el'];
+const reiter=['bu','si','wo','ho','di','ge','el'];
 const zeige=r=>{
   reiter.forEach(x=>{if(x!=='el')$('t-'+x).setAttribute('aria-selected',x===r);$('v-'+x).classList.toggle('on',x===r);});
   still();if(r!=='el'){stoppeAufnahme();mikroAus();}
-  if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
+  if(r==='ge')zeigeGe();if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
 };
-['bu','si','wo','ho','di'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+['bu','si','wo','ho','di','ge'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
 $('elTempo').value=TEMPO;
 $('elTempo').addEventListener('change',e=>{TEMPO=parseFloat(e.target.value);try{localStorage.setItem('lw-tempo',TEMPO);}catch(x){}still();sprich('Salami',.5);});
 $('elFertig').addEventListener('click',()=>zeige('bu'));
@@ -596,7 +673,7 @@ $('elFertig').addEventListener('click',()=>zeige('bu'));
  el.addEventListener('pointerdown',los);el.addEventListener('pointerup',ab);el.addEventListener('pointerleave',ab);el.addEventListener('pointercancel',ab);
  el.addEventListener('contextmenu',e=>e.preventDefault());}
 
-zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();zeigeDiSterne();
+zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();zeigeDiSterne();zeigeGeListe();
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const pr=()=>{try{r.update();}catch(e){}};pr();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pr();});});let neu=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu)return;neu=true;location.reload();});}catch(e){}
 geladen.then(()=>{neueRunde();aktualisiereKnoepfe();if(!BU.some(b=>!b.v&&HAT.has('laut:'+b.g)))meldung('Tipp für Eltern: Mikrofon-Knopf oben rechts gedrückt halten und die Laute aufnehmen.');});
 }
