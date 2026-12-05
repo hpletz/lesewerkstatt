@@ -165,7 +165,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.38</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.39</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -421,8 +421,10 @@ const licht=(k,p)=>{k.classList.add('spielt');Promise.resolve(p).finally(()=>k.c
 const LOB=['Super!','Spitze!','Toll gemacht!','Klasse!','Sehr gut!','Bravo!'];
 const TROST=['Schade!','Fast!','Nicht ganz.','Probier es nochmal!','Das schaffst du!'];
 const zufall=(liste,art)=>{const i=Math.floor(Math.random()*liste.length);return{id:art+':'+(i+1),t:liste[i]};};
-const lobe=()=>{const x=zufall(LOB,'lob');return spiele(x.id,x.t,.9);};
-const troeste=()=>{const x=zufall(TROST,'trost');return spiele(x.id,x.t,.85);};
+/* Standard-Ansagen (Lob, Trost, Hinweise) immer in normalem Tempo – der Tempo-Regler gilt nur fürs Lernen */
+const ansage=async f=>{const s=SPEED;SPEED=1;try{return await f();}finally{SPEED=s;}};
+const lobe=()=>{const x=zufall(LOB,'lob');return ansage(()=>spiele(x.id,x.t,.9));};
+const troeste=()=>{const x=zufall(TROST,'trost');return ansage(()=>spiele(x.id,x.t,.85));};
 const kSilbe=t=>'silbe:'+t.toLowerCase(),kWort=t=>'wort:'+t.replace(/-/g,'');
 const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
 
@@ -601,8 +603,8 @@ const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p)
   if(BEL.serie>=SERIE){BEL.serie=0;if(BEL.liste.length){const x=BEL.liste.pop();weg=SCHATZ[x.t];}}
   belSpeichern();zeigeBel(true);return weg;};
 const verliere=async t=>{const f=$('feier');f.innerHTML='<div class="gross" style="animation:none;opacity:.5;transform:rotate(25deg) translateY(20px)">'+t[0]+'</div><div>Oh nein! 5 Fehler hintereinander.</div><div>'+esc(t[1])+' ist aus dem Regal gefallen.</div><div style="font-size:20px;font-weight:400">Mit genauem Hinhören und Schreiben holst du dir wieder neue Schätze!</div>';f.hidden=false;still();
-  await Promise.all([sprich('Oh nein! Fünf Fehler hintereinander. '+t[1]+' ist aus dem Regal gefallen.',1.1),pause(3200)]);await pause(600);f.hidden=true;};
-const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in dein Regal</div>';f.hidden=false;still();await Promise.all([sprich('Super! Neu in deinem Regal: '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
+  await Promise.all([ansage(()=>sprich('Oh nein! Fünf Fehler hintereinander. '+t[1]+' ist aus dem Regal gefallen.',1.1)),pause(3200)]);await pause(600);f.hidden=true;};
+const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in dein Regal</div>';f.hidden=false;still();await Promise.all([ansage(()=>sprich('Super! Neu in deinem Regal: '+t[1]+'!',1.2)),pause(2600)]);await pause(700);f.hidden=true;};
 const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
   const n=naechstes(),fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size;
   $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+SCHATZ[x.t][0]+'</span><b>'+esc(SCHATZ[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
@@ -815,7 +817,7 @@ $('diZeig').addEventListener('click',async()=>{
   if(!PRUEF){diPad.zeigen();diKnoepfe(true,'selbst');diHoer();return;}
   if(diPruefLaeuft)return;
   const e=pruefeSchrift(diZiel.t,diAndere());
-  if(e==='leer'){still();meldung('Zuerst schreiben, dann prüfen.');sprich('Zuerst schreiben!',1);return;}
+  if(e==='leer'){still();meldung('Zuerst schreiben, dann prüfen.');ansage(()=>sprich('Zuerst schreiben!',1));return;}
   diPruefLaeuft=true;if(e==='passt')diPad.zeigen();
   try{
     if(e==='passt'){diKnoepfe(true,'nochmal');$('diKn2').hidden=true;const neu=belRichtig();still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();}
