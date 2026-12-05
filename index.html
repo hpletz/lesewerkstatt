@@ -83,8 +83,11 @@ main{flex:1;min-height:0}
 .album .box{background:var(--bg);border-radius:22px;padding:16px;width:min(900px,94vw);height:min(640px,88vh);display:flex;flex-direction:column;gap:10px}
 .album h2{margin:0;text-align:center}
 .album .tiere{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:start;overflow:auto}
-.album .t{background:var(--card);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:4px;font-size:14px}
-.album .t span{font-size:40px;line-height:1.2}
+.album .t{display:flex;flex-direction:column;align-items:center;padding:4px 2px 6px;font-size:14px;line-height:1.15}
+.album .regal{gap:0 6px;background:linear-gradient(#f3e3cc,#f3e3cc);border:10px solid #9c6b3e;border-radius:10px;padding:0 8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 118px,#b07a45 118px,#b07a45 130px);background-color:#f6ead8}
+.album .regal .t{height:130px;justify-content:flex-end;padding-bottom:16px}
+.album .t b{font-size:15px}.album .t small{font-size:13px;color:var(--soft)}
+.album .t span{font-size:52px;line-height:1.1}
 .album .t.zu span{filter:brightness(0);opacity:.15}
 .feier{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,248,236,.92);z-index:10;font-size:34px;font-weight:700;gap:6px}
 .feier .gross{font-size:170px;line-height:1;animation:hops 1s ease-out}
@@ -146,7 +149,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.23</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.24</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -259,6 +262,7 @@ main{flex:1;min-height:0}
           <button class="chip" id="el-lw" aria-pressed="false">★ Lernwörter</button>
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
           <button class="chip" id="el-ge" aria-pressed="false">Gedichte</button>
+          <button class="chip" id="el-regal" aria-pressed="false">🗄️ Regal</button>
         </div>
         <button class="btn leise" id="elSichern">Sichern</button>
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
@@ -276,7 +280,7 @@ main{flex:1;min-height:0}
   <textarea id="geDlgText" placeholder="Gedicht hier eintippen oder einfügen – jede Zeile in eine eigene Zeile"></textarea>
   <div class="row"><button class="btn leise" id="geDlgWeg">Gedicht löschen</button><button class="btn leise" id="geDlgAb">Abbrechen</button><button class="btn" id="geDlgOk">Speichern</button></div>
 </div></div>
-<div class="album" id="album" hidden><div class="box"><h2>Meine Tiere</h2><div class="tiere" id="albumTiere"></div><div class="row"><button class="btn" id="albumZu">Zurück</button></div></div></div>
+<div class="album" id="album" hidden><div class="box"><h2>Mein Regal</h2><p class="hint" id="albumInfo"></p><div class="tiere regal" id="albumTiere"></div><div class="row"><button class="btn" id="albumZu">Zurück</button></div></div></div>
 <div class="feier" id="feier" hidden></div>
 <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
 
@@ -527,16 +531,25 @@ const heuteTag=()=>new Date().toDateString();
 let BEL={tiere:0,schritt:0,tag:heuteTag(),r:0,f:0};try{Object.assign(BEL,JSON.parse(localStorage.getItem('lw-belohnung'))||{});}catch(e){}
 const belSpeichern=()=>{try{localStorage.setItem('lw-belohnung',JSON.stringify(BEL));}catch(e){}};
 const belTag=()=>{if(BEL.tag!==heuteTag()){BEL.tag=heuteTag();BEL.r=0;BEL.f=0;}};
-const naechstes=()=>TIERE[BEL.tiere%TIERE.length];
+if(!Array.isArray(BEL.liste))BEL.liste=Array.from({length:BEL.tiere||0},(_,i)=>({t:i%TIERE.length,d:null}));delete BEL.tiere;
+const isoHeute=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate());};
+const datumDe=d=>{if(!d)return'früher';const[y,m,t]=d.split('-');return +t+'.'+(+m)+'.'+y;};
+const anzahl=i=>BEL.liste.filter(x=>x.t===i).length;
+const naechstesI=()=>{let best=0;TIERE.forEach((_,i)=>{if(anzahl(i)<anzahl(best))best=i;});return best;};
+const naechstes=()=>TIERE[naechstesI()];
 const belHtml=verlor=>{const n=naechstes();
   return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=SCHRITTE-1?' fast':'')+'" aria-label="Nächstes Tier">'+n[0]+'</span><div class="weg">'+
    Array.from({length:SCHRITTE},(_,i)=>'<span class="fs'+(i<BEL.schritt?' an':'')+(verlor&&i===BEL.schritt?' verlor':'')+'">'+(i<BEL.schritt?'🐾':verlor&&i===BEL.schritt?'✗':'')+'</span>').join('')+'</div></div>'+
-   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">Meine Tiere '+BEL.tiere+'</button></div>';};
+   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
 const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
-const belRichtig=()=>{belTag();BEL.r++;BEL.schritt++;let neu=null;if(BEL.schritt>=SCHRITTE){neu=naechstes();BEL.tiere++;BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belRichtig=()=>{belTag();BEL.r++;BEL.schritt++;let neu=null;if(BEL.schritt>=SCHRITTE){const i=naechstesI();neu=TIERE[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
 const belFalsch=()=>{belTag();BEL.f++;if(BEL.schritt>0)BEL.schritt--;belSpeichern();zeigeBel(true);};
 const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neues Tier: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in „Meine Tiere“</div>';f.hidden=false;still();await Promise.all([sprich('Super! Du hast ein neues Tier. '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
-const zeigeAlbum=()=>{const n=BEL.tiere;$('albumTiere').innerHTML=TIERE.map((t,i)=>{const mal=n>i?1+Math.floor((n-1-i)/TIERE.length):0;return '<div class="t'+(mal?'':' zu')+'"><span>'+t[0]+'</span>'+(mal?esc(t[1])+(mal>1?' ×'+mal:''):'?')+'</div>';}).join('');$('album').hidden=false;};
+const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
+  const n=naechstes(),fehlt=TIERE.filter((_,i)=>!anzahl(i)).length;
+  $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+TIERE[x.t][0]+'</span><b>'+esc(TIERE[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
+  $('albumInfo').textContent=l.length?(l.length+(l.length===1?' Tier':' Tiere')+' im Regal'+(fehlt?' · noch '+fehlt+' zu entdecken':' · alle entdeckt!')):'Dein Regal ist noch leer. 5 Richtige = dein erstes Tier!';
+  $('album').hidden=false;};
 document.addEventListener('click',e=>{if(e.target.closest('[data-zoo]')){still();zeigeAlbum();}});
 $('albumZu').addEventListener('click',()=>{$('album').hidden=true;});
 $('feier').addEventListener('click',()=>{$('feier').hidden=true;});
@@ -576,22 +589,47 @@ const kGed=g=>'ged:'+g.id;
 const kWortDa=w=>{const v=[w,w.toLowerCase(),w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()].map(kWort);return v.find(k=>HAT.has(k))||v[0];};
 LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];const w=gWoerter(g).map(w=>({id:kWortDa(w),t:w}));return[{id:kGed(g),t:'★ ganzes Gedicht'},...w.filter(x=>!HAT.has(x.id)),...w.filter(x=>HAT.has(x.id))];};
 const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWortDa(w),1));});return[...m.keys()];};
+/* Regal bearbeiten (Eltern) */
+const zeigeRegalAdmin=()=>{
+  const opt=TIERE.map((t,i)=>'<option value="'+i+'"'+(i===naechstesI()?' selected':'')+'>'+t[0]+' '+esc(t[1])+'</option>').join('');
+  $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
+   '<select id="rgTier" class="chip">'+opt+'</select><input type="date" id="rgDatum" class="chip" value="'+isoHeute()+'"><button class="chip gneu" data-rg="dazu">＋ Ins Regal stellen</button>'+
+   '<span class="chip" style="display:flex;align-items:center;gap:8px">Pfoten <button class="chip" data-rg="pm">−</button><b>'+BEL.schritt+'/'+SCHRITTE+'</b><button class="chip" data-rg="pp">＋</button></span>'+
+   '<button class="chip" data-rg="heute">Heute ✓ '+BEL.r+' ✗ '+BEL.f+' zurücksetzen</button><button class="chip" data-rg="leer" style="color:#e5484d">Regal leeren</button></div></div>'+
+   BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i).map(x=>'<div class="ek hat"><span class="nm">'+TIERE[x.t][0]+' '+esc(TIERE[x.t][1])+'</span><div class="ekk"><input type="date" class="chip" data-rgd="'+x.i+'" value="'+(x.d||'')+'" style="flex:1"><button class="rk auf" data-rgweg="'+x.i+'">Entfernen</button></div></div>').join('');
+  $('elStand').textContent='Datum antippen zum Ändern. Entfernte Tiere kann Katalena wieder neu verdienen.';
+  $('elListe').querySelectorAll('[data-rgd]').forEach(inp=>inp.addEventListener('change',()=>{BEL.liste[+inp.dataset.rgd].d=inp.value||null;belSpeichern();zeigeBel(false);}));
+};
+const regalKlick=e=>{
+  const b=e.target.closest('[data-rg],[data-rgweg]');if(!b)return false;
+  const w=b.dataset.rgweg,a=b.dataset.rg;
+  if(w!==undefined){const x=BEL.liste[+w];if(!confirm(TIERE[x.t][1]+' aus dem Regal nehmen?'))return true;BEL.liste.splice(+w,1);}
+  else if(a==='dazu'){BEL.liste.push({t:+$('rgTier').value,d:$('rgDatum').value||isoHeute()});}
+  else if(a==='pm'){BEL.schritt=Math.max(0,BEL.schritt-1);}
+  else if(a==='pp'){BEL.schritt=Math.min(SCHRITTE-1,BEL.schritt+1);}
+  else if(a==='heute'){BEL.r=0;BEL.f=0;}
+  else if(a==='leer'){if(!confirm('Wirklich alle Tiere aus dem Regal nehmen?'))return true;BEL.liste=[];BEL.schritt=0;}
+  belSpeichern();zeigeBel(false);zeigeEltern();return true;
+};
 const zeigeEltern=()=>{
-  const l=LISTEN[elArt]();
+  const l=elArt==='regal'?[]:LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
+  $('el-regal').textContent='🗄️ Regal '+BEL.liste.length;$('el-regal').setAttribute('aria-pressed',elArt==='regal');
+  if(elArt==='regal'){zeigeRegalAdmin();return;}
   $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal');
 };
 $('elListe').addEventListener('click',e=>{
+  if(elArt==='regal'&&regalKlick(e))return;
   const gw=e.target.closest('[data-gew]');if(gw){elGe=+gw.dataset.gew;zeigeEltern();return;}
   if(e.target.closest('[data-gneu]')){gedDialog(-1);return;}
   if(e.target.closest('[data-gbe]')){gedDialog(elGe);return;}
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
 });
-['laut','silbe','lw','wort','ge'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort','ge','regal'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
 const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
 $('geDlgAb').addEventListener('click',()=>{$('geDlg').hidden=true;});
@@ -608,8 +646,8 @@ const ausB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.leng
 $('elSichern').addEventListener('click',async()=>{
   const daten={app:'lesewerkstatt',stand:new Date().toLocaleString('de-AT'),ton:{}};
   for(const id of HAT){const ab=await alsAB(await dbGet(id));if(ab)daten.ton[id]=b64(ab);}
-  daten.gedichte=GED;
-  const n=Object.keys(daten.ton).length;if(!n&&!GED.length){meldung('Noch nichts aufgenommen.');return;}
+  daten.gedichte=GED;daten.belohnung=BEL;
+  const n=Object.keys(daten.ton).length;if(!n&&!GED.length&&!BEL.liste.length){meldung('Noch nichts aufgenommen.');return;}
   const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());})()+'.json',{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei]});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(datei);a.download=datei.name;document.body.appendChild(a);a.click();a.remove();meldung(n+' Aufnahmen gesichert.');
@@ -619,6 +657,7 @@ $('elDatei').addEventListener('change',async e=>{
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
     let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
     let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
+    if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Tiere)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<TIERE.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
     zeigeEltern();aktualisiereKnoepfe();meldung((ng?ng+' Gedichte':'')+(ng&&n?' und ':'')+(n||!ng?n+' Aufnahmen':'')+' geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
