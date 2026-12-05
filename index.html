@@ -67,8 +67,29 @@ main{flex:1;min-height:0}
 .paar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-height:0}
 .karte{font:inherit;border-radius:18px;border:2px solid var(--line);background:var(--blauf);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:8px}
 .karte .big{font-size:clamp(56px,9vw,104px)}
-.sterne{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;min-height:34px}
-.sterne svg{width:30px;height:30px}
+.sterne{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:34px}
+.bel{display:flex;align-items:center;gap:10px}
+.bel .neu{font-size:46px;line-height:1;filter:brightness(0);opacity:.22;transition:filter .4s,opacity .4s}
+.bel .neu.fast{opacity:.45}
+.bel .weg{display:flex;gap:6px}
+.bel .fs{width:34px;height:34px;border-radius:50%;border:3px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:18px}
+.bel .fs.an{border:3px solid var(--gruen);background:#c9f0d8}
+.bel.minus .weg{animation:wackel .45s}
+.bel .fs.verlor{border:3px solid #e5484d;background:#fde3e3}
+.heute{font-size:16px;color:var(--soft);display:flex;gap:14px;align-items:center}
+.heute b{font-size:18px}.heute .r{color:var(--gruen)}.heute .f{color:#e5484d}
+.zoo{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.album{position:fixed;inset:0;background:rgba(35,32,42,.5);display:flex;align-items:center;justify-content:center;z-index:9}
+.album .box{background:var(--bg);border-radius:22px;padding:16px;width:min(900px,94vw);height:min(640px,88vh);display:flex;flex-direction:column;gap:10px}
+.album h2{margin:0;text-align:center}
+.album .tiere{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:start;overflow:auto}
+.album .t{background:var(--card);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;padding:4px;font-size:14px}
+.album .t span{font-size:40px;line-height:1.2}
+.album .t.zu span{filter:brightness(0);opacity:.15}
+.feier{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,248,236,.92);z-index:10;font-size:34px;font-weight:700;gap:6px}
+.feier .gross{font-size:170px;line-height:1;animation:hops 1s ease-out}
+@keyframes hops{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.feier .gross,.bel.minus .weg{animation:none}}
 .wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
 .wahl .tile{aspect-ratio:auto;font-size:clamp(56px,10vw,110px)}
 .wahl .tile.ok{background:#c9f0d8;border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen)}
@@ -125,7 +146,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.22</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.23</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -255,6 +276,8 @@ main{flex:1;min-height:0}
   <textarea id="geDlgText" placeholder="Gedicht hier eintippen oder einfügen – jede Zeile in eine eigene Zeile"></textarea>
   <div class="row"><button class="btn leise" id="geDlgWeg">Gedicht löschen</button><button class="btn leise" id="geDlgAb">Abbrechen</button><button class="btn" id="geDlgOk">Speichern</button></div>
 </div></div>
+<div class="album" id="album" hidden><div class="box"><h2>Meine Tiere</h2><div class="tiere" id="albumTiere"></div><div class="row"><button class="btn" id="albumZu">Zurück</button></div></div></div>
+<div class="feier" id="feier" hidden></div>
 <div class="meldung" id="meldung" role="status" aria-live="polite"></div>
 
 <script>
@@ -497,17 +520,37 @@ const neueRunde=()=>{
   $('hoWahl').innerHTML=wahl.map(b=>'<button class="tile'+(b.v?' v':'')+'" data-g="'+b.g+'"><span>'+schrift(b.g+b.k,false)+'</span></button>').join('');
   sperre=false;
 };
-const zeigeSterne=()=>{$('hoSterne').innerHTML=IKON_STERN.repeat(sterne%10||(sterne?10:0));$('hoZahl').textContent=sterne?sterne+' Sterne':'';};
+/* ---------- Belohnung: Tiere sammeln. 5 Richtige = neues Tier; ein Fehler kostet einen Schritt ---------- */
+const TIERE=[['🐶','Hund'],['🐱','Katze'],['🐰','Hase'],['🦔','Igel'],['🐿️','Eichhörnchen'],['🦊','Fuchs'],['🐻','Bär'],['🐸','Frosch'],['🐞','Marienkäfer'],['🦉','Eule'],['🐼','Panda'],['🐧','Pinguin'],['🐢','Schildkröte'],['🦋','Schmetterling'],['🐷','Schwein'],['🐮','Kuh'],['🐔','Huhn'],['🐌','Schnecke'],['🐨','Koala'],['🦁','Löwe'],['🐯','Tiger'],['🐵','Affe'],['🦒','Giraffe'],['🐘','Elefant'],['🦓','Zebra'],['🐬','Delfin'],['🐳','Wal'],['🐙','Krake'],['🦜','Papagei'],['🦄','Einhorn']];
+const SCHRITTE=5;
+const heuteTag=()=>new Date().toDateString();
+let BEL={tiere:0,schritt:0,tag:heuteTag(),r:0,f:0};try{Object.assign(BEL,JSON.parse(localStorage.getItem('lw-belohnung'))||{});}catch(e){}
+const belSpeichern=()=>{try{localStorage.setItem('lw-belohnung',JSON.stringify(BEL));}catch(e){}};
+const belTag=()=>{if(BEL.tag!==heuteTag()){BEL.tag=heuteTag();BEL.r=0;BEL.f=0;}};
+const naechstes=()=>TIERE[BEL.tiere%TIERE.length];
+const belHtml=verlor=>{const n=naechstes();
+  return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=SCHRITTE-1?' fast':'')+'" aria-label="Nächstes Tier">'+n[0]+'</span><div class="weg">'+
+   Array.from({length:SCHRITTE},(_,i)=>'<span class="fs'+(i<BEL.schritt?' an':'')+(verlor&&i===BEL.schritt?' verlor':'')+'">'+(i<BEL.schritt?'🐾':verlor&&i===BEL.schritt?'✗':'')+'</span>').join('')+'</div></div>'+
+   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b><button class="zoo" data-zoo="1">Meine Tiere '+BEL.tiere+'</button></div>';};
+const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
+const belRichtig=()=>{belTag();BEL.r++;BEL.schritt++;let neu=null;if(BEL.schritt>=SCHRITTE){neu=naechstes();BEL.tiere++;BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belFalsch=()=>{belTag();BEL.f++;if(BEL.schritt>0)BEL.schritt--;belSpeichern();zeigeBel(true);};
+const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neues Tier: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in „Meine Tiere“</div>';f.hidden=false;still();await Promise.all([sprich('Super! Du hast ein neues Tier. '+t[1]+'!',1.2),pause(2600)]);await pause(700);f.hidden=true;};
+const zeigeAlbum=()=>{const n=BEL.tiere;$('albumTiere').innerHTML=TIERE.map((t,i)=>{const mal=n>i?1+Math.floor((n-1-i)/TIERE.length):0;return '<div class="t'+(mal?'':' zu')+'"><span>'+t[0]+'</span>'+(mal?esc(t[1])+(mal>1?' ×'+mal:''):'?')+'</div>';}).join('');$('album').hidden=false;};
+document.addEventListener('click',e=>{if(e.target.closest('[data-zoo]')){still();zeigeAlbum();}});
+$('albumZu').addEventListener('click',()=>{$('album').hidden=true;});
+$('feier').addEventListener('click',()=>{$('feier').hidden=true;});
+const zeigeSterne=()=>zeigeBel(false);
 $('hoAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
 $('hoAb').addEventListener('click',()=>laut(ziel));
 $('hoWahl').addEventListener('click',async e=>{
   const t=e.target.closest('.tile');if(!t||sperre)return;
   if(t.dataset.g===ziel.g){
-    sperre=true;t.classList.add('ok');sterne++;runden++;zeigeSterne();
-    still();await lobe();await pause(400);neueRunde();await pause(300);laut(ziel);
+    sperre=true;t.classList.add('ok');const neu=belRichtig();
+    still();await lobe();if(neu)await feiere(neu);await pause(400);neueRunde();await pause(300);laut(ziel);
   }else{
     t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
-    still();await troeste();await pause(200);laut(ziel);
+    belFalsch();still();await troeste();await pause(200);laut(ziel);
   }
 });
 
@@ -617,7 +660,7 @@ const neuesDiktat=()=>{
   do{z=p[Math.floor(Math.random()*p.length)];}while(z.t===vorher&&p.length>1);
   diZiel=z;diPad.vorlage(z.t,true);diKnoepfe(false);zeigeGeruest();
 };
-const zeigeDiSterne=()=>{$('diSterne').innerHTML=IKON_STERN.repeat(diSterne%10||(diSterne?10:0));$('diZahl').textContent=diSterne?diSterne+' Sterne':'';};
+const zeigeDiSterne=()=>zeigeBel(false);
 $('diAb').innerHTML=IKON_LAUT+'<span>Hören</span>';
 $('diAb').addEventListener('click',diHoer);
 $('diModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;diArt=c.dataset.m;document.querySelectorAll('#diModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neuesDiktat();});
@@ -627,11 +670,11 @@ $('diSilb').addEventListener('click',()=>{if(diZiel)silbenVorspielen();});
 $('diZeig').addEventListener('click',()=>{diPad.zeigen();diKnoepfe(true);diHoer();});
 $('diNochmal').addEventListener('click',()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);diHoer();});
 $('diRichtig').addEventListener('click',async()=>{
-  diKnoepfe(false);$('diKn1').hidden=true;diSterne++;zeigeDiSterne();
-  still();await lobe();await pause(300);neuesDiktat();await pause(300);diHoer();
+  diKnoepfe(false);$('diKn1').hidden=true;const neu=belRichtig();
+  still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();
 });
 $('diFalsch').addEventListener('click',async()=>{
-  diPad.vorlage(diZiel.t,true);diKnoepfe(false);
+  diPad.vorlage(diZiel.t,true);diKnoepfe(false);belFalsch();
   still();await troeste();await pause(300);diHoer();
 });
 
