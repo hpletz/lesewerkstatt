@@ -165,8 +165,8 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.37</small></h1>
-  <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.38</small></h1>
+  <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -905,7 +905,7 @@ $('pinFeld').addEventListener('click',e=>{const b=e.target.closest('[data-p]');i
 $('pinAb').addEventListener('click',()=>{$('pin').hidden=true;});
 $('pinVergessen').addEventListener('click',()=>{const a=12+Math.floor(Math.random()*8),b=13+Math.floor(Math.random()*7);pinAufgabe=a*b;pinZeig('PIN vergessen?','Rechne: '+a+' × '+b+' = ? (dann OK)','rechnen');pinPunkte();});
 const zeigeSpeed=()=>document.querySelectorAll('.tempo button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.sp-SPEED)<.01));
-document.querySelector('.tempo').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;SPEED=+b.dataset.sp;try{localStorage.setItem('lw-speed',SPEED);}catch(x){}zeigeSpeed();still();meldung(SPEED<.6?'Ganz langsam':SPEED<.9?'Langsam':'Normal');});
+document.querySelector('.tempo').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;SPEED=+b.dataset.sp;try{localStorage.setItem('lw-speed',SPEED);}catch(x){}zeigeSpeed();still();meldung(SPEED<.5?'Extrem langsam':SPEED<.6?'Ganz langsam':SPEED<.9?'Langsam':'Normal');});
 zeigeSpeed();
 /* Eltern-Knopf: 2 Sekunden gedrückt halten */
 {let z=null;const el=$('t-el');
