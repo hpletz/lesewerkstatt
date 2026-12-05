@@ -155,7 +155,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.30</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.31</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -692,14 +692,34 @@ const diPad=nachspur($('diPad'));
 let diArt='bu',diZiel=null,diSterne=0;
 /* ---------- Leichte Schrift-Prüfung: passt das Geschriebene eher zum Ziel als zu anderen Buchstaben/Wörtern? ---------- */
 const N=32;
-const inRaster=(zeichne,bw,bh)=>{const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const k=(N-4)/Math.max(bw,bh,1);g.translate(N/2,N/2);g.scale(k,k);zeichne(g);const d=g.getImageData(0,0,N,N).data,b=new Uint8Array(N*N);for(let i=0;i<N*N;i++)b[i]=d[i*4+3]>70?1:0;return b;};
+/* Bild zuschneiden, große Lücken zwischen Buchstaben auf einen kleinen Abstand zusammenschieben (Kinder schreiben mal eng, mal weit), dann auf 32×32 verkleinern */
+const normiere=src=>{const W=src.width,H=src.height,d=src.getContext('2d').getImageData(0,0,W,H).data;
+  let y0=H,y1=-1;const spalte=new Uint8Array(W);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>70){spalte[x]=1;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(y1<0)return null;const hoch=y1-y0+1,luecke=Math.max(2,Math.round(hoch*.12));
+  const teile=[];let x=0;while(x<W){if(spalte[x]){let e=x;while(e<W&&spalte[e])e++;teile.push([x,e]);x=e;}else x++;}
+  /* sehr kleine Lücken (innerhalb eines Buchstabens) bleiben, große werden kurz */
+  const st=[];teile.forEach((t,i)=>{if(i){const l=t[0]-teile[i-1][1];st.push(Math.min(l,luecke));}st.push(t);});
+  const breit=st.reduce((s,t)=>s+(Array.isArray(t)?t[1]-t[0]:t),0);
+  const c=document.createElement('canvas');c.width=breit;c.height=hoch;const g=c.getContext('2d');let px=0;
+  st.forEach(t=>{if(Array.isArray(t)){g.drawImage(src,t[0],y0,t[1]-t[0],hoch,px,0,t[1]-t[0],hoch);px+=t[1]-t[0];}else px+=t;});
+  const r=document.createElement('canvas');r.width=r.height=N;const h=r.getContext('2d');const k=(N-4)/Math.max(breit,hoch);
+  h.drawImage(c,0,0,breit,hoch,(N-breit*k)/2,(N-hoch*k)/2,breit*k,hoch*k);
+  const q=h.getImageData(0,0,N,N).data,bin=new Uint8Array(N*N);for(let i=0;i<N*N;i++)bin[i]=q[i*4+3]>70?1:0;return bin;};
 const tinteRaster=st=>{const pts=st.flat();if(pts.length<3)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});
-  const bw=x1-x0,bh=y1-y0;if(Math.max(bw,bh)<15)return null;const cx=(x0+x1)/2,cy=(y0+y1)/2,lw=Math.max(bw,bh)/11;
-  return inRaster(g=>{g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='#000';st.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x-cx,y-cy):g.moveTo(x-cx,y-cy));if(s.length===1)g.lineTo(s[0][0]-cx+.1,s[0][1]-cy);g.stroke();});},bw,bh);};
+  const bw=x1-x0,bh=y1-y0;if(Math.max(bw,bh)<15)return null;const lw=Math.max(bw,bh)/11,m=Math.ceil(lw);
+  const c=document.createElement('canvas');c.width=Math.ceil(bw+2*m);c.height=Math.ceil(bh+2*m);const g=c.getContext('2d');
+  g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;g.strokeStyle='#000';
+  st.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x-x0+m,y-y0+m):g.moveTo(x-x0+m,y-y0+m));if(s.length===1)g.lineTo(s[0][0]-x0+m+.1,s[0][1]-y0+m);g.stroke();});
+  return normiere(c);};
 const TXT=new Map();
-const textRaster=t=>{if(TXT.has(t))return TXT.get(t);const c=document.createElement('canvas');c.width=900;c.height=300;const g=c.getContext('2d');g.font='160px Andika, sans-serif';g.textBaseline='middle';g.fillText(t,20,150);
-  const d=g.getImageData(0,0,900,300).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<300;y++)for(let x=0;x<900;x++)if(d[(y*900+x)*4+3]>70){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
-  const bw=x1-x0,bh=y1-y0,r=inRaster(h=>{h.drawImage(c,x0,y0,bw,bh,-bw/2,-bh/2,bw,bh);},bw,bh);TXT.set(t,r);return r;};
+const textRaster=t=>{if(TXT.has(t))return TXT.get(t);const c=document.createElement('canvas');c.width=1600;c.height=300;const g=c.getContext('2d');g.font='160px Andika, sans-serif';g.textBaseline='alphabetic';
+  /* l mit Bogen und I als Strich wie im Lehrplan zeichnen, Rest als Schrift */
+  let x=20;const base=230,hoch=g.measureText('l').actualBoundingBoxAscent||118,dick=16;g.lineCap='round';g.lineWidth=dick;
+  for(const ch of t){if(ch==='l'){const w=hoch*.34;g.beginPath();g.moveTo(x+w*.35,base-hoch);g.lineTo(x+w*.35,base-hoch*.3);g.quadraticCurveTo(x+w*.35,base+dick*.2,x+w*1.05,base-hoch*.08);g.stroke();x+=w*1.25;}
+    else if(ch==='I'){const w=hoch*.28;g.beginPath();g.moveTo(x+w*.5,base-hoch*.95);g.lineTo(x+w*.5,base);g.stroke();x+=w;}
+    else{g.fillText(ch,x,base);x+=g.measureText(ch).width;}}
+  const r=normiere(c);TXT.set(t,r);return r;};
 const abstand=b=>{const D=new Float32Array(N*N).fill(99),q=[];for(let i=0;i<N*N;i++)if(b[i]){D[i]=0;q.push(i);}for(let h=0;h<q.length;h++){const i=q[h],x=i%N,y=(i-x)/N;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=ny*N+nx;if(D[j]>D[i]+1){D[j]=D[i]+1;q.push(j);}}}return D;};
 const vergleich=(a,b)=>{const da=abstand(a),db=abstand(b);let s1=0,n1=0,s2=0,n2=0;for(let i=0;i<N*N;i++){if(a[i]){s1+=db[i];n1++;}if(b[i]){s2+=da[i];n2++;}}return(n1?s1/n1:99)+(n2?s2/n2:99);};
 let PRUEF=true;try{PRUEF=localStorage.getItem('lw-pruefung')!=='aus';}catch(e){}
@@ -708,8 +728,9 @@ const pruefeSchrift=(ziel,andere)=>{
   const t=tinteRaster(diPad.striche());if(!t)return'leer';
   const z=vergleich(t,textRaster(ziel));
   const rest=[...new Set(andere)].filter(x=>x.toLowerCase()!==ziel.toLowerCase()).map(x=>vergleich(t,textRaster(x)));
-  const besser=rest.filter(v=>v*1.08<z).length,erlaubt=ziel.length<=2?0:Math.floor(rest.length/6);
-  return z<=3.4&&besser<=erlaubt?'passt':'passtnicht';
+  const besser=rest.filter(v=>v*1.08<z).length,erlaubt=ziel.length<=2?2:Math.floor(rest.length/4);
+  /* großzügig: das Ziel muss nur unter den besten 3 sein – so wird ungenaue Kinderschrift angenommen, ein ganz anderer Buchstabe (W statt A) aber nicht */
+  return z<=3.8&&besser<=erlaubt?'passt':'passtnicht';
 };
 const diAndere=()=>{if(diArt==='bu')return BU.map(b=>b.g+b.k);const p=diPool().map(x=>x.t);const gl=p.filter(x=>Math.abs(x.length-diZiel.t.length)<=1);return mische([...new Set(gl.length>=6?gl:p)]).slice(0,14);};
 const diPool=()=>{
