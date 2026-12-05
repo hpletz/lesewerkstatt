@@ -111,7 +111,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.17</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.18</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -217,6 +217,7 @@ main{flex:1;min-height:0}
         <button class="btn leise" id="elSichern">Sichern</button>
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
         <input type="file" id="elDatei" accept=".json,application/json" hidden>
+        <label class="chip" style="display:flex;align-items:center;gap:8px">Tempo <input type="range" id="elTempo" min="0.3" max="1" step="0.1" style="width:110px"></label>
         <button class="btn" id="elFertig">Fertig</button>
       </div>
       <p class="hint" id="elHinweis">„Aufnehmen“ tippen, sprechen, „Stopp“ tippen. Mit „Anhören“ prüfen, bei Bedarf neu aufnehmen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
@@ -290,7 +291,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dctx&&dct
 const freischalten=()=>{try{ctxHol();}catch(e){}if(frei)return;frei=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}};
 document.addEventListener('touchend',freischalten,{capture:true});
 document.addEventListener('click',freischalten,{capture:true});
-const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=rate;u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000);}catch(e){res();}});
+let TEMPO=.6;try{TEMPO=parseFloat(localStorage.getItem('lw-tempo'))||.6;}catch(e){}
+const sprich=(text,rate=.75)=>new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';if(stimme)u.voice=stimme;u.rate=Math.max(.1,rate*TEMPO);u.pitch=1.1;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,4000);}catch(e){res();}});
 let laeuft=null;
 const still=()=>{try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();}catch(e){}try{if(laeuft){laeuft.stop();}}catch(e){}laeuft=null;};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -584,6 +586,8 @@ const zeige=r=>{
   if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
 };
 ['bu','si','wo','ho','di'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+$('elTempo').value=TEMPO;
+$('elTempo').addEventListener('change',e=>{TEMPO=parseFloat(e.target.value);try{localStorage.setItem('lw-tempo',TEMPO);}catch(x){}still();sprich('Salami',.5);});
 $('elFertig').addEventListener('click',()=>zeige('bu'));
 /* Eltern-Knopf: 2 Sekunden gedrückt halten */
 {let z=null;const el=$('t-el');
