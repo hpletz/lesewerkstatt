@@ -114,6 +114,8 @@ main{flex:1;min-height:0}
 .gtext.umbruch .gzeile{flex-wrap:wrap}
 .wd{font:inherit;font-size:1em;border:0;background:none;color:var(--ink);padding:0 .08em;border-radius:.2em;cursor:pointer}
 .wd.spielt{background:var(--gelb)}
+.chip.gneu{background:var(--gruen);border-color:var(--gruen);color:#fff;font-weight:700}
+.chip.gbe{background:var(--gelb);border-color:#e0a800;color:var(--ink);font-weight:700}
 .gdlg{position:fixed;inset:0;background:rgba(35,32,42,.45);display:flex;align-items:center;justify-content:center;z-index:9}
 .gdlg .box{background:var(--card);border-radius:20px;padding:16px;width:min(720px,92vw);height:min(560px,86vh);display:flex;flex-direction:column;gap:10px}
 .gdlg input,.gdlg textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;user-select:text;-webkit-user-select:text}
@@ -123,7 +125,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.21</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.22</small></h1>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
     <button class="tab" role="tab" id="t-si" aria-selected="false" aria-controls="v-si">ma</button>
@@ -533,7 +535,7 @@ LISTEN.ge=()=>{const g=GED[elGe];if(!g)return[];const w=gWoerter(g).map(w=>({id:
 const LISTE_ALLE_GE=()=>{const m=new Map();GED.forEach(g=>{m.set(kGed(g),1);gWoerter(g).forEach(w=>m.set(kWortDa(w),1));});return[...m.keys()];};
 const zeigeEltern=()=>{
   const l=LISTEN[elArt]();
-  const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip" data-gbe="1">Bearbeiten</button>':'')+'</div></div>';
+  const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
