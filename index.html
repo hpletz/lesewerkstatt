@@ -127,6 +127,10 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+body.tont main{pointer-events:none}
+body.tont main .view.on .panel:last-child{opacity:.6;transition:opacity .2s}
+body.tont #geGanz,body.tont #elListe,body.tont .view.eltern{pointer-events:auto}
+body.tont nav .tab{pointer-events:none;opacity:.6}
 #tonAnz{position:fixed;left:12px;top:8px;transform:translateY(-140%);transition:transform .25s;z-index:8;background:var(--blau);color:#fff;font-weight:700;font-size:22px;padding:10px 22px;border-radius:999px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 #tonAnz.an{transform:translateY(0)}
 #tonAnz.fertig{background:var(--gruen)}
@@ -185,7 +189,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.52</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.53</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -451,10 +455,14 @@ const holePuffer=async id=>{
 /* Reihenfolge: eigene Aufnahme → vorab erzeugte gute Computerstimme (ki:…, per „Laden“ eingespielt) → iPad-Stimme */
 const kiVon=id=>{const m=id.match(/^(wort|ged|lob|trost):(.+)$/);if(!m)return null;return m[1]==='wort'?'ki:w:'+m[2].toLowerCase():m[1]==='ged'?'ki:g:'+m[2]:'ki:'+m[1]+':'+m[2];};
 /* Anzeige „Hör gut zu …“ solange etwas vorgelesen wird, danach kurz „Fertig – jetzt du!“ */
-let tonTiefe=0,tonFertigZeit=null,tonWarLernen=false;
-const tonStart=()=>{if(tonTiefe++===0){tonWarLernen=false;clearTimeout(tonFertigZeit);const t=$('tonAnz');t.className='an';t.innerHTML='<span class="wellen"><i></i><i></i><i></i><i></i></span>Hör gut zu …';}if(!ansageTiefe)tonWarLernen=true;};
-const tonEnde=()=>{if(--tonTiefe>0)return;tonTiefe=0;const t=$('tonAnz');
-  if(tonWarLernen){t.className='an fertig';t.innerHTML='✓ Fertig – jetzt du!';tonFertigZeit=setTimeout(()=>{t.className='';},1600);}else t.className='';};
+let tonTiefe=0,tonFertigZeit=null,tonWarLernen=false,tonFreiZeit=null;
+/* Während etwas vorgelesen wird (und kurz danach, damit Lob → Wort zusammenbleibt) sind Antworten gesperrt – sonst überlagern sich Töne */
+const tonStart=()=>{clearTimeout(tonFreiZeit);document.body.classList.add('tont');
+  if(tonTiefe++===0){clearTimeout(tonFertigZeit);const t=$('tonAnz');if(!t.classList.contains('an')||t.classList.contains('fertig')){tonWarLernen=false;t.className='an';t.innerHTML='<span class="wellen"><i></i><i></i><i></i><i></i></span>Hör gut zu …';}}
+  if(!ansageTiefe)tonWarLernen=true;};
+const tonEnde=()=>{if(--tonTiefe>0)return;tonTiefe=0;clearTimeout(tonFreiZeit);
+  tonFreiZeit=setTimeout(()=>{if(tonTiefe)return;document.body.classList.remove('tont');const t=$('tonAnz');
+    if(tonWarLernen){t.className='an fertig';t.innerHTML='✓ Fertig – jetzt du!';tonFertigZeit=setTimeout(()=>{t.className='';},1500);}else t.className='';},850);};
 const spiele=async(...a)=>{tonStart();try{return await spieleKern(...a);}finally{tonEnde();}};
 const sprich=async(text,rate)=>{if(!text||!text.trim())return sprichKern(text,rate);tonStart();try{return await sprichKern(text,rate);}finally{tonEnde();}};
 let buchstabiert=false;
