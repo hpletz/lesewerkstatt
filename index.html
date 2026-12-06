@@ -143,6 +143,8 @@ main{flex:1;min-height:0}
 .geruest.ld .k.gut{background:#c9f0d8;border-color:var(--gruen)}
 .geruest.ld .k.p.gut{background:#ffe48a}
 .geruest.ld .k.no{animation:wackel .4s}
+.geruest .k.lies{background:var(--blau)!important;color:#fff;border-color:var(--blau);transform:translateY(-6px) scale(1.08);transition:transform .12s}
+.geruest .k.lies svg{stroke:#fff}
 .tasten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;align-content:center}
 .tasten .tile{aspect-ratio:1.1;font-size:clamp(34px,4.5vw,64px)}
 .tempo{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px}
@@ -183,7 +185,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.50</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.51</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -453,17 +455,24 @@ const tonEnde=()=>{if(--tonTiefe>0)return;tonTiefe=0;const t=$('tonAnz');
 const spiele=async(...a)=>{tonStart();try{return await spieleKern(...a);}finally{tonEnde();}};
 const sprich=async(text,rate)=>{if(!text||!text.trim())return sprichKern(text,rate);tonStart();try{return await sprichKern(text,rate);}finally{tonEnde();}};
 let buchstabiert=false;
+/* Mitlesen: Kästchen leuchten im Takt des gesprochenen Worts (Dauer der Aufnahme gleichmäßig auf die Buchstaben verteilt) */
+let mitlese=null;
+const lauf=(boxen,dauer)=>{const n=boxen.length;if(!n)return;const t0=Math.min(.12,dauer*.08),schritt=(dauer-t0*1.5)/n;
+  boxen.forEach((b,i)=>{setTimeout(()=>{boxen.forEach(x=>x.classList.remove('lies'));b.classList.add('lies');},(t0+i*schritt)*1000);});
+  setTimeout(()=>boxen.forEach(x=>x.classList.remove('lies')),dauer*1000+150);};
+const mitlesen=async(id,text,rate,boxen)=>{mitlese={id,boxen};try{await spiele(id,text,rate);}finally{mitlese=null;boxen.forEach(x=>x.classList.remove('lies'));}};
 const spieleKern=async(id,ersatz,rate=.65)=>{
+  const ml=mitlese&&mitlese.id===id?mitlese:null;
   /* 🦥 extrem langsam: Silben und Wörter in Laute zerlegen (Laut für Laut in normalem Tempo mit kleinen Pausen), dann das Ganze normal vorlesen (nur wenn alle Buchstaben schon gelernt sind) */
   if(SPEED<.5&&!buchstabiert&&ersatz&&/^(silbe|wort):/.test(id)){const z=[...ersatz].map(c=>BU.find(b=>b.k===c.toLowerCase()));
-    if(z.length>1&&z.every(b=>b&&hatTon(b))){buchstabiert=true;try{for(const b of z){await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(350);}await pause(250);
+    if(z.length>1&&z.every(b=>b&&hatTon(b))){buchstabiert=true;try{for(let i=0;i<z.length;i++){const b=z[i];if(ml){ml.boxen.forEach(x=>x.classList.remove('lies'));ml.boxen[i]&&ml.boxen[i].classList.add('lies');}await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(350);}if(ml)ml.boxen.forEach(x=>x.classList.remove('lies'));await pause(250);
       /* danach das Ganze in normalem Tempo, nicht gedehnt */
       return await ansage(()=>spiele(id,ersatz,rate));}finally{buchstabiert=false;}}}
   const c=ctxHol();
   if(!HAT.has(id)){const k=kiVon(id);if(k&&HAT.has(k))id=k;}
   let buf=HAT.has(id)?await holePuffer(id):null;if(buf)buf=gedehnt(id,buf);
-  if(buf){return new Promise(res=>{try{if(c.state!=='running')c.resume();const q=c.createBufferSource();q.buffer=buf;q.connect(c.destination);q.onended=res;laeuft=q;q.start();setTimeout(res,buf.duration*1000+400);}catch(e){res();}});}
-  if(ersatz)return sprich(ersatz,rate);
+  if(buf){return new Promise(res=>{try{if(c.state!=='running')c.resume();const q=c.createBufferSource();q.buffer=buf;q.connect(c.destination);q.onended=res;laeuft=q;q.start();if(ml)lauf(ml.boxen,buf.duration);setTimeout(res,buf.duration*1000+400);}catch(e){res();}});}
+  if(ersatz){if(ml)lauf(ml.boxen,(.35+ersatz.length*.1)/Math.max(.2,rate*TEMPO*SPEED));return sprich(ersatz,rate);}
   meldung(HAT.has(id)?'Aufnahme lässt sich nicht abspielen – bitte neu aufnehmen.':'Dieser Laut ist noch nicht aufgenommen.');
 };
 /* Knopf leuchtet blau, solange der Ton läuft */
@@ -976,11 +985,11 @@ $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile')
     ldSperre=true;still();
     if(!ldFehler){const neu=belRichtig(PRO);await lobe();if(neu)await feiere(neu);}
     else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+'.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
-    await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();return;}
+    await mitlesen(kWort(ldZiel.t),ldZiel.t,.5,[...$('ldGeruest').querySelectorAll('.k')]);ldWeiter();return;}
   if(t.dataset.g===b.g){ldSperre=true;t.classList.add('ok');ldFuelle(ldPos);const neu=belRichtig(1);still();await lobe();if(neu)await feiere(neu);
     /* zur Kontrolle: das ganze Wort anzeigen und noch einmal hören */
     [...ldZiel.t].forEach((_,i)=>{if(i!==ldPos)ldFuelle(i);});
-    await spiele(kWort(ldZiel.t),ldZiel.t,.5);await pause(600);ldWeiter();}
+    await mitlesen(kWort(ldZiel.t),ldZiel.t,.5,[...$('ldGeruest').querySelectorAll('.k')]);await pause(600);ldWeiter();}
   else if(ldArt==='gan'){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFehler++;ldFalschHier++;still();
     if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
   else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
@@ -996,7 +1005,7 @@ $('ldTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile
     if(ldPos>=ldZiel.t.length){ldSperre=true;still();
       if(!ldFehler){const neu=belRichtig(PRO);await lobe();if(neu)await feiere(neu);}
       else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+' – beim nächsten Wort klappt es noch besser.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
-      await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();}
+      await mitlesen(kWort(ldZiel.t),ldZiel.t,.5,[...$('ldGeruest').querySelectorAll('.k')]);ldWeiter();}
     else ldMarkiere();}
   else{const k=ldBox(ldPos);k.classList.remove('no');void k.offsetWidth;k.classList.add('no');ldFehler++;ldFalschHier++;still();
     /* Hilfe: 1. Fehler → Wort nochmal, ab 2. Fehler → der gesuchte Laut allein */
