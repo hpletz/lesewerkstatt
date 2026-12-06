@@ -134,7 +134,7 @@ main{flex:1;min-height:0}
 .rk.ab{background:var(--blauf);color:var(--ink)}.rk.ab:disabled{opacity:.3}
 .rk svg{width:22px;height:22px}
 @keyframes puls{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
-.meldung{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#23202a;color:#fff;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.meldung{position:fixed;left:50%;bottom:max(84px,calc(env(safe-area-inset-bottom) + 70px));transform:translateX(-50%);background:#23202a;color:#fff;padding:10px 18px;border-radius:14px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .meldung.an{opacity:1}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
@@ -151,7 +151,7 @@ body.tont main{pointer-events:none}
 body.tont main .view.on .panel:last-child{opacity:.6;transition:opacity .2s}
 body.tont #geGanz,body.tont #elListe,body.tont .view.eltern{pointer-events:auto}
 body.tont nav .tab{pointer-events:none;opacity:.6}
-#tonAnz{position:fixed;left:12px;top:8px;transform:translateY(-140%);transition:transform .25s;z-index:8;background:var(--blau);color:#fff;font-weight:700;font-size:22px;padding:10px 22px;border-radius:999px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
+#tonAnz{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));transform:translateY(180%);transition:transform .25s;z-index:8;background:var(--blau);color:#fff;font-weight:700;font-size:22px;padding:10px 22px;border-radius:999px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 #tonAnz.an{transform:translateY(0)}
 #tonAnz.fertig{background:var(--gruen)}
 #tonAnz .wellen{display:flex;gap:4px;align-items:center;height:24px}
@@ -210,7 +210,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.58</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.59</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
