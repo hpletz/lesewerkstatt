@@ -197,7 +197,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.54</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.55</small></h1>
   <button class="uhr" id="uhr" aria-label="Übungszeit heute"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rg"/><circle cx="22" cy="22" r="18" class="rv" id="uhrRing"/></svg><b id="uhrMin">0</b></button>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
@@ -993,10 +993,11 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
   $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
     '<label class="chip">Ziel Mo–Fr <input type="number" id="zWo" min="0" max="240" value="'+ZZIEL.wo+'" style="width:64px;font:inherit"> min</label>'+
     '<label class="chip">Ziel Sa–So <input type="number" id="zWe" min="0" max="240" value="'+ZZIEL.we+'" style="width:64px;font:inherit"> min</label></div></div>'+
-    '<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Tag</th><th>Geübt</th><th>Ziel</th><th></th></tr>'+
-    tage.map(t=>{const m=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),d=new Date(t+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(t)+'</td><td>'+(ZEIT[t]?m+' min':'–')+'</td><td>'+z+' min</td><td class="'+(m>=z?'ok">✓ geschafft':t===isoHeute()?'">läuft noch':!ZEIT[t]?'">–':'nein">nicht erreicht')+'</td></tr>';}).join('')+'</table></div>';
+    '<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Tag</th><th>Geübt</th><th>Ziel</th><th></th><th></th></tr>'+
+    tage.map(t=>{const m=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),d=new Date(t+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(t)+'</td><td>'+(ZEIT[t]?m+' min':'–')+'</td><td>'+z+' min</td><td class="'+(m>=z?'ok">✓ geschafft':t===isoHeute()?'">läuft noch':!ZEIT[t]?'">–':'nein">nicht erreicht')+'</td><td>'+(ZEIT[t]?'<button class="chip" data-zweg="'+t+'">Zurücksetzen</button>':'')+'</td></tr>';}).join('')+'</table></div>';
   $('elStand').textContent='Gezählt wird nur aktive Zeit: App offen und in den letzten 45 Sekunden etwas getippt, geschrieben oder angehört. Bleibt gespeichert, auch nach Neustart.';
   const sp=()=>{ZZIEL={wo:Math.max(0,+$('zWo').value||0),we:Math.max(0,+$('zWe').value||0)};try{localStorage.setItem('lw-zeitziel',JSON.stringify(ZZIEL));}catch(e){}zeigeUhr();};
+  $('elListe').querySelectorAll('[data-zweg]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.zweg;if(!confirm('Übungszeit vom '+datumDe(t)+' auf 0 setzen?'))return;delete ZEIT[t];zeitSpeichern();zeigeUhr();zeigeZeitAdmin();}));
   $('zWo').addEventListener('change',()=>{sp();zeigeZeitAdmin();});$('zWe').addEventListener('change',()=>{sp();zeigeZeitAdmin();});};
 
 /* ---------- Bereich 7: Laut-Detektiv ----------
