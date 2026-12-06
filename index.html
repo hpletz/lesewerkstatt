@@ -127,6 +127,14 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.uhr{position:relative;width:52px;height:52px;border:0;background:none;padding:0;cursor:pointer;flex:none}
+.uhr svg{width:52px;height:52px;transform:rotate(-90deg)}
+.uhr circle{fill:none;stroke-width:6}.uhr .rg{stroke:var(--line)}.uhr .rv{stroke:var(--blau);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.uhr.voll .rv{stroke:var(--gruen)}
+.uhr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--ink)}
+.uhr.voll b{font-size:22px}
+.ztab{width:100%;border-collapse:collapse;font-size:17px}.ztab td,.ztab th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ztab .ok{color:var(--gruen);font-weight:700}.ztab .nein{color:#e5484d}
 body.tont main{pointer-events:none}
 body.tont main .view.on .panel:last-child{opacity:.6;transition:opacity .2s}
 body.tont #geGanz,body.tont #elListe,body.tont .view.eltern{pointer-events:auto}
@@ -189,7 +197,8 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.53</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.54</small></h1>
+  <button class="uhr" id="uhr" aria-label="Übungszeit heute"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rg"/><circle cx="22" cy="22" r="18" class="rv" id="uhrRing"/></svg><b id="uhrMin">0</b></button>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -325,6 +334,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
           <button class="chip" id="el-ge" aria-pressed="false">Gedichte</button>
           <button class="chip" id="el-regal" aria-pressed="false">🗄️ Regal</button>
+          <button class="chip" id="el-zeit" aria-pressed="false">⏱ Übungszeit</button>
         </div>
         <button class="btn leise" id="elSichern">Sichern</button>
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
@@ -744,13 +754,15 @@ const regalKlick=e=>{
   belSpeichern();zeigeBel(false);zeigeEltern();return true;
 };
 const zeigeEltern=()=>{
-  const l=elArt==='regal'?[]:LISTEN[elArt]();
+  const l=elArt==='regal'||elArt==='zeit'?[]:LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
   $('el-regal').textContent='🗄️ Regal '+BEL.liste.length;$('el-regal').setAttribute('aria-pressed',elArt==='regal');
+  $('el-zeit').setAttribute('aria-pressed',elArt==='zeit');
   if(elArt==='regal'){zeigeRegalAdmin();return;}
+  if(elArt==='zeit'){zeigeZeitAdmin();return;}
   $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal')+'  ·  Neue Stimme: '+[...HAT].filter(x=>x.startsWith('ki:')).length+' Wörter';
 };
 $('elListe').addEventListener('click',e=>{
@@ -761,7 +773,7 @@ $('elListe').addEventListener('click',e=>{
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
 });
-['laut','silbe','lw','wort','ge','regal'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort','ge','regal','zeit'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
 const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
 $('geDlgAb').addEventListener('click',()=>{$('geDlg').hidden=true;});
@@ -778,7 +790,7 @@ const ausB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.leng
 $('elSichern').addEventListener('click',async()=>{
   const daten={app:'lesewerkstatt',stand:new Date().toLocaleString('de-AT'),ton:{}};
   for(const id of HAT){const ab=await alsAB(await dbGet(id));if(ab)daten.ton[id]=b64(ab);}
-  daten.gedichte=GED;daten.belohnung=BEL;
+  daten.gedichte=GED;daten.belohnung=BEL;daten.zeit=ZEIT;daten.zeitziel=ZZIEL;
   const n=Object.keys(daten.ton).length;if(!n&&!GED.length&&!BEL.liste.length){meldung('Noch nichts aufgenommen.');return;}
   const datei=new File([JSON.stringify(daten)],'lesewerkstatt-aufnahmen-'+(()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());})()+'.json',{type:'application/json'});
   try{if(navigator.canShare&&navigator.canShare({files:[datei]})){await navigator.share({files:[datei]});meldung(n+' Aufnahmen gesichert.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
@@ -790,6 +802,7 @@ $('elDatei').addEventListener('change',async e=>{
     let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged|ki):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
     let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
     if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Schätze)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<SCHATZ.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
+    if(d.zeit&&typeof d.zeit==='object'){Object.entries(d.zeit).forEach(([k,v])=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&+v>(ZEIT[k]||0))ZEIT[k]=+v;});zeitSpeichern();zeigeUhr();}
     zeigeEltern();aktualisiereKnoepfe();meldung((ng?ng+' Gedichte':'')+(ng&&n?' und ':'')+(n||!ng?n+' Aufnahmen':'')+' geladen.');
   }catch(x){meldung('Diese Datei passt nicht.');}
 });
@@ -955,6 +968,36 @@ $('geGanz').addEventListener('click',async()=>{
   try{await spiele(HAT.has(kGed(g))||!HAT.has(kt)?kGed(g):kt,g.text.replace(/\n+/g,'. '),.8);}finally{gedichtTiefe--;geSpielt=false;geKnopf();}
 });
 new ResizeObserver(geEinpassen).observe($('geText'));
+
+/* ---------- Übungszeit: zählt nur aktive Zeit (App sichtbar und in den letzten 45 s getippt/geschrieben oder Ton läuft) ---------- */
+let ZEIT={};try{ZEIT=JSON.parse(localStorage.getItem('lw-zeit'))||{};}catch(e){ZEIT={};}
+let ZZIEL={wo:60,we:120};try{Object.assign(ZZIEL,JSON.parse(localStorage.getItem('lw-zeitziel'))||{});}catch(e){}
+let letzteAktion=0;
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{letzteAktion=Date.now();},{passive:true,capture:true}));
+const zielFuer=iso=>{const d=new Date(iso+'T12:00:00').getDay();return d===0||d===6?ZZIEL.we:ZZIEL.wo;};
+const zeitSpeichern=()=>{try{localStorage.setItem('lw-zeit',JSON.stringify(ZEIT));}catch(e){}};
+const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),f=Math.min(1,min/Math.max(1,z)),u=2*Math.PI*18;
+  const r=$('uhrRing');r.style.strokeDasharray=u;r.style.strokeDashoffset=u*(1-f);
+  $('uhr').classList.toggle('voll',min>=z);$('uhrMin').textContent=min>=z?'⭐':min;};
+let zeitTick=0;
+setInterval(()=>{if(document.visibilityState!=='visible')return;
+  const aktiv=Date.now()-letzteAktion<45000||tonTiefe>0;if(!aktiv)return;
+  const t=isoHeute(),vorher=Math.floor((ZEIT[t]||0)/60);ZEIT[t]=(ZEIT[t]||0)+1;
+  if(++zeitTick%5===0)zeitSpeichern();
+  const jetzt=Math.floor(ZEIT[t]/60);if(jetzt!==vorher){zeigeUhr();if(jetzt===zielFuer(t))setTimeout(()=>ansage(()=>sprich('Super! Dein Übungsziel für heute ist geschafft!',1)),300);}},1000);
+document.addEventListener('visibilitychange',zeitSpeichern);window.addEventListener('pagehide',zeitSpeichern);
+$('uhr').addEventListener('click',()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t);meldung(min>=z?'Heute '+min+' Minuten geübt – Ziel geschafft! ⭐':'Heute '+min+' von '+z+' Minuten geübt. Noch '+(z-min)+' Minuten.');});
+zeigeUhr();
+const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const z=n=>String(n).padStart(2,'0');tage.push(d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()));}
+  const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
+    '<label class="chip">Ziel Mo–Fr <input type="number" id="zWo" min="0" max="240" value="'+ZZIEL.wo+'" style="width:64px;font:inherit"> min</label>'+
+    '<label class="chip">Ziel Sa–So <input type="number" id="zWe" min="0" max="240" value="'+ZZIEL.we+'" style="width:64px;font:inherit"> min</label></div></div>'+
+    '<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Tag</th><th>Geübt</th><th>Ziel</th><th></th></tr>'+
+    tage.map(t=>{const m=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),d=new Date(t+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(t)+'</td><td>'+(ZEIT[t]?m+' min':'–')+'</td><td>'+z+' min</td><td class="'+(m>=z?'ok">✓ geschafft':t===isoHeute()?'">läuft noch':!ZEIT[t]?'">–':'nein">nicht erreicht')+'</td></tr>';}).join('')+'</table></div>';
+  $('elStand').textContent='Gezählt wird nur aktive Zeit: App offen und in den letzten 45 Sekunden etwas getippt, geschrieben oder angehört. Bleibt gespeichert, auch nach Neustart.';
+  const sp=()=>{ZZIEL={wo:Math.max(0,+$('zWo').value||0),we:Math.max(0,+$('zWe').value||0)};try{localStorage.setItem('lw-zeitziel',JSON.stringify(ZZIEL));}catch(e){}zeigeUhr();};
+  $('zWo').addEventListener('change',()=>{sp();zeigeZeitAdmin();});$('zWe').addEventListener('change',()=>{sp();zeigeZeitAdmin();});};
 
 /* ---------- Bereich 7: Laut-Detektiv ----------
    Anfang/Mitte/Ende: Wort hören, den Laut an der markierten Stelle aus 3 Buchstaben wählen (1 Punkt).
