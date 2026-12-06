@@ -25,7 +25,19 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:18px/1.3 "Andika","Comic Sans MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px;user-select:none;-webkit-user-select:none}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:clamp(20px,3vw,30px);line-height:1.05;margin-right:auto}
+h1{margin:0;font-size:15px;line-height:1.1;color:var(--soft);font-weight:700}
+.kopf{display:flex;flex-direction:column;gap:3px;margin-right:auto;flex:1 1 220px;max-width:380px;min-width:200px}
+.zbar{position:relative;height:40px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0;cursor:pointer;overflow:visible;font:inherit}
+.zspur{position:absolute;inset:3px 40px 3px 3px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--blk) - 2px),rgba(0,0,0,.08) calc(var(--blk) - 2px) var(--blk))}
+.zfill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:999px;background:linear-gradient(90deg,#7fb1ff,var(--blau));width:0;transition:width .8s}
+.zbar.voll .zfill{background:linear-gradient(90deg,#8be0a8,var(--gruen))}
+.zlaeufer{position:absolute;top:50%;font-size:28px;transform:translate(-50%,-55%) scaleX(-1);transition:left .8s;left:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.zziel{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
+.kzeile{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.ztext{font-weight:800;font-size:16px;color:var(--blau)}
+.zbar.voll~* .ztext,.ztext.voll{color:var(--gruen)}
+.feuer{position:fixed;inset:0;z-index:11;pointer-events:none}
+.feuertext{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:12;background:rgba(255,255,255,.92);border-radius:24px;padding:18px 28px;font-size:34px;font-weight:800;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2);pointer-events:none}
 nav{display:flex;gap:6px}
 .tab{font:inherit;font-size:20px;font-weight:700;min-width:50px;height:50px;padding:0 11px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--blau);border-color:var(--blau);color:#fff}
@@ -197,8 +209,10 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.56</small></h1>
-  <button class="uhr" id="uhr" aria-label="Übungszeit heute"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="rg"/><circle cx="22" cy="22" r="18" class="rv" id="uhrRing"/></svg><b id="uhrMin">0</b></button>
+  <div class="kopf">
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.57</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
+  </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -975,10 +989,22 @@ let ZZIEL={wo:60,we:120};try{Object.assign(ZZIEL,JSON.parse(localStorage.getItem
 let letzteAktion=0;
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{letzteAktion=Date.now();},{passive:true,capture:true}));
 const zielFuer=iso=>{const d=new Date(iso+'T12:00:00').getDay();return d===0||d===6?ZZIEL.we:ZZIEL.wo;};
+/* Feuerwerk, wenn das Tagesziel erreicht ist */
+const feuerwerk=async()=>{const c=document.createElement('canvas');c.className='feuer';document.body.appendChild(c);
+  const tx=document.createElement('div');tx.className='feuertext';tx.innerHTML='🎉 Hurra! 🎉<br>Übungszeit geschafft!';document.body.appendChild(tx);
+  const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,g=c.getContext('2d'),T=[],ende=performance.now()+5500,farben=['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
+  const knall=()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),f=farben[Math.floor(Math.random()*farben.length)];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=(2+Math.random()*5)*devicePixelRatio;T.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f});}};
+  const reduziert=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n=0;const schritt=now=>{g.clearRect(0,0,W,H);if(!reduziert&&now<ende-1200&&n++%22===0)knall();
+    for(const p of T){p.x+=p.vx;p.y+=p.vy;p.vy+=.06*devicePixelRatio;p.vx*=.985;p.l-=.012;if(p.l>0){g.globalAlpha=p.l;g.fillStyle=p.f;g.beginPath();g.arc(p.x,p.y,3*devicePixelRatio,0,7);g.fill();}}
+    if(now<ende)requestAnimationFrame(schritt);else{c.remove();tx.remove();}};
+  knall();requestAnimationFrame(schritt);still();await ansage(()=>sprich('Hurra! Deine Übungszeit für heute ist geschafft! Super gemacht!',1));};
 const zeitSpeichern=()=>{try{localStorage.setItem('lw-zeit',JSON.stringify(ZEIT));}catch(e){}};
-const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),f=Math.min(1,min/Math.max(1,z)),u=2*Math.PI*18;
-  const r=$('uhrRing');r.style.strokeDasharray=u;r.style.strokeDashoffset=u*(1-f);
-  $('uhr').classList.toggle('voll',min>=z);$('uhrMin').textContent=min>=z?'⭐':min;};
+const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=Math.max(1,zielFuer(t)),f=Math.min(1,min/z),voll=min>=z;
+  const b=$('uhr'),spur=b.clientWidth-46;b.style.setProperty('--blk',Math.max(6,(b.clientWidth-46)*10/z)+'px');
+  $('zFill').style.width=Math.max(0,f*spur)+'px';$('zLaeufer').style.left=(3+Math.max(14,f*spur))+'px';$('zLaeufer').textContent=voll?'🥳':'🐢';
+  b.classList.toggle('voll',voll);$('uhrMin').textContent=voll?'⭐ Geschafft!':'⏱ noch '+(z-min)+' Min.';$('uhrMin').classList.toggle('voll',voll);};
+window.addEventListener('resize',()=>zeigeUhr());
 let zeitTick=0;
 setInterval(()=>{if(document.visibilityState!=='visible')return;
   /* nicht im Eltern-Bereich, nicht bei offener PIN/Regal; nur wer in den letzten 20 s etwas getippt hat (beim Zuhören bis 3 min) */
@@ -986,7 +1012,7 @@ setInterval(()=>{if(document.visibilityState!=='visible')return;
   const seit=Date.now()-letzteAktion,aktiv=seit<20000||(tonTiefe>0&&seit<180000);if(!aktiv)return;
   const t=isoHeute(),vorher=Math.floor((ZEIT[t]||0)/60);ZEIT[t]=(ZEIT[t]||0)+1;
   if(++zeitTick%5===0)zeitSpeichern();
-  const jetzt=Math.floor(ZEIT[t]/60);if(jetzt!==vorher){zeigeUhr();if(jetzt===zielFuer(t))setTimeout(()=>ansage(()=>sprich('Super! Dein Übungsziel für heute ist geschafft!',1)),300);}},1000);
+  const jetzt=Math.floor(ZEIT[t]/60);if(jetzt!==vorher){zeigeUhr();if(jetzt===zielFuer(t))setTimeout(feuerwerk,300);}},1000);
 document.addEventListener('visibilitychange',zeitSpeichern);window.addEventListener('pagehide',zeitSpeichern);
 $('uhr').addEventListener('click',()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t);meldung(min>=z?'Heute '+min+' Minuten geübt – Ziel geschafft! ⭐':'Heute '+min+' von '+z+' Minuten geübt. Noch '+(z-min)+' Minuten.');});
 zeigeUhr();
