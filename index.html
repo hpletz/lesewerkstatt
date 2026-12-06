@@ -183,7 +183,7 @@ main{flex:1;min-height:0}
 </head>
 <body>
 <header>
-  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.49</small></h1>
+  <h1>Lesewerkstatt <small id="version" style="font-size:.5em;font-weight:400;color:var(--soft)">1.50</small></h1>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
   <nav role="tablist" aria-label="Bereiche">
     <button class="tab" role="tab" id="t-bu" aria-selected="true" aria-controls="v-bu">A a</button>
@@ -978,8 +978,9 @@ $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile')
     else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+'.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
     await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();return;}
   if(t.dataset.g===b.g){ldSperre=true;t.classList.add('ok');ldFuelle(ldPos);const neu=belRichtig(1);still();await lobe();if(neu)await feiere(neu);
-    /* zur Kontrolle: das Wort noch einmal hören */
-    await spiele(kWort(ldZiel.t),ldZiel.t,.5);ldWeiter();}
+    /* zur Kontrolle: das ganze Wort anzeigen und noch einmal hören */
+    [...ldZiel.t].forEach((_,i)=>{if(i!==ldPos)ldFuelle(i);});
+    await spiele(kWort(ldZiel.t),ldZiel.t,.5);await pause(600);ldWeiter();}
   else if(ldArt==='gan'){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFehler++;ldFalschHier++;still();
     if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
   else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
