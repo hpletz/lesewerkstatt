@@ -141,6 +141,18 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.lkarte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:10px 14px}
+.lzeile.satz{justify-content:flex-start;gap:6px 26px}
+.lzeile{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:6px 18px;font-size:clamp(34px,5vw,60px);line-height:1.15;padding:4px 0;border-bottom:1px solid var(--line)}
+.lzeile:last-child{border-bottom:0}
+.lzeile.aktiv{background:#eef4ff;border-radius:8px}
+.lwort{display:inline-flex;gap:2px;align-items:flex-end;white-space:nowrap}
+.lsil{font:inherit;border:0;background:none;color:var(--ink);padding:0 3px 10px;position:relative;cursor:pointer;border-radius:8px}
+.lsil::after{content:'';position:absolute;left:8%;right:8%;bottom:2px;height:10px;border:3px solid #e0604c;border-top:0;border-radius:0 0 999px 999px}
+.lsil .pv{background:linear-gradient(transparent 55%,#ffe066 55%)}
+.lsil.lies{background:#d7e6ff}
+.lbild{font-size:.95em;line-height:1;background:none;border:0;cursor:pointer;padding:0 4px}
+.lpunkt{padding-bottom:10px}
 .uhr{position:relative;width:52px;height:52px;border:0;background:none;padding:0;cursor:pointer;flex:none}
 .uhr svg{width:52px;height:52px;transform:rotate(-90deg)}
 .uhr circle{fill:none;stroke-width:6}.uhr .rg{stroke:var(--line)}.uhr .rv{stroke:var(--blau);stroke-linecap:round;transition:stroke-dashoffset .6s}
@@ -212,7 +224,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.60</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.61</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -223,6 +235,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
     <button class="tab" role="tab" id="t-ho" aria-selected="false" aria-controls="v-ho" aria-label="Hör-Spiel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 15a6 6 0 1 1 10-4.5c0 2.5-2 3.4-2.8 4.6-.8 1.2-.5 3.9-3.2 3.9"/><path d="M10 11a2 2 0 1 1 4 0"/></svg></button>
     <button class="tab" role="tab" id="t-di" aria-selected="false" aria-controls="v-di" aria-label="Hör-Diktat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></svg></button>
     <button class="tab" role="tab" id="t-ld" aria-selected="false" aria-controls="v-ld" aria-label="Laut-Detektiv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
+    <button class="tab" role="tab" id="t-lk" aria-selected="false" aria-controls="v-lk" aria-label="Lesekarte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M13 9h4M7 14h3M12 14h5"/><path d="M6.5 11.5q2 1.5 4 0M12.5 11.5q2 1.5 4 0"/></svg></button>
     <button class="tab" role="tab" id="t-ge" aria-selected="false" aria-controls="v-ge" aria-label="Gedichte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg></button>
   </nav>
   <button class="tab eltern" id="t-el" aria-label="Eltern-Bereich: gedrückt halten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -338,6 +351,21 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
       <div class="sterne" id="ldSterne" aria-live="polite"></div>
     </div>
     <div class="panel"><div class="wahl" id="ldWahl"></div><div class="tasten" id="ldTasten" hidden></div></div>
+  </section>
+  <section class="view" id="v-lk" role="tabpanel" aria-labelledby="t-lk">
+    <div class="panel">
+      <p class="lab">Lesekarte – wie in der Schule</p>
+      <div class="row" id="lkModus">
+        <button class="chip" data-m="sil" aria-pressed="true">Silben</button>
+        <button class="chip" data-m="paa" aria-pressed="false">Silbenpaare</button>
+        <button class="chip" data-m="rei" aria-pressed="false">Reime</button>
+        <button class="chip" data-m="sat" aria-pressed="false">Sätze</button>
+      </div>
+      <p class="hint">Lies laut vor! Tipp eine Silbe an, dann hörst du, ob du richtig gelesen hast.</p>
+      <div class="row"><button class="btn" id="lkVor"></button><button class="btn leise" id="lkNeu"></button></div>
+      <p class="hint" id="lkZaehl"></p>
+    </div>
+    <div class="panel"><div class="lkarte" id="lkKarte"></div></div>
   </section>
   <section class="view eltern" id="v-el" aria-label="Eltern-Bereich">
     <div class="panel elkopf">
@@ -1032,6 +1060,41 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
   $('elListe').querySelectorAll('[data-zweg]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.zweg;if(!confirm('Übungszeit vom '+datumDe(t)+' auf 0 setzen?'))return;delete ZEIT[t];zeitSpeichern();zeigeUhr();zeigeZeitAdmin();}));
   $('zWo').addEventListener('change',()=>{sp();zeigeZeitAdmin();});$('zWe').addEventListener('change',()=>{sp();zeigeZeitAdmin();});};
 
+/* ---------- Bereich 8: Lesekarte wie in der Schule (Silbenbögen, Piloten gelb, laut lesen, antippen zum Prüfen) ---------- */
+const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me'];
+const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as'];
+const LK_SAETZE=[['Ich','le-se','im',['🛏️','im Bett']],['Ich','le-se','am',['🪑','am Tisch']],['Ich','le-se','im',['🚗','im Auto']],['Ich','le-se','am',['🛋️','am Sofa']],['Ich','le-se','um',['2 🕑','um zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
+let lkArt='sil',lkZeilen=[],lkGelesen=0;
+const lkSil=t=>'<button class="lsil" data-s="'+esc(t)+'">'+[...t].map(c=>/[aeiou]/i.test(c)?'<span class="pv">'+schrift(c,false)+'</span>':schrift(c,false)).join('')+'</button>';
+const lkWort=w=>'<span class="lwort">'+w.split(/[- ]/).map(lkSil).join('')+'</span>';
+/* wie auf der Schul-Lesekarte: Mitlaut + Pilot (wa we wi …), dazwischen Pilot + m/s (am em im, is os es) */
+const zufallsZeile=()=>{const v=mische(['a','e','i','o','u']).slice(0,4);
+  if(Math.random()<.7){const m=mische(['w','l','s','m'])[0];return v.map(x=>m+x).join(' ');}
+  const m=mische(['m','s'])[0];return v.map(x=>x+m).join(' ');};
+const neueLk=()=>{
+  if(lkArt==='sil')lkZeilen=[zufallsZeile(),zufallsZeile(),zufallsZeile(),zufallsZeile()].map(z=>({t:z}));
+  else if(lkArt==='paa'){const q=mische(LK_PAARE);lkZeilen=Array.from({length:4},(_,i)=>({t:q.slice(i*2,i*2+2).join('|')}));}
+  else if(lkArt==='rei')lkZeilen=mische(LK_REIME).slice(0,4).map(z=>({t:z}));
+  else lkZeilen=mische(LK_SAETZE).slice(0,4).map(z=>({satz:z}));
+  $('lkKarte').innerHTML=lkZeilen.map((z,i)=>'<div class="lzeile'+(z.satz?' satz':'')+'" data-z="'+i+'">'+(z.satz?z.satz.map(w=>Array.isArray(w)?'<button class="lbild" data-b="'+esc(w[1])+'" aria-label="'+esc(w[1])+'">'+w[0]+'</button><span class="lpunkt" style="margin-left:-20px">.</span>':lkWort(w)).join(' '):
+    z.t.split(/[|]/).map(g=>'<span class="lwort" style="gap:10px">'+g.split(' ').map(lkSil).join('')+'</span>').join(''))+'</div>').join('');
+};
+$('lkModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;lkArt=c.dataset.m;document.querySelectorAll('#lkModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neueLk();});
+$('lkKarte').addEventListener('click',e=>{const b=e.target.closest('.lsil'),p=e.target.closest('.lbild');
+  if(b){still();lkGelesen++;$('lkZaehl').textContent=lkGelesen+' Silben angetippt';mitlesen(kSilbe(b.dataset.s),b.dataset.s,.6,[b]);}
+  else if(p){still();sprich(p.dataset.b,.8);}});
+/* ganze Karte vorlesen: Zeile für Zeile, Silbe für Silbe – die gelesene Silbe leuchtet */
+let lkLaeuft=false;
+$('lkVor').innerHTML=IKON_LAUT+'<span>Vorlesen</span>';
+$('lkNeu').innerHTML='<span>Neue Karte</span>';
+$('lkNeu').addEventListener('click',()=>{still();neueLk();});
+$('lkVor').addEventListener('click',async()=>{if(lkLaeuft)return;lkLaeuft=true;still();
+  try{for(const z of [...$('lkKarte').querySelectorAll('.lzeile')]){z.classList.add('aktiv');
+    for(const el of [...z.querySelectorAll('.lsil,.lbild')]){
+      if(el.classList.contains('lsil')){el.classList.add('lies');await spiele(kSilbe(el.dataset.s),el.dataset.s,.6);el.classList.remove('lies');await pause(220);}
+      else{await sprich(el.dataset.b,.8);await pause(220);}}
+    z.classList.remove('aktiv');await pause(400);}}finally{lkLaeuft=false;}});
+
 /* ---------- Bereich 7: Laut-Detektiv ----------
    Anfang/Mitte/Ende: Wort hören, den Laut an der markierten Stelle aus 3 Buchstaben wählen (1 Punkt).
    Kästchen: Wort hören, Kästchen für Kästchen den richtigen Buchstaben antippen (fehlerfrei = ganze Pfote). */
@@ -1100,13 +1163,13 @@ $('ldTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile
 });
 
 /* ---------- Reiter ---------- */
-const reiter=['bu','si','wo','ho','di','ld','ge','el'];
+const reiter=['bu','si','wo','ho','di','ld','lk','ge','el'];
 const zeige=r=>{
   reiter.forEach(x=>{if(x!=='el')$('t-'+x).setAttribute('aria-selected',x===r);$('v-'+x).classList.toggle('on',x===r);});
   still();if(r!=='el'){stoppeAufnahme();mikroAus();}
-  if(r==='ge')zeigeGe();if(r==='ld')neuesLd();if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
+  if(r==='ge')zeigeGe();if(r==='ld')neuesLd();if(r==='lk'&&!lkZeilen.length)neueLk();if(r==='ho')neueRunde();if(r==='di')neuesDiktat();if(r==='el')zeigeEltern();aktualisiereKnoepfe();
 };
-['bu','si','wo','ho','di','ld','ge'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
+['bu','si','wo','ho','di','ld','lk','ge'].forEach(r=>$('t-'+r).addEventListener('click',()=>zeige(r)));
 $('elTempo').value=TEMPO;
 $('elTempo').addEventListener('change',e=>{TEMPO=parseFloat(e.target.value);try{localStorage.setItem('lw-tempo',TEMPO);}catch(x){}still();sprich('Salami',.5);});
 $('elFertig').addEventListener('click',()=>zeige('bu'));
