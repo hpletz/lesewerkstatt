@@ -247,18 +247,25 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .dtlog span{border:2px solid var(--line);border-radius:12px;padding:4px 10px}
 .dtlog span.null{border-color:var(--gruen);color:var(--gruen);font-weight:700}
 .dtreihen{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-auto-rows:minmax(0,1fr)}
-.dtreihe{min-width:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:4px 8px;min-height:0}
+.dtreihe{min-width:0;overflow:hidden;display:grid;grid-template-columns:64px minmax(0,2fr) minmax(0,1.6fr) minmax(0,3fr);align-items:stretch;gap:10px;border:2px solid var(--line);border-radius:14px;padding:4px 8px;min-height:0}
+.dtreihe>*{align-self:center}
 .dtreihe img{width:100%;min-width:0;max-height:100%;height:100%;object-fit:contain;min-height:0;background:var(--card)}
 .dtreihe .wort{font-size:clamp(24px,3.2vw,40px);text-align:center;cursor:pointer;background:none;border:0;font-family:inherit;color:var(--ink)}
 .dtreihe .ok{font:inherit;font-size:28px;width:64px;height:52px;border-radius:14px;border:2px solid var(--line);cursor:pointer;background:#c9f0d8}
 .dtreihe .ok.falsch{background:#ffd5d6;border-color:#e5484d}
+.dtvb{position:relative;align-self:stretch;min-height:0;display:flex}
+.dtvb .pad{min-height:0;border-radius:10px}
+.dtreihe:not(.falsch) .dtvb{opacity:.55}
+.dtreihe.falsch .dtvb .pad{border-color:#e5484d;border-style:solid;background:#fff8f8}
+.dtvb.no{animation:wackel .4s}
+.dtweg{position:absolute;right:2px;top:2px;z-index:2;font-size:16px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer;padding:0}
 .dtreihe.falsch{border-color:#e5484d}
 </style>
 </head>
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.72</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.73</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1312,7 +1319,7 @@ const dtStarte=w=>{dtWort=w;const st=dtSt(w);dtStufe=Math.min(st.s,3);dtPos=0;dt
   dtListe();dtGeruest();
   $('dtStufe').textContent='Stufe '+(dtStufe+1)+' von 4: '+DT_STUFEN[dtStufe]+'  '+('●'.repeat(st.n)+'○'.repeat(DT_MUSS-st.n));
   $('dtWahl').hidden=dtStufe!==0&&dtStufe!==1;$('dtTasten').hidden=dtStufe!==2;$('dtSchreib').hidden=dtStufe!==3;$('dtStart').hidden=true;$('dtKorr').hidden=true;
-  $('dtGeruest').hidden=false;$('dtSilb').hidden=false;$('dtAb').hidden=false;
+  $('dtGeruest').hidden=false;$('dtSilb').hidden=false;$('dtAb').hidden=false;$('dtSterne').hidden=false;
   if(dtStufe===0){
     /* Legen: das Wort ist zu sehen. Mehrsilbig → Silben in die richtige Reihenfolge, einsilbig → Buchstaben */
     const sil=silbenVon(w);dtTeile=sil.length>1?sil:[...w];
@@ -1384,7 +1391,7 @@ $('dtHilfe').addEventListener('click',async()=>{const k=$('dtHilfe');if(k.classL
 /* ---------- Probediktat ---------- */
 let pListe=[],pI=0,pBilder=[],pAuto=[],pOk=[];
 const dtLogZeigen=()=>{$('dtLog').innerHTML=DTP.length?'<span style="border:0">Letzte Probediktate:</span>'+DTP.slice(-6).map(x=>'<span class="'+(x.f?'':'null')+'">'+new Date(x.d+'T12:00').toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'numeric'})+': '+(x.f?x.f+' F':'0 Fehler ⭐')+'</span>').join(''):'';};
-const dtProbeStart=()=>{dtWort=null;$('dtListe').innerHTML='';$('dtStufe').textContent='';$('dtGeruest').innerHTML='';$('dtSilb').hidden=true;$('dtWeiter').hidden=true;$('dtAb').hidden=true;
+const dtProbeStart=()=>{dtWort=null;$('dtListe').innerHTML='';$('dtStufe').textContent='';$('dtGeruest').innerHTML='';$('dtSilb').hidden=true;$('dtWeiter').hidden=true;$('dtAb').hidden=true;$('dtSterne').hidden=false;
   $('dtWahl').hidden=true;$('dtTasten').hidden=true;$('dtSchreib').hidden=true;$('dtKorr').hidden=true;$('dtStart').hidden=false;
   $('dtHint').textContent='Tipp: Jedes Wort zuerst leise und langsam mitsprechen – dann schreiben.';dtLogZeigen();};
 const dtProbeWort=async()=>{dtWort=pListe[pI];$('dtAb').hidden=false;dtPad.vorlage(dtWort,true);
@@ -1397,16 +1404,23 @@ const dtProbeWeiter=async()=>{if(!dtPad.striche().length){still();meldung('Zuers
   still();pBilder.push($('dtPad').querySelector('canvas').toDataURL('image/png'));pAuto.push(PRUEF?pruefeSchrift(dtWort,dtAndere(),dtPad)==='passt':true);
   pI++;if(pI<pListe.length){dtProbeWort();return;}
   /* Verbesserung */
-  dtWort=null;$('dtAb').hidden=true;$('dtSchreib').hidden=true;$('dtKorr').hidden=false;pOk=pAuto.slice();
+  dtWort=null;$('dtAb').hidden=true;$('dtSterne').hidden=true;$('dtSchreib').hidden=true;$('dtKorr').hidden=false;pOk=pAuto.slice();
   $('dtStufe').textContent='Verbesserung';$('dtListe').innerHTML='';
-  $('dtHint').textContent='Vergleicht jedes Wort genau, Buchstabe für Buchstabe. Stimmt ein Wort nicht: rechts auf ✓ tippen, dann wird es ✗. Tipp auf das Wort zum Anhören.';
+  $('dtHint').textContent='Vergleicht jedes Wort Buchstabe für Buchstabe. Stimmt es nicht: links auf ✓ tippen, dann wird es ✗. Rote Wörter rechts richtig abschreiben. Tipp auf das Wort zum Anhören.';
   dtReihen();ansage(()=>sprich('Fertig! Jetzt verbessern wir.',1));};
-const dtReihen=()=>{$('dtReihen').innerHTML=pListe.map((w,i)=>'<div class="dtreihe'+(pOk[i]?'':' falsch')+'"><img src="'+pBilder[i]+'" alt="deine Schrift"><button class="wort" data-i="'+i+'">'+schrift(w,false)+'</button><button class="ok'+(pOk[i]?'':' falsch')+'" data-i="'+i+'" aria-label="richtig oder falsch">'+(pOk[i]?'✓':'✗')+'</button></div>').join('');
-  const f=pOk.filter(x=>!x).length;$('dtGeruest').innerHTML='<p class="dtgross" style="color:'+(f?'#e5484d':'var(--gruen)')+'">'+(f?f+(f===1?' Fehler':' Fehler'):'0 Fehler ⭐')+'</p>';};
-$('dtReihen').addEventListener('click',e=>{const w=e.target.closest('.wort'),o=e.target.closest('.ok');
+/* Verbesserung: links ✓/✗, dann ihre Schrift, dann das richtige Wort, rechts ein kleines Schreibfeld zum richtig Abschreiben */
+let pPads=[];
+const dtReihen=()=>{$('dtReihen').innerHTML=pListe.map((w,i)=>'<div class="dtreihe" data-i="'+i+'"><button class="ok" data-i="'+i+'" aria-label="richtig oder falsch"></button><img src="'+pBilder[i]+'" alt="deine Schrift"><button class="wort" data-i="'+i+'">'+schrift(w,false)+'</button><div class="dtvb"><div class="pad"></div><button class="dtweg" data-i="'+i+'" aria-label="löschen">⌫</button></div></div>').join('');
+  pPads=[...$('dtReihen').querySelectorAll('.dtvb .pad')].map((el,i)=>{const p=nachspur(el);p.vorlage(pListe[i],true);return p;});dtReihenStand();};
+const dtReihenStand=()=>{$('dtReihen').querySelectorAll('.dtreihe').forEach(r=>{const i=+r.dataset.i,ok=pOk[i],b=r.querySelector('.ok');r.classList.toggle('falsch',!ok);b.classList.toggle('falsch',!ok);b.textContent=ok?'✓':'✗';});
+  const f=pOk.filter(x=>!x).length;$('dtGeruest').innerHTML='<p class="dtgross" style="color:'+(f?'#e5484d':'var(--gruen)')+'">'+(f?f+' Fehler':'0 Fehler ⭐')+'</p>';};
+$('dtReihen').addEventListener('click',e=>{const w=e.target.closest('.wort'),o=e.target.closest('.ok'),x=e.target.closest('.dtweg');
   if(w){still();spiele(kWortDa(pListe[+w.dataset.i]),pListe[+w.dataset.i],.5);}
-  if(o){pOk[+o.dataset.i]=!pOk[+o.dataset.i];dtReihen();}});
+  if(o){pOk[+o.dataset.i]=!pOk[+o.dataset.i];dtReihenStand();}
+  if(x)pPads[+x.dataset.i].leeren();});
 $('dtKorrFertig').addEventListener('click',async()=>{const f=pOk.filter(x=>!x).length;
+  const offen=pListe.findIndex((w,i)=>!pOk[i]&&!pPads[i].striche().length);
+  if(offen>=0){still();meldung('Schreib zuerst „'+pListe[offen]+'“ rechts richtig ab.');const r=$('dtReihen').querySelector('.dtreihe[data-i="'+offen+'"] .dtvb');r.classList.remove('no');void r.offsetWidth;r.classList.add('no');ansage(()=>sprich('Schreib zuerst die roten Wörter richtig ab!',1));return;}
   DTP.push({d:isoHeute(),f,n:pListe.length});DTP=DTP.slice(-30);
   /* falsch geschriebene Wörter kommen im Lernwörter-Weg nochmal auf Stufe 3 (Kästchen) */
   pListe.forEach((w,i)=>{if(!pOk[i]){const st=dtSt(w);if(st.s>2){st.s=2;st.n=0;}}});dtSpeichern();
