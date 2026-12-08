@@ -239,16 +239,16 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .dtliste button.fertig{background:#c9f0d8;border-color:var(--gruen)}
 .dtliste .pk{display:flex;gap:3px}.dtliste .pk i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dtliste .pk i.an{background:var(--gruen)}.dtliste .pk i.halb{background:#f2a516}
 .dtstufe{margin:0;text-align:center;font-weight:800;font-size:17px;color:var(--blau)}
-.dtschreib:not([hidden]),.dtkorr:not([hidden]){display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.dtschreib:not([hidden]),.dtkorr:not([hidden]){min-width:0;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
 .dtstart:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;flex:1;min-height:0}
 .dtgross{margin:0;font-size:clamp(28px,4vw,44px);font-weight:800;text-align:center}
 .btn.gross{height:72px;font-size:28px;padding:0 36px}
 .dtlog{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:16px;color:var(--soft)}
 .dtlog span{border:2px solid var(--line);border-radius:12px;padding:4px 10px}
 .dtlog span.null{border-color:var(--gruen);color:var(--gruen);font-weight:700}
-.dtreihen{flex:1;min-height:0;display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}
-.dtreihe{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:4px 8px;min-height:0}
-.dtreihe img{max-width:100%;max-height:100%;height:100%;object-fit:contain;min-height:0;background:var(--card)}
+.dtreihen{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;grid-auto-rows:minmax(0,1fr)}
+.dtreihe{min-width:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:4px 8px;min-height:0}
+.dtreihe img{width:100%;min-width:0;max-height:100%;height:100%;object-fit:contain;min-height:0;background:var(--card)}
 .dtreihe .wort{font-size:clamp(24px,3.2vw,40px);text-align:center;cursor:pointer;background:none;border:0;font-family:inherit;color:var(--ink)}
 .dtreihe .ok{font:inherit;font-size:28px;width:64px;height:52px;border-radius:14px;border:2px solid var(--line);cursor:pointer;background:#c9f0d8}
 .dtreihe .ok.falsch{background:#ffd5d6;border-color:#e5484d}
@@ -258,7 +258,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.71</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.72</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1399,7 +1399,7 @@ const dtProbeWeiter=async()=>{if(!dtPad.striche().length){still();meldung('Zuers
   /* Verbesserung */
   dtWort=null;$('dtAb').hidden=true;$('dtSchreib').hidden=true;$('dtKorr').hidden=false;pOk=pAuto.slice();
   $('dtStufe').textContent='Verbesserung';$('dtListe').innerHTML='';
-  $('dtHint').textContent='Vergleicht jedes Wort genau, Buchstabe für Buchstabe. Tippe auf ✓ oder ✗, wenn es nicht stimmt. Tipp auf das Wort zum Anhören.';
+  $('dtHint').textContent='Vergleicht jedes Wort genau, Buchstabe für Buchstabe. Stimmt ein Wort nicht: rechts auf ✓ tippen, dann wird es ✗. Tipp auf das Wort zum Anhören.';
   dtReihen();ansage(()=>sprich('Fertig! Jetzt verbessern wir.',1));};
 const dtReihen=()=>{$('dtReihen').innerHTML=pListe.map((w,i)=>'<div class="dtreihe'+(pOk[i]?'':' falsch')+'"><img src="'+pBilder[i]+'" alt="deine Schrift"><button class="wort" data-i="'+i+'">'+schrift(w,false)+'</button><button class="ok'+(pOk[i]?'':' falsch')+'" data-i="'+i+'" aria-label="richtig oder falsch">'+(pOk[i]?'✓':'✗')+'</button></div>').join('');
   const f=pOk.filter(x=>!x).length;$('dtGeruest').innerHTML='<p class="dtgross" style="color:'+(f?'#e5484d':'var(--gruen)')+'">'+(f?f+(f===1?' Fehler':' Fehler'):'0 Fehler ⭐')+'</p>';};
