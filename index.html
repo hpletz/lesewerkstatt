@@ -141,6 +141,7 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.btn.weiter{background:#7a5af8;color:#fff}
 .wogr{flex-basis:100%;text-align:left;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--blauf);color:var(--ink);padding:6px 12px;cursor:pointer}
 .wogr small{font-weight:400;color:var(--soft)}
 .wogr.offen{background:var(--blau);color:#fff}.wogr.offen small{color:#dde7ff}
@@ -237,7 +238,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.69</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.70</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -300,6 +301,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
   <section class="view" id="v-ho" role="tabpanel" aria-labelledby="t-ho">
     <div class="panel">
       <button class="btn hoer" id="hoAb"></button>
+      <button class="btn weiter" id="hoWeiter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><span>Nächstes</span></button>
       <p class="hint">Hör gut zu. Welcher Buchstabe war das?</p>
       <div class="sterne" id="hoSterne" aria-live="polite"></div>
       <p class="foot" id="hoZahl"></p>
@@ -331,6 +333,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
       </div>
       <div class="row" id="diKn2" hidden>
         <button class="btn" id="diNochmal2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span>Nochmal</span></button>
+        <button class="btn weiter" id="diWeiter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><span>Nächstes</span></button>
         <button class="btn hilfe" id="diHilfe" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/></svg><span>Hilfe</span></button>
       </div>
       <div class="row" id="diKn3" hidden>
@@ -358,7 +361,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="chip" data-m="gan" aria-pressed="false">Ganzes Wort</button>
         <button class="chip" data-m="kas" aria-pressed="false">Kästchen</button>
       </div>
-      <div class="row"><button class="btn hoer" id="ldAb"></button></div>
+      <div class="row"><button class="btn hoer" id="ldAb"></button><button class="btn weiter" id="ldWeiter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><span>Nächstes</span></button></div>
       <div class="geruest ld" id="ldGeruest" aria-label="Wortgerüst"></div>
       <p class="hint" id="ldHint"></p>
       <div class="sterne" id="ldSterne" aria-live="polite"></div>
@@ -716,7 +719,11 @@ $('woWeg').addEventListener('click',()=>woPad.leeren());
 let ziel=null,sterne=0,runden=0,sperre=false;
 const mische=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const hatTon=b=>b.v||HAT.has('laut:'+b.g);
+/* Nach 5 Fehlversuchen beim selben Ziel erscheint „Nächstes“ – damit sie nicht hängen bleibt */
+const ueberspringen=()=>meldung('Kein Problem – das üben wir später nochmal!');
+const WEITER_AB=5;let hoFehl=0;
 const neueRunde=()=>{
+  hoFehl=0;$('hoWeiter').hidden=true;
   const pool=BU.filter(hatTon),vorher=ziel;
   do{ziel=pool[Math.floor(Math.random()*pool.length)];}while(ziel===vorher&&pool.length>1);
   let andere=VERWECHSEL[ziel.g].map(g=>BU.find(b=>b.g===g)).filter(hatTon);
@@ -778,6 +785,7 @@ $('hoWahl').addEventListener('click',async e=>{
     still();await lobe();if(neu)await feiere(neu);await pause(400);neueRunde();await pause(300);laut(ziel);
   }else{
     t.classList.remove('no');void t.offsetWidth;t.classList.add('no');
+    hoFehl++;if(hoFehl>=WEITER_AB)$('hoWeiter').hidden=false;
     const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();await pause(200);laut(ziel);
   }
 });
@@ -954,7 +962,7 @@ const silbenVorspielen=async()=>{
   }
   await pause(200);await unzerlegt(()=>diZiel.hoer());k.classList.remove('spielt');
 };
-const diKnoepfe=(zeigt,art)=>{$('diHilfe').hidden=true;$('diKn1').hidden=!!zeigt;$('diKn2').hidden=!(zeigt&&art==='nochmal');$('diKn3').hidden=!(zeigt&&art!=='nochmal');};
+const diKnoepfe=(zeigt,art)=>{$('diHilfe').hidden=true;$('diWeiter').hidden=true;$('diKn1').hidden=!!zeigt;$('diKn2').hidden=!(zeigt&&art==='nochmal');$('diKn3').hidden=!(zeigt&&art!=='nochmal');};
 const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
 const neuesDiktat=()=>{
   const p=diPool(),vorher=diZiel&&diZiel.t;let z;
@@ -979,7 +987,7 @@ $('diZeig').addEventListener('click',async()=>{
   diPruefLaeuft=true;if(e==='passt')diPad.zeigen();
   try{
     if(e==='passt'){diKnoepfe(true,'nochmal');$('diKn2').hidden=true;const neu=belRichtig();still();await lobe();if(neu)await feiere(neu);await pause(300);neuesDiktat();await pause(300);diHoer();}
-    else{diVersuche++;diKnoepfe(true,'nochmal');$('diHilfe').hidden=diVersuche<2;const weg=belFalsch();still();if(weg)await verliere(weg);else{meldung(diVersuche<2?'Das passt noch nicht. Hör nochmal genau hin!':'Tipp auf „Hilfe“ – dann siehst du, wie es richtig geht.');await troeste();}}
+    else{diVersuche++;diKnoepfe(true,'nochmal');$('diHilfe').hidden=diVersuche<2;$('diWeiter').hidden=diVersuche<WEITER_AB;const weg=belFalsch();still();if(weg)await verliere(weg);else{meldung(diVersuche<2?'Das passt noch nicht. Hör nochmal genau hin!':'Tipp auf „Hilfe“ – dann siehst du, wie es richtig geht.');await troeste();}}
   }finally{diPruefLaeuft=false;}
 });
 const diNeu=()=>{diPad.vorlage(diZiel.t,true);diKnoepfe(false);zeigeGeruest();diHoer();};
@@ -1145,7 +1153,8 @@ const bVon=c=>BU.find(b=>b.k===c.toLowerCase());
 /* nur echte, kurze Wörter (keine Silbenbogen-Quatschwörter wie „Sasomi“), höchstens 5 Buchstaben */
 const LD_QUATSCH=new Set(['Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su']);
 const LD_W=WOERTER.filter(w=>!LD_QUATSCH.has(w)).map(w=>({s:w.split('-'),t:w.replace(/-/g,'')})).filter(x=>x.t.length>=2&&x.t.length<=5&&[...x.t].every(c=>bVon(c))&&!/au|ei|eu|ai|ie/i.test(x.t));
-let ldArt='anf',ldZiel=null,ldPos=0,ldFehler=0,ldSperre=false,ldFalschHier=0;
+let ldArt='anf',ldZiel=null,ldPos=0,ldFehler=0,ldSperre=false,ldFalschHier=0,ldWortFehl=0;
+const ldFehlZaehlen=()=>{ldWortFehl++;if(ldWortFehl>=WEITER_AB)$('ldWeiter').hidden=false;};
 const ldHoer=()=>{if(!ldZiel)return;still();licht($('ldAb'),spiele(kWort(ldZiel.t),ldZiel.t,.5));};
 const ldBoxen=()=>{const g=$('ldGeruest');let i=0;
   g.innerHTML=ldZiel.s.map(sl=>'<div class="sb"><div class="kk">'+[...sl].map(c=>'<span class="k'+(/[aeiou]/i.test(c)?' p':'')+'" data-i="'+(i++)+'"></span>').join('')+'</div><div class="bg"></div></div>').join('');};
@@ -1159,7 +1168,7 @@ const ldWahlZeigen=()=>{
 const neuesLd=()=>{
   let pool=LD_W;if(ldArt==='mit')pool=LD_W.filter(x=>x.t.length>=3);
   const vorher=ldZiel&&ldZiel.t;let z;do{z=pool[Math.floor(Math.random()*pool.length)];}while(z.t===vorher&&pool.length>1);
-  ldZiel=z;ldFehler=0;ldFalschHier=0;ldSperre=false;ldBoxen();
+  ldZiel=z;ldFehler=0;ldFalschHier=0;ldWortFehl=0;$('ldWeiter').hidden=true;ldSperre=false;ldBoxen();
   ldPos=ldArt==='anf'||ldArt==='kas'||ldArt==='gan'?0:ldArt==='end'?z.t.length-1:1;
   const kas=ldArt==='kas';$('ldWahl').hidden=kas;$('ldTasten').hidden=!kas;
   $('ldHint').textContent=ldArt==='gan'?'Welchen Laut hörst du hier? Von vorne bis hinten – Kästchen für Kästchen.':kas?'Hör gut zu. Tipp für jedes Kästchen den richtigen Buchstaben.':ldArt==='anf'?'Welchen Laut hörst du am Anfang?':ldArt==='end'?'Welchen Laut hörst du am Ende?':'Welchen Laut hörst du an der markierten Stelle?';
@@ -1183,9 +1192,9 @@ $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile')
     /* zur Kontrolle: das ganze Wort anzeigen und noch einmal hören */
     [...ldZiel.t].forEach((_,i)=>{if(i!==ldPos)ldFuelle(i);});
     await mitlesen(kWort(ldZiel.t),ldZiel.t,.5,[...$('ldGeruest').querySelectorAll('.k')]);await pause(600);ldWeiter();}
-  else if(ldArt==='gan'){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFehler++;ldFalschHier++;still();
+  else if(ldArt==='gan'){t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFehler++;ldFalschHier++;ldFehlZaehlen();still();
     if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
-  else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
+  else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');ldFalschHier++;ldFehlZaehlen();const weg=belFalsch(1);still();if(weg)await verliere(weg);else await troeste();
     await pause(200);
     /* ab dem 2. Fehler: Laut für Laut vorspielen, die gesuchte Stelle leuchtet mit */
     if(ldFalschHier>=2)await ldLautFuerLaut();else ldHoer();}
@@ -1200,10 +1209,14 @@ $('ldTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile
       else{meldung('Geschafft! Mit '+ldFehler+(ldFehler===1?' Fehler':' Fehlern')+' – beim nächsten Wort klappt es noch besser.');const weg=belFalsch(1);if(weg)await verliere(weg);else await ansage(()=>sprich('Geschafft!',1));}
       await mitlesen(kWort(ldZiel.t),ldZiel.t,.5,[...$('ldGeruest').querySelectorAll('.k')]);ldWeiter();}
     else ldMarkiere();}
-  else{const k=ldBox(ldPos);k.classList.remove('no');void k.offsetWidth;k.classList.add('no');ldFehler++;ldFalschHier++;still();
+  else{const k=ldBox(ldPos);k.classList.remove('no');void k.offsetWidth;k.classList.add('no');ldFehler++;ldFalschHier++;ldFehlZaehlen();still();
     /* Hilfe: 1. Fehler → Wort nochmal, ab 2. Fehler → der gesuchte Laut allein */
     if(ldFalschHier>=2&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));else ldHoer();}
 });
+
+$('hoWeiter').addEventListener('click',()=>{still();ueberspringen();neueRunde();setTimeout(()=>laut(ziel),300);});
+$('diWeiter').addEventListener('click',()=>{still();ueberspringen();neuesDiktat();setTimeout(diHoer,300);});
+$('ldWeiter').addEventListener('click',()=>{still();ueberspringen();neuesLd();setTimeout(ldHoer,300);});
 
 /* ---------- Reiter ---------- */
 const reiter=['bu','si','wo','ho','di','ld','lk','ge','el'];
