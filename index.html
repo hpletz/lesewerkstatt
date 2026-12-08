@@ -224,7 +224,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.62</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.63</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1065,7 +1065,7 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
 /* ---------- Bereich 8: Lesekarte wie in der Schule (Silbenbögen, Piloten gelb, laut lesen, antippen zum Prüfen) ---------- */
 const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me'];
 const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as'];
-const LK_SAETZE=[['Ich','le-se','im',['🛏️','im Bett']],['Ich','le-se','am',['🪑','am Tisch']],['Ich','le-se','im',['🚗','im Auto']],['Ich','le-se','am',['🛋️','am Sofa']],['Ich','le-se','um',['2 🕑','um zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
+const LK_SAETZE=[['Ich','le-se','im',['🛏️','im Bett']],['Ich','le-se','am',['🪑','am Sessel']],['Ich','le-se','im',['🚗','im Auto']],['Ich','le-se','am',['🛋️','am Sofa']],['Ich','le-se','um',['2 🕑','um zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
 let lkArt='sil',lkZeilen=[],lkGelesen=0;
 const lkSil=t=>'<button class="lsil" data-s="'+esc(t)+'">'+[...t].map(c=>/[aeiou]/i.test(c)?'<span class="pv">'+schrift(c,false)+'</span>':schrift(c,false)).join('')+'</button>';
 const lkWort=w=>'<span class="lwort">'+w.split(/[- ]/).map(lkSil).join('')+'</span>';
@@ -1084,7 +1084,7 @@ const neueLk=()=>{
 $('lkModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;lkArt=c.dataset.m;document.querySelectorAll('#lkModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neueLk();});
 $('lkKarte').addEventListener('click',e=>{const b=e.target.closest('.lsil'),p=e.target.closest('.lbild');
   if(b){still();lkGelesen++;$('lkZaehl').textContent=lkGelesen+' Silben angetippt';mitlesen(kSilbe(b.dataset.s),b.dataset.s,.6,[b]);}
-  else if(p){still();sprich(p.dataset.b,.8);}});
+  else if(p){still();ansage(()=>sprich(p.dataset.b,.8));}});
 /* ganze Karte vorlesen: Zeile für Zeile, Silbe für Silbe – die gelesene Silbe leuchtet */
 let lkLaeuft=false;
 $('lkVor').innerHTML=IKON_LAUT+'<span>Vorlesen</span>';
@@ -1092,6 +1092,14 @@ $('lkNeu').innerHTML='<span>Neue Karte</span>';
 $('lkNeu').addEventListener('click',()=>{still();neueLk();});
 $('lkVor').addEventListener('click',async()=>{if(lkLaeuft)return;lkLaeuft=true;still();
   try{for(const z of [...$('lkKarte').querySelectorAll('.lzeile')]){z.classList.add('aktiv');
+    /* Sätze: ganze Wörter in normalem Tempo (nicht Silbe für Silbe, nicht zerlegt) */
+    if(z.classList.contains('satz')){
+      for(const el of [...z.querySelectorAll('.lwort,.lbild')]){
+        if(el.classList.contains('lwort')){const sil=[...el.querySelectorAll('.lsil')],w=sil.map(x=>x.dataset.s).join('');sil.forEach(x=>x.classList.add('lies'));
+          await ansage(()=>unzerlegt(()=>spiele(kWortDa(w),w,.75)));sil.forEach(x=>x.classList.remove('lies'));}
+        else await ansage(()=>sprich(el.dataset.b,.8));
+        await pause(120);}
+      z.classList.remove('aktiv');await pause(500);continue;}
     for(const el of [...z.querySelectorAll('.lsil,.lbild')]){
       if(el.classList.contains('lsil')){el.classList.add('lies');await spiele(kSilbe(el.dataset.s),el.dataset.s,.6);el.classList.remove('lies');await pause(220);}
       else{await sprich(el.dataset.b,.8);await pause(220);}}
