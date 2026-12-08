@@ -141,6 +141,9 @@ main{flex:1;min-height:0}
 .btn.fehlt{opacity:.45}
 [hidden]{display:none!important}
 .btn.gut{background:var(--gruen)}
+.wogr{flex-basis:100%;text-align:left;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--blauf);color:var(--ink);padding:6px 12px;cursor:pointer}
+.wogr small{font-weight:400;color:var(--soft)}
+.wogr.offen{background:var(--blau);color:#fff}.wogr.offen small{color:#dde7ff}
 .lkarte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:10px 14px}
 .lzeile.satz{justify-content:flex-start;gap:6px 26px}
 .lzeile{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:6px 18px;font-size:clamp(34px,5vw,60px);line-height:1.15;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -234,7 +237,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.67</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.68</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -678,8 +681,21 @@ $('siWeg').addEventListener('click',()=>siPad.leeren());
 
 /* ---------- Bereich 3: Lernwörter ---------- */
 const woPad=nachspur($('woPad'));
-let woWahl=WOERTER[0];
-$('woListe').innerHTML=WOERTER.map((w,i)=>'<button class="chip" data-i="'+i+'" aria-pressed="false">'+schrift(w.replace(/-/g,''),false)+'</button>').join('');
+/* Wörter nach Datum gruppiert – das Neueste oben und offen, Älteres eingeklappt (antippen zum Aufklappen) */
+const WO_GRUPPEN=[
+  ['Neu: W-Woche (Dez.)',['wo','was','Wa-le','Sa-la-mi','los','al-so','muss','Sa-mi','El-sa','E-li-as','Lu-is']],
+  ['Schreibheft (Dez.)',['Ma-mi','Mi-mi','Mo-mo','E-mu','A-li','Le-o','Lo-la','Le-la','Lo-se','Am-sel','ist']],
+  ['Lernwörter 27.11.',['E-sel','le-se','ma-le','Su-si','Li-sa','und']],
+  ['Lernwörter 20.11.',['O-ma','li-la','im','Ma-ma','Ich','La-ma','am']],
+  ['Ältere Wörter',null],
+  ['Silbenbogen-Übungen',['Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su']]];
+{const schon=new Set();WO_GRUPPEN.forEach(g=>{if(g[1])g[1]=g[1].filter(w=>WOERTER.includes(w)&&!schon.has(w)&&schon.add(w));});
+ const rest=WOERTER.filter(w=>!schon.has(w));WO_GRUPPEN.find(g=>!g[1])[1]=rest;}
+let woOffen=0,woWahl=WO_GRUPPEN[0][1][0];
+const zeigeWoListe=()=>{$('woListe').innerHTML=WO_GRUPPEN.filter(g=>g[1].length).map((g,gi)=>{const offen=gi===woOffen;
+  return '<button class="wogr'+(offen?' offen':'')+'" data-g="'+gi+'">'+(offen?'▾ ':'▸ ')+esc(g[0])+' <small>('+g[1].length+')</small></button>'+
+   (offen?g[1].map(w=>'<button class="chip" data-i="'+WOERTER.indexOf(w)+'" aria-pressed="'+(w===woWahl)+'">'+schrift(w.replace(/-/g,''),false)+'</button>').join(''):'');}).join('');};
+zeigeWoListe();
 const zeigeWo=(w,hoeren)=>{
   woWahl=w;const ganz=w.replace(/-/g,''),silben=w.split('-');
   document.querySelectorAll('#woListe .chip').forEach(c=>c.setAttribute('aria-pressed',WOERTER[c.dataset.i]===w));
@@ -689,7 +705,7 @@ const zeigeWo=(w,hoeren)=>{
   woPad.vorlage(ganz);
   if(hoeren){still();spiele(kWort(ganz),ganz,.5);}
 };
-$('woListe').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){still();zeigeWo(WOERTER[c.dataset.i],false);}});
+$('woListe').addEventListener('click',e=>{const g=e.target.closest('.wogr');if(g){woOffen=+g.dataset.g===woOffen?-1:+g.dataset.g;zeigeWoListe();return;}const c=e.target.closest('.chip');if(c){still();zeigeWo(WOERTER[c.dataset.i],false);}});
 $('woSilben').addEventListener('click',async e=>{const k=e.currentTarget;k.classList.add('spielt');still();const s=woWahl.split('-');for(const t of s){await spiele(kSilbe(t),t,.6);await pause(350);}await spiele(kWort(woWahl),woWahl.replace(/-/g,''),.5);k.classList.remove('spielt');});
 $('woGanz').addEventListener('click',e=>{still();licht(e.currentTarget,spiele(kWort(woWahl),woWahl.replace(/-/g,''),.5));});
 $('woWeg').addEventListener('click',()=>woPad.leeren());
@@ -1230,7 +1246,7 @@ zeigeSpeed();
  el.addEventListener('pointerdown',los);el.addEventListener('pointerup',ab);el.addEventListener('pointerleave',ab);el.addEventListener('pointercancel',ab);
  el.addEventListener('contextmenu',e=>e.preventDefault());}
 
-zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(WOERTER[3],false);zeigeSterne();zeigeDiSterne();zeigeGeListe();
+zeigeBu(BU[0],false);zeigeSi(false);zeigeWo(woWahl,false);zeigeSterne();zeigeDiSterne();zeigeGeListe();
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const pr=()=>{try{r.update();}catch(e){}};pr();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pr();});});let neu=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu)return;neu=true;location.reload();});}catch(e){}
 geladen.then(()=>{neueRunde();aktualisiereKnoepfe();if(!BU.some(b=>!b.v&&HAT.has('laut:'+b.g)))meldung('Tipp für Eltern: Mikrofon-Knopf oben rechts gedrückt halten und die Laute aufnehmen.');});
 }
