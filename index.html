@@ -224,7 +224,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.61</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.62</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -519,7 +519,9 @@ const tonEnde=()=>{if(--tonTiefe>0)return;tonTiefe=0;clearTimeout(tonFreiZeit);
     if(tonWarLernen){t.className='an fertig';t.innerHTML='✓ Fertig – jetzt du!';tonFertigZeit=setTimeout(()=>{t.className='';},1500);}else t.className='';},850);};
 const spiele=async(...a)=>{tonStart();try{return await spieleKern(...a);}finally{tonEnde();}};
 const sprich=async(text,rate)=>{if(!text||!text.trim())return sprichKern(text,rate);tonStart();try{return await sprichKern(text,rate);}finally{tonEnde();}};
-let buchstabiert=false;
+let buchstabiert=false,ohneZerlegen=0;
+/* f() ohne Laut-für-Laut-Zerlegung abspielen (z. B. beim Silben-Knopf: Silben, dann Wort – nicht nochmal jeden Buchstaben) */
+const unzerlegt=async f=>{ohneZerlegen++;try{return await f();}finally{ohneZerlegen--;}};
 /* Mitlesen: Kästchen leuchten im Takt des gesprochenen Worts (Dauer der Aufnahme gleichmäßig auf die Buchstaben verteilt) */
 let mitlese=null;
 const lauf=(boxen,dauer)=>{const n=boxen.length;if(!n)return;const t0=Math.min(.12,dauer*.08),schritt=(dauer-t0*1.5)/n;
@@ -529,7 +531,7 @@ const mitlesen=async(id,text,rate,boxen)=>{mitlese={id,boxen};try{await spiele(i
 const spieleKern=async(id,ersatz,rate=.65)=>{
   const ml=mitlese&&mitlese.id===id?mitlese:null;
   /* 🦥 extrem langsam: Silben und Wörter in Laute zerlegen (Laut für Laut in normalem Tempo mit kleinen Pausen), dann das Ganze normal vorlesen (nur wenn alle Buchstaben schon gelernt sind) */
-  if(tempoJetzt()<.5&&!buchstabiert&&ersatz&&/^(silbe|wort):/.test(id)){const z=[...ersatz].map(c=>BU.find(b=>b.k===c.toLowerCase()));
+  if(tempoJetzt()<.5&&!buchstabiert&&!ohneZerlegen&&ersatz&&/^(silbe|wort):/.test(id)){const z=[...ersatz].map(c=>BU.find(b=>b.k===c.toLowerCase()));
     if(z.length>1&&z.every(b=>b&&hatTon(b))){buchstabiert=true;try{for(let i=0;i<z.length;i++){const b=z[i];if(ml){ml.boxen.forEach(x=>x.classList.remove('lies'));ml.boxen[i]&&ml.boxen[i].classList.add('lies');}await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(350);}if(ml)ml.boxen.forEach(x=>x.classList.remove('lies'));await pause(250);
       /* danach das Ganze in normalem Tempo, nicht gedehnt */
       return await ansage(()=>spiele(id,ersatz,rate));}finally{buchstabiert=false;}}}
@@ -919,10 +921,10 @@ const silbenVorspielen=async()=>{
   const sil=silbenVon(diZiel.t),k=$('diSilb');k.classList.add('spielt');still();
   for(let i=0;i<sil.length;i++){
     const b=$('diGeruest').querySelector('[data-i="'+i+'"]');b&&b.classList.add('an');
-    await spiele(kSilbe(sil[i]),sil[i].toLowerCase(),.55);await pause(450);
+    await unzerlegt(()=>spiele(kSilbe(sil[i]),sil[i].toLowerCase(),.55));await pause(450);
     b&&b.classList.remove('an');
   }
-  await pause(200);await diZiel.hoer();k.classList.remove('spielt');
+  await pause(200);await unzerlegt(()=>diZiel.hoer());k.classList.remove('spielt');
 };
 const diKnoepfe=(zeigt,art)=>{$('diHilfe').hidden=true;$('diKn1').hidden=!!zeigt;$('diKn2').hidden=!(zeigt&&art==='nochmal');$('diKn3').hidden=!(zeigt&&art!=='nochmal');};
 const diHoer=()=>{if(diZiel)licht($('diAb'),diZiel.hoer());};
