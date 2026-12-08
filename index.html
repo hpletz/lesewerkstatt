@@ -265,7 +265,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.73</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.74</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1375,6 +1375,7 @@ $('dtTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile
 });
 /* Stufe 4 (frei schreiben) bzw. Probediktat: Löschen / Prüfen (im Probediktat „Fertig“) */
 $('dtLoeschen').addEventListener('click',()=>dtPad.leeren());
+const dtAndereFuer=w=>{const p=[...new Set([...LW_WOCHE,...LW_FRUEHER,...WOERTER.map(x=>x.replace(/-/g,''))])];return mische(p.filter(x=>Math.abs(x.length-w.length)<=1)).slice(0,14);};
 const dtAndere=()=>{const p=[...new Set([...LW_WOCHE,...LW_FRUEHER,...WOERTER.map(w=>w.replace(/-/g,''))])];const gl=p.filter(x=>Math.abs(x.length-dtWort.length)<=1);return mische(gl).slice(0,14);};
 $('dtPruefen').addEventListener('click',async()=>{if(dtSperre||!dtWort)return;
   if(dtArt==='probe')return dtProbeWeiter();
@@ -1398,9 +1399,14 @@ const dtProbeWort=async()=>{dtWort=pListe[pI];$('dtAb').hidden=false;dtPad.vorla
   $('dtStufe').textContent='Wort '+(pI+1)+' von '+pListe.length;$('dtListe').innerHTML='<p class="dtgross">'+'✏️'.repeat(pI)+'<span style="opacity:.35">'+'✏️'.repeat(pListe.length-pI)+'</span></p>';
   /* wie die Lehrerin: Wort zweimal sagen, dazwischen bleibt alles gesperrt */
   await pause(300);tonStart();try{await dtHoer();await pause(800);if(dtWort===pListe[pI]&&dtArt==='probe')await dtHoer();}finally{tonEnde();}};
-$('dtLos').addEventListener('click',()=>{still();pListe=mische(dtWoerter().slice());pI=0;pBilder=[];pAuto=[];
+$('dtLos').addEventListener('click',()=>{still();dtXGewarnt=-1;pListe=mische(dtWoerter().slice());pI=0;pBilder=[];pAuto=[];
   $('dtStart').hidden=true;$('dtSchreib').hidden=false;$('dtHilfe').hidden=true;$('dtPruefen').querySelector('span').textContent='Fertig – weiter';dtProbeWort();});
+const dtNurX=()=>{const t=tinteRaster(dtPad.striche());if(!t||dtWort.length<2)return false;return vergleich(t,textRaster('x'))<vergleich(t,textRaster(dtWort));};
+let dtXGewarnt=-1;
 const dtProbeWeiter=async()=>{if(!dtPad.striche().length){still();meldung('Zuerst schreiben – oder nochmal hören.');return;}
+  /* nur ein x gemacht? Einmal ermutigen, den Anfang zu probieren, und das Wort in Silben vorspielen */
+  if(dtXGewarnt!==pI&&dtNurX()){dtXGewarnt=pI;still();dtPad.leeren();meldung('Kein x! Probier wenigstens den Anfang – was hörst du zuerst?');
+    await ansage(()=>sprich('Probier wenigstens den Anfang! Hör gut zu.',1));tonStart();try{for(const sl of silbenVon(dtWort)){await unzerlegt(()=>spiele(kSilbe(sl),sl.toLowerCase(),.55));await pause(400);}await pause(200);await dtHoer();}finally{tonEnde();}return;}
   still();pBilder.push($('dtPad').querySelector('canvas').toDataURL('image/png'));pAuto.push(PRUEF?pruefeSchrift(dtWort,dtAndere(),dtPad)==='passt':true);
   pI++;if(pI<pListe.length){dtProbeWort();return;}
   /* Verbesserung */
@@ -1419,13 +1425,14 @@ $('dtReihen').addEventListener('click',e=>{const w=e.target.closest('.wort'),o=e
   if(o){pOk[+o.dataset.i]=!pOk[+o.dataset.i];dtReihenStand();}
   if(x)pPads[+x.dataset.i].leeren();});
 $('dtKorrFertig').addEventListener('click',async()=>{const f=pOk.filter(x=>!x).length;
-  const offen=pListe.findIndex((w,i)=>!pOk[i]&&!pPads[i].striche().length);
-  if(offen>=0){still();meldung('Schreib zuerst „'+pListe[offen]+'“ rechts richtig ab.');const r=$('dtReihen').querySelector('.dtreihe[data-i="'+offen+'"] .dtvb');r.classList.remove('no');void r.offsetWidth;r.classList.add('no');ansage(()=>sprich('Schreib zuerst die roten Wörter richtig ab!',1));return;}
+  const offen=pListe.findIndex((w,i)=>!pOk[i]&&(!pPads[i].striche().length||(PRUEF&&pruefeSchrift(w,dtAndereFuer(w),pPads[i])!=='passt')));
+  if(offen>=0){still();meldung(pPads[offen].striche().length?'„'+pListe[offen]+'“ ist noch nicht richtig abgeschrieben. Löschen (⌫) und genau abschreiben.':'Schreib zuerst „'+pListe[offen]+'“ rechts richtig ab.');const r=$('dtReihen').querySelector('.dtreihe[data-i="'+offen+'"] .dtvb');r.classList.remove('no');void r.offsetWidth;r.classList.add('no');ansage(()=>sprich('Schreib die roten Wörter genau ab – Buchstabe für Buchstabe!',1));return;}
   DTP.push({d:isoHeute(),f,n:pListe.length});DTP=DTP.slice(-30);
   /* falsch geschriebene Wörter kommen im Lernwörter-Weg nochmal auf Stufe 3 (Kästchen) */
   pListe.forEach((w,i)=>{if(!pOk[i]){const st=dtSt(w);if(st.s>2){st.s=2;st.n=0;}}});dtSpeichern();
   still();if(!f){const neu=belRichtig(PRO*3);await ansage(()=>sprich('Null Fehler! Super gemacht!',1));if(neu)await feiere(neu);}
-  else{meldung(f+(f===1?' Fehler':' Fehler')+' – diese Wörter üben wir im Lernwörter-Weg nochmal.');await ansage(()=>sprich('Gut gemacht! Die Fehler-Wörter üben wir nochmal.',1));}
+  else if(f>=pListe.length/2){meldung(f+' Fehler – das war heute noch schwer. Zuerst im Lernwörter-Weg üben, dann nochmal probieren.');await ansage(()=>sprich('Das war noch schwer. Wir üben die Wörter zuerst im Lernwörter-Weg.',1));}
+  else{meldung(f+' Fehler – diese Wörter üben wir im Lernwörter-Weg nochmal.');await ansage(()=>sprich('Fast alles richtig! Die roten Wörter üben wir nochmal.',1));}
   dtProbeStart();});
 /* Modus */
 $('dtModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;dtArt=c.dataset.m;document.querySelectorAll('#dtModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();
