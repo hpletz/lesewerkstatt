@@ -1,5 +1,5 @@
 // Lesewerkstatt: immer zuerst die neueste Version aus dem Netz, ohne Netz die gespeicherte
-const CACHE='lesewerkstatt-1.66';
+const CACHE='lesewerkstatt-1.67';
 const DATEIEN=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(DATEIEN.map(f=>fetch(f,{cache:'reload'}).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()));});
