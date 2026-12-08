@@ -22,7 +22,8 @@
    LAYOUT one screen: tabs on top, picker left, big work panel right; portrait stacks picker over panel */
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fff8ec;--card:#ffffff;--ink:#23202a;--soft:#6a6474;--line:#e6dccb;--gelb:#ffd23f;--blau:#2f6fd6;--blauf:#e8f0fd;--koralle:#ef5b3c;--gruen:#2f9e5f;--guide:#d9dfea}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+html{position:fixed;inset:0;overflow:hidden;touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:18px/1.3 "Andika","Comic Sans MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px;user-select:none;-webkit-user-select:none}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:15px;line-height:1.1;color:var(--soft);font-weight:700}
@@ -30,6 +31,7 @@ h1{margin:0;font-size:15px;line-height:1.1;color:var(--soft);font-weight:700}
 .zbar{position:relative;height:40px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0;cursor:pointer;overflow:visible;font:inherit}
 .zspur{position:absolute;inset:3px 40px 3px 3px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--blk) - 2px),rgba(0,0,0,.08) calc(var(--blk) - 2px) var(--blk))}
 .zfill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:999px;background:linear-gradient(90deg,#7fb1ff,var(--blau));width:0;transition:width .8s}
+.zbar.still .zfill,.zbar.still .zlaeufer{transition:none}
 .zbar.voll .zfill{background:linear-gradient(90deg,#8be0a8,var(--gruen))}
 .zlaeufer{position:absolute;top:50%;font-size:28px;transform:translate(-50%,-55%) scaleX(-1);transition:left .8s;left:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
 .zziel{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px}
@@ -210,7 +212,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.59</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.60</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1000,11 +1002,13 @@ const feuerwerk=async()=>{const c=document.createElement('canvas');c.className='
     if(now<ende)requestAnimationFrame(schritt);else{c.remove();tx.remove();}};
   knall();requestAnimationFrame(schritt);still();await ansage(()=>sprich('Hurra! Deine Übungszeit für heute ist geschafft! Super gemacht!',1));};
 const zeitSpeichern=()=>{try{localStorage.setItem('lw-zeit',JSON.stringify(ZEIT));}catch(e){}};
+let uhrErst=true;
 const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=Math.max(1,zielFuer(t)),f=Math.min(1,min/z),voll=min>=z;
-  const b=$('uhr'),spur=b.clientWidth-46;b.style.setProperty('--blk',Math.max(6,(b.clientWidth-46)*10/z)+'px');
+  const b=$('uhr');if(b.clientWidth<80){requestAnimationFrame(()=>zeigeUhr());return;}const spur=b.clientWidth-46;
+  if(uhrErst){b.classList.add('still');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('still')));uhrErst=false;}b.style.setProperty('--blk',Math.max(6,(b.clientWidth-46)*10/z)+'px');
   $('zFill').style.width=Math.max(0,f*spur)+'px';$('zLaeufer').style.left=(3+Math.max(14,f*spur))+'px';$('zLaeufer').textContent=voll?'🥳':'🐢';
   b.classList.toggle('voll',voll);$('uhrMin').textContent=voll?'⭐ Geschafft!':'⏱ noch '+(z-min)+' Min.';$('uhrMin').classList.toggle('voll',voll);};
-window.addEventListener('resize',()=>zeigeUhr());
+let uhrB=0;window.addEventListener('resize',()=>{const w=$('uhr').clientWidth;if(Math.abs(w-uhrB)>2){uhrB=w;uhrErst=true;zeigeUhr();}});
 let zeitTick=0;
 setInterval(()=>{if(document.visibilityState!=='visible')return;
   /* nicht im Eltern-Bereich, nicht bei offener PIN/Regal; nur wer in den letzten 20 s etwas getippt hat (beim Zuhören bis 3 min) */
