@@ -237,7 +237,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.68</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.69</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -511,6 +511,8 @@ const still=()=>{try{if(speechSynthesis.speaking||speechSynthesis.pending)speech
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 /* Spielt die Aufnahme zu id; sonst ersatz per Stimme; ohne ersatz: Hinweis */
 const PUF=new Map();
+/* nach neuer Aufnahme: alte Fassung aus allen Zwischenspeichern werfen (auch die gedehnten fürs Tempo) */
+const vergiss=id=>{PUF.delete(id);[...DEHN.keys()].forEach(k=>{if(k.startsWith(id+'|'))DEHN.delete(k);});};
 const dekodiere=ab=>new Promise((ok,nein)=>{const c=ctxHol(),k=ab.slice(0);const p=c.decodeAudioData(k,ok,nein);if(p&&p.then)p.then(ok,nein);});
 const alsAB=async v=>{if(!v)return null;if(v instanceof ArrayBuffer)return v;try{if(v.arrayBuffer)return await v.arrayBuffer();}catch(e){}return await new Promise(ok=>{try{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok(null);r.readAsArrayBuffer(v);}catch(e){ok(null);}});};
 const holePuffer=async id=>{
@@ -605,7 +607,7 @@ const starteAufnahme=async(id,knopf)=>{
     knopf.classList.remove('an');
     const roh=new Blob(teile,{type:rec.mimeType||typ||'audio/mp4'});
     let fertig;try{fertig=await aufbereiten(roh);}catch(e){if(e&&e.message==='leise'){meldung('Nichts gehört – bitte nochmal.');zeigeEltern();return;}fertig=roh;}
-    const ab=await alsAB(fertig);await dbPut(id,ab);PUF.delete(id);HAT.add(id);zeigeEltern();aktualisiereKnoepfe();
+    const ab=await alsAB(fertig);await dbPut(id,ab);vergiss(id);HAT.add(id);zeigeEltern();aktualisiereKnoepfe();
     meldung('Gespeichert – mit „Anhören“ prüfen.');
   };
   try{rec.start();}catch(e){meldung('Aufnahme startet nicht ('+((e&&e.name)||'?')+')');mikroAus();return;}
@@ -843,7 +845,7 @@ $('elListe').addEventListener('click',e=>{
   if(e.target.closest('[data-gneu]')){gedDialog(-1);return;}
   if(e.target.closest('[data-gbe]')){gedDialog(elGe);return;}
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
-  if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();spiele(b.dataset.ab);}
+  if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();/* Eltern hören die Aufnahme immer so, wie sie aufgenommen wurde */ansage(()=>unzerlegt(()=>spiele(b.dataset.ab)));}
 });
 ['laut','silbe','lw','wort','ge','regal','zeit'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
@@ -871,7 +873,7 @@ $('elSichern').addEventListener('click',async()=>{
 $('elDatei').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||d.app!=='lesewerkstatt'||!d.ton)throw 0;
-    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged|ki):/.test(id))continue;await dbPut(id,ausB64(t));PUF.delete(id);HAT.add(id);n++;}
+    let n=0;for(const[id,t]of Object.entries(d.ton)){if(typeof t!=='string'||!/^(laut|silbe|wort|lob|trost|ged|ki):/.test(id))continue;await dbPut(id,ausB64(t));vergiss(id);HAT.add(id);n++;}
     let ng=0;if(Array.isArray(d.gedichte)){d.gedichte.forEach(g=>{if(!g||!g.id||!g.titel||!g.text)return;const alt=GED.find(x=>x.id===String(g.id));if(alt){alt.titel=String(g.titel);alt.text=String(g.text);}else GED.push({id:String(g.id),titel:String(g.titel),text:String(g.text)});ng++;});gedSpeichern();zeigeGeListe();}
     if(d.belohnung&&Array.isArray(d.belohnung.liste)&&confirm('Regal aus der Datei übernehmen ('+d.belohnung.liste.length+' Schätze)?')){BEL.liste=d.belohnung.liste.filter(x=>x&&x.t>=0&&x.t<SCHATZ.length);BEL.schritt=+d.belohnung.schritt||0;belSpeichern();zeigeBel(false);}
     if(d.zeit&&typeof d.zeit==='object'){Object.entries(d.zeit).forEach(([k,v])=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&+v>(ZEIT[k]||0))ZEIT[k]=+v;});zeitSpeichern();zeigeUhr();}
