@@ -228,7 +228,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.65</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.66</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1069,7 +1069,7 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
 /* ---------- Bereich 8: Lesekarte wie in der Schule (Silbenbögen, Piloten gelb, laut lesen, antippen zum Prüfen) ---------- */
 const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me'];
 const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as'];
-const LK_SAETZE=[['Ich','le-se','im',['🛏️','im Bett']],['Ich','le-se','am',['🪑','am Sessel']],['Ich','le-se','im',['🚗','im Auto']],['Ich','le-se','am',['🛋️','am Sofa']],['Ich','le-se','um',['2 🕑','um zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
+const LK_SAETZE=[['Ich','le-se','im',['🛏️','Bett']],['Ich','le-se','am',['🪑','Sessel']],['Ich','le-se','im',['🚗','Auto']],['Ich','le-se','am',['🛋️','Sofa']],['Ich','le-se','um',['2 🕑','zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
 let lkArt='sil',lkZeilen=[],lkGelesen=0,lkWahl=0;
 /* Abschnitte zum Üben: bei Silbenpaaren jedes Paar („mi mo ma“), sonst die ganze Zeile */
 const lkSegs=()=>[...$('lkKarte').querySelectorAll(lkArt==='paa'?'.lseg':'.lzeile')];
