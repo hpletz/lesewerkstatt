@@ -146,7 +146,9 @@ main{flex:1;min-height:0}
 .lzeile{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:6px 18px;font-size:clamp(34px,5vw,60px);line-height:1.15;padding:4px 0;border-bottom:1px solid var(--line)}
 .lzeile:last-child{border-bottom:0}
 .lzeile{cursor:pointer;border-radius:8px}
-.lzeile.gewaehlt{background:#eef4ff;box-shadow:inset 0 0 0 3px var(--blau)}
+.lzeile.gewaehlt,.lseg.gewaehlt{background:#eef4ff;box-shadow:inset 0 0 0 3px var(--blau)}
+.lseg{border-radius:10px;padding:2px 10px;cursor:pointer}
+.lseg.aktiv{background:#d7e6ff}
 .lzeile.aktiv{background:#d7e6ff}
 .lwort{display:inline-flex;gap:2px;align-items:flex-end;white-space:nowrap}
 .lsil{font:inherit;border:0;background:none;color:var(--ink);padding:0 3px 10px;position:relative;cursor:pointer;border-radius:8px}
@@ -226,7 +228,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.64</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.65</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -363,7 +365,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="chip" data-m="rei" aria-pressed="false">Reime</button>
         <button class="chip" data-m="sat" aria-pressed="false">Sätze</button>
       </div>
-      <p class="hint">Lies die blaue Zeile laut vor! Tipp eine Silbe an, dann hörst du, ob du richtig gelesen hast. Eine andere Zeile antippen = diese Zeile üben.</p>
+      <p class="hint">Lies das blau Umrandete laut vor! Tipp eine Silbe an, dann hörst du, ob du richtig gelesen hast. Etwas anderes antippen = das üben.</p>
       <div class="row"><button class="btn" id="lkVor"></button><button class="btn leise" id="lkNeu"></button></div>
       <p class="hint" id="lkZaehl"></p>
     </div>
@@ -1069,7 +1071,9 @@ const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si',
 const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as'];
 const LK_SAETZE=[['Ich','le-se','im',['🛏️','im Bett']],['Ich','le-se','am',['🪑','am Sessel']],['Ich','le-se','im',['🚗','im Auto']],['Ich','le-se','am',['🛋️','am Sofa']],['Ich','le-se','um',['2 🕑','um zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
 let lkArt='sil',lkZeilen=[],lkGelesen=0,lkWahl=0;
-const lkMarkiere=()=>$('lkKarte').querySelectorAll('.lzeile').forEach((z,i)=>z.classList.toggle('gewaehlt',i===lkWahl));
+/* Abschnitte zum Üben: bei Silbenpaaren jedes Paar („mi mo ma“), sonst die ganze Zeile */
+const lkSegs=()=>[...$('lkKarte').querySelectorAll(lkArt==='paa'?'.lseg':'.lzeile')];
+const lkMarkiere=()=>$('lkKarte').querySelectorAll('.lzeile,.lseg').forEach(z=>z.classList.remove('gewaehlt'))||lkSegs().forEach((z,i)=>z.classList.toggle('gewaehlt',i===lkWahl));
 const lkSil=t=>'<button class="lsil" data-s="'+esc(t)+'">'+[...t].map(c=>/[aeiou]/i.test(c)?'<span class="pv">'+schrift(c,false)+'</span>':schrift(c,false)).join('')+'</button>';
 const lkWort=w=>'<span class="lwort">'+w.split(/[- ]/).map(lkSil).join('')+'</span>';
 /* wie auf der Schul-Lesekarte: Mitlaut + Pilot (wa we wi …), dazwischen Pilot + m/s (am em im, is os es) */
@@ -1082,11 +1086,11 @@ const neueLk=()=>{
   else if(lkArt==='rei')lkZeilen=mische(LK_REIME).slice(0,4).map(z=>({t:z}));
   else lkZeilen=mische(LK_SAETZE).slice(0,4).map(z=>({satz:z}));
   $('lkKarte').innerHTML=lkZeilen.map((z,i)=>'<div class="lzeile'+(z.satz?' satz':'')+'" data-z="'+i+'">'+(z.satz?z.satz.map(w=>Array.isArray(w)?'<button class="lbild" data-b="'+esc(w[1])+'" aria-label="'+esc(w[1])+'">'+w[0]+'</button><span class="lpunkt" style="margin-left:-20px">.</span>':lkWort(w)).join(' '):
-    z.t.split(/[|]/).map(g=>'<span class="lwort" style="gap:10px">'+g.split(' ').map(lkSil).join('')+'</span>').join(''))+'</div>').join('');
+    z.t.split(/[|]/).map(g=>'<span class="lwort lseg" style="gap:10px">'+g.split(' ').map(lkSil).join('')+'</span>').join(''))+'</div>').join('');
   lkWahl=0;lkMarkiere();
 };
 $('lkModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;lkArt=c.dataset.m;document.querySelectorAll('#lkModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();neueLk();});
-$('lkKarte').addEventListener('click',e=>{const zl=e.target.closest('.lzeile');if(zl){lkWahl=+zl.dataset.z;lkMarkiere();}const b=e.target.closest('.lsil'),p=e.target.closest('.lbild');
+$('lkKarte').addEventListener('click',e=>{const zl=e.target.closest(lkArt==='paa'?'.lseg':'.lzeile');if(zl){lkWahl=lkSegs().indexOf(zl);lkMarkiere();}const b=e.target.closest('.lsil'),p=e.target.closest('.lbild');
   if(b){still();lkGelesen++;$('lkZaehl').textContent=lkGelesen+' Silben angetippt';mitlesen(kSilbe(b.dataset.s),b.dataset.s,.6,[b]);}
   else if(p){still();ansage(()=>sprich(p.dataset.b,.8));}});
 /* ganze Karte vorlesen: Zeile für Zeile, Silbe für Silbe – die gelesene Silbe leuchtet */
@@ -1094,8 +1098,8 @@ let lkLaeuft=false;
 $('lkVor').innerHTML=IKON_LAUT+'<span>Zeile vorlesen</span>';
 $('lkNeu').innerHTML='<span>Neue Karte</span>';
 $('lkNeu').addEventListener('click',()=>{still();neueLk();});
-$('lkVor').addEventListener('click',async()=>{if(lkLaeuft)return;lkLaeuft=true;still();const fertig=()=>{lkWahl=Math.min(lkWahl+1,lkZeilen.length-1);lkMarkiere();};
-  const alle=[...$('lkKarte').querySelectorAll('.lzeile')];
+$('lkVor').addEventListener('click',async()=>{if(lkLaeuft)return;lkLaeuft=true;still();const fertig=()=>{lkWahl=Math.min(lkWahl+1,lkSegs().length-1);lkMarkiere();};
+  const alle=lkSegs();
   try{for(const z of [alle[lkWahl]||alle[0]]){z.classList.add('aktiv');
     /* Sätze: ganze Wörter in normalem Tempo (nicht Silbe für Silbe, nicht zerlegt) */
     if(z.classList.contains('satz')){
