@@ -265,7 +265,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.74</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.75</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -459,6 +459,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
           <button class="chip" id="el-ge" aria-pressed="false">Gedichte</button>
           <button class="chip" id="el-regal" aria-pressed="false">🗄️ Regal</button>
           <button class="chip" id="el-zeit" aria-pressed="false">⏱ Übungszeit</button>
+          <button class="chip" id="el-dt" aria-pressed="false">✏️ Diktate</button>
         </div>
         <button class="btn leise" id="elSichern">Sichern</button>
         <label class="btn leise" for="elDatei" style="cursor:pointer">Laden</label>
@@ -900,7 +901,7 @@ const regalKlick=e=>{
   belSpeichern();zeigeBel(false);zeigeEltern();return true;
 };
 const zeigeEltern=()=>{
-  const l=elArt==='regal'||elArt==='zeit'?[]:LISTEN[elArt]();
+  const l=elArt==='regal'||elArt==='zeit'||elArt==='dt'?[]:LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
   ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
@@ -908,7 +909,9 @@ const zeigeEltern=()=>{
   $('el-regal').textContent='🗄️ Regal '+BEL.liste.length;$('el-regal').setAttribute('aria-pressed',elArt==='regal');
   $('el-zeit').setAttribute('aria-pressed',elArt==='zeit');
   if(elArt==='regal'){zeigeRegalAdmin();return;}
+  $('el-dt').setAttribute('aria-pressed',elArt==='dt');$('el-dt').textContent='✏️ Diktate '+DTP.length;
   if(elArt==='zeit'){zeigeZeitAdmin();return;}
+  if(elArt==='dt'){zeigeDtAdmin();return;}
   $('elStand').textContent=(elArt==='ge'?(GED.length?'Grün = schon aufgenommen (auch aus anderen Gedichten oder Lernwörtern). Ganzes Gedicht bis 2 Minuten.':'Mit „＋ Neues Gedicht“ den Text eintippen.'):elArt==='laut'?'Wichtig zuerst: die Laute M, L, S, W. Ohne Aufnahme bleiben sie stumm.':'Ohne Aufnahme liest die iPad-Stimme vor.')+'  ·  Ton: '+(dctx?dctx.state:'–')+' / '+((navigator.audioSession&&navigator.audioSession.type)||'–')+'  ·  Speicher: '+(dauerhaft?'dauerhaft':'normal')+'  ·  Neue Stimme: '+[...HAT].filter(x=>x.startsWith('ki:')).length+' Wörter';
 };
 $('elListe').addEventListener('click',e=>{
@@ -919,7 +922,7 @@ $('elListe').addEventListener('click',e=>{
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();/* Eltern hören die Aufnahme immer so, wie sie aufgenommen wurde */ansage(()=>unzerlegt(()=>spiele(b.dataset.ab)));}
 });
-['laut','silbe','lw','wort','ge','regal','zeit'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort','ge','regal','zeit','dt'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
 const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
 $('geDlgAb').addEventListener('click',()=>{$('geDlg').hidden=true;});
@@ -1162,6 +1165,15 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
   const sp=()=>{ZZIEL={wo:Math.max(0,+$('zWo').value||0),we:Math.max(0,+$('zWe').value||0)};try{localStorage.setItem('lw-zeitziel',JSON.stringify(ZZIEL));}catch(e){}zeigeUhr();};
   $('elListe').querySelectorAll('[data-zweg]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.zweg;if(!confirm('Übungszeit vom '+datumDe(t)+' auf 0 setzen?'))return;delete ZEIT[t];zeitSpeichern();zeigeUhr();zeigeZeitAdmin();}));
   $('zWo').addEventListener('change',()=>{sp();zeigeZeitAdmin();});$('zWe').addEventListener('change',()=>{sp();zeigeZeitAdmin();});};
+
+const zeigeDtAdmin=()=>{const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
+  $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Probediktat</th><th>Fehler</th><th></th></tr>'+
+    (DTP.length?DTP.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const d=new Date(x.d+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(x.d)+(x.z?' · '+x.z:'')+'</td><td>'+x.f+' von '+x.n+'</td><td><button class="chip" data-dtweg="'+i+'">Löschen</button></td></tr>';}).join(''):'<tr><td colspan="3">Noch keine Probediktate.</td></tr>')+'</table></div>'+
+    '<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+(DTP.length?'<button class="chip" id="dtAlleWeg">Alle Probediktate löschen</button>':'')+'<button class="chip" id="dtWegNeu">Lernwörter-Weg von vorne</button></div></div>';
+  $('elStand').textContent='Lernwörter-Weg: '+dtWoerter().map(w=>w+' '+(dtSt(w).s>=4?'⭐':'Stufe '+(dtSt(w).s+1))).join(', ');
+  $('elListe').querySelectorAll('[data-dtweg]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.dtweg;if(!confirm('Probediktat vom '+datumDe(DTP[i].d)+' ('+DTP[i].f+' Fehler) löschen?'))return;DTP.splice(i,1);dtSpeichern();zeigeEltern();}));
+  const a=$('dtAlleWeg');a&&a.addEventListener('click',()=>{if(!confirm('Alle '+DTP.length+' Probediktate löschen?'))return;DTP=[];dtSpeichern();zeigeEltern();});
+  $('dtWegNeu').addEventListener('click',()=>{if(!confirm('Lernwörter-Weg für alle Wörter wieder bei Stufe 1 beginnen?'))return;DTW={};dtSpeichern();dtWort=null;zeigeEltern();});};
 
 /* ---------- Bereich 8: Lesekarte wie in der Schule (Silbenbögen, Piloten gelb, laut lesen, antippen zum Prüfen) ---------- */
 const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me'];
@@ -1427,7 +1439,7 @@ $('dtReihen').addEventListener('click',e=>{const w=e.target.closest('.wort'),o=e
 $('dtKorrFertig').addEventListener('click',async()=>{const f=pOk.filter(x=>!x).length;
   const offen=pListe.findIndex((w,i)=>!pOk[i]&&(!pPads[i].striche().length||(PRUEF&&pruefeSchrift(w,dtAndereFuer(w),pPads[i])!=='passt')));
   if(offen>=0){still();meldung(pPads[offen].striche().length?'„'+pListe[offen]+'“ ist noch nicht richtig abgeschrieben. Löschen (⌫) und genau abschreiben.':'Schreib zuerst „'+pListe[offen]+'“ rechts richtig ab.');const r=$('dtReihen').querySelector('.dtreihe[data-i="'+offen+'"] .dtvb');r.classList.remove('no');void r.offsetWidth;r.classList.add('no');ansage(()=>sprich('Schreib die roten Wörter genau ab – Buchstabe für Buchstabe!',1));return;}
-  DTP.push({d:isoHeute(),f,n:pListe.length});DTP=DTP.slice(-30);
+  DTP.push({d:isoHeute(),z:new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),f,n:pListe.length});DTP=DTP.slice(-30);
   /* falsch geschriebene Wörter kommen im Lernwörter-Weg nochmal auf Stufe 3 (Kästchen) */
   pListe.forEach((w,i)=>{if(!pOk[i]){const st=dtSt(w);if(st.s>2){st.s=2;st.n=0;}}});dtSpeichern();
   still();if(!f){const neu=belRichtig(PRO*3);await ansage(()=>sprich('Null Fehler! Super gemacht!',1));if(neu)await feiere(neu);}
