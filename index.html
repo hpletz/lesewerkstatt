@@ -276,7 +276,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.81</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.82</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1511,7 +1511,8 @@ $('dtWoche').addEventListener('change',e=>{const neu=[...$('dtWoche').querySelec
   if(!neu.includes(0))neu.unshift(0);
   if(neu.length>3){e.target.checked=false;meldung('Höchstens 2 frühere Wochen dazu – zuerst ein anderes Häkchen wegnehmen.');return;}
   dtWochen=neu;try{localStorage.setItem('lw-dtwochen',JSON.stringify(dtWochen));}catch(e){}still();dtWort=null;
-  if(dtArt==='weg'){dtStarte(dtAuswahl());setTimeout(dtHoer,250);}else if($('dtSchreib').hidden&&$('dtKorr').hidden)dtProbeStart();});
+  /* nur neu aufbauen, nicht vorlesen – erst „Hören“ oder ein Wort antippen */
+  if(dtArt==='weg'){dtStarte(dtAuswahl());}else if($('dtSchreib').hidden&&$('dtKorr').hidden)dtProbeStart();});
 /* Modus */
 $('dtModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||!c.dataset.m)return;dtArt=c.dataset.m;document.querySelectorAll('#dtModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();
   $('dtPruefen').querySelector('span').textContent='Prüfen';
