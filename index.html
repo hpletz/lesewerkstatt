@@ -233,6 +233,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .gdlg input,.gdlg textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;user-select:text;-webkit-user-select:text}
 .gdlg textarea{flex:1;resize:none}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
+.dtwoche select{font:inherit;border:0;background:transparent;color:var(--blau);font-weight:700}
 .dtliste{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .dtliste button{font:inherit;font-size:20px;min-height:44px;padding:2px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;line-height:1.1}
 .dtliste button[aria-pressed=true]{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
@@ -265,7 +266,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.77</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.78</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -401,6 +402,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
       <div class="row" id="dtModus">
         <button class="chip" data-m="weg" aria-pressed="true">★ Lernwörter-Weg</button>
         <button class="chip" data-m="probe" aria-pressed="false">Probediktat</button>
+        <label class="chip dtwoche">Wörter: <select id="dtWoche" aria-label="Lernwörter auswählen"></select></label>
       </div>
       <div class="dtliste" id="dtListe"></div>
       <p class="dtstufe" id="dtStufe"></p>
@@ -517,9 +519,15 @@ const WOERTER=[...new Set([
  /* Winterblatt 9.12.2026 (Silbenbögen, Sätze „… will …“) und Abschreib-Sätze */
  'will','Wil-li','wem','so-was','Le-a','I-sa','Si-si','Li-am','E-mi-li-a','Lol-li'])];
 /* Schul-Lernwörter, die diktiert werden – die aktuelle Woche zuerst (kommt im Diktat öfter dran) */
-/* vorläufig (9.12.): Vermutung der Eltern nach dem Winterblatt – tauschen, sobald die echte Liste da ist */
-const LW_WOCHE=['will','Willi','Wolle','Wilma','Lisa','Welle'];
-const LW_FRUEHER=['wo','was','Wale','Salami','los','also','Esel','lese','male','Salami','Susi','Lisa','und','Oma','lila','im','Mama','Ich','Lama','am'];
+/* Lernwörter nach Wochen – die erste ist die aktuelle (vorläufig 9.12.: Vermutung nach dem Winterblatt, tauschen sobald die echte Liste da ist).
+   Ältere bleiben erhalten und sind im Stern-Reiter anwählbar. */
+const LW_WOCHEN=[
+  ['Neu (Dez.)',['will','Willi','Wolle','Wilma','Lisa','Welle']],
+  ['W-Woche',['wo','was','Wale','Salami','los','also']],
+  ['27.11.',['Esel','lese','male','Susi','Lisa','und']],
+  ['20.11.',['Oma','lila','im','Mama','Ich','Lama','am']]];
+const LW_WOCHE=LW_WOCHEN[0][1];
+const LW_FRUEHER=LW_WOCHEN.slice(1).flatMap(w=>w[1]);
 /* Silben und Piloten-Paare aus dem Heft */
 const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo',
  /* Silbenreime mit Mitlaut am Ende */
@@ -1175,7 +1183,7 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
 
 const zeigeDtAdmin=()=>{const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
   $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Probediktat</th><th>Fehler</th><th></th></tr>'+
-    (DTP.length?DTP.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const d=new Date(x.d+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(x.d)+(x.z?' · '+x.z:'')+'</td><td>'+x.f+' von '+x.n+'</td><td><button class="chip" data-dtweg="'+i+'">Löschen</button></td></tr>';}).join(''):'<tr><td colspan="3">Noch keine Probediktate.</td></tr>')+'</table></div>'+
+    (DTP.length?DTP.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const d=new Date(x.d+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(x.d)+(x.z?' · '+x.z:'')+(x.w?' · '+esc(x.w):'')+'</td><td>'+x.f+' von '+x.n+'</td><td><button class="chip" data-dtweg="'+i+'">Löschen</button></td></tr>';}).join(''):'<tr><td colspan="3">Noch keine Probediktate.</td></tr>')+'</table></div>'+
     '<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+(DTP.length?'<button class="chip" id="dtAlleWeg">Alle Probediktate löschen</button>':'')+'<button class="chip" id="dtWegNeu">Lernwörter-Weg von vorne</button></div></div>';
   $('elStand').textContent='Lernwörter-Weg: '+dtWoerter().map(w=>w+' '+(dtSt(w).s>=4?'⭐':'Stufe '+(dtSt(w).s+1))).join(', ');
   $('elListe').querySelectorAll('[data-dtweg]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.dtweg;if(!confirm('Probediktat vom '+datumDe(DTP[i].d)+' ('+DTP[i].f+' Fehler) löschen?'))return;DTP.splice(i,1);dtSpeichern();zeigeEltern();}));
@@ -1321,7 +1329,8 @@ const DT_STUFEN=['Legen','Auswählen','Kästchen','Schreiben'],DT_MUSS=2;
 let DTW={};try{DTW=JSON.parse(localStorage.getItem('lw-weg'))||{};}catch(e){DTW={};}
 let DTP=[];try{DTP=JSON.parse(localStorage.getItem('lw-probe'))||[];}catch(e){DTP=[];}
 const dtSpeichern=()=>{try{localStorage.setItem('lw-weg',JSON.stringify(DTW));localStorage.setItem('lw-probe',JSON.stringify(DTP));}catch(e){}};
-const dtWoerter=()=>[...new Set(LW_WOCHE)];
+let dtWoche=0;try{dtWoche=Math.min(LW_WOCHEN.length-1,+localStorage.getItem('lw-dtwoche')||0);}catch(e){}
+const dtWoerter=()=>[...new Set(LW_WOCHEN[dtWoche][1])];
 const dtSt=w=>{const k=w.toLowerCase();if(!DTW[k])DTW[k]={s:0,n:0};return DTW[k];};
 const dtPad=nachspur($('dtPad'));
 let dtArt='weg',dtWort=null,dtStufe=0,dtPos=0,dtFehler=0,dtFehlWort=0,dtSperre=false,dtVersuche=0,dtTeile=[];
@@ -1457,15 +1466,18 @@ $('dtReihen').addEventListener('click',e=>{const w=e.target.closest('.wort'),o=e
 $('dtKorrFertig').addEventListener('click',async()=>{const f=pOk.filter(x=>!x).length;
   const offen=pListe.findIndex((w,i)=>!pOk[i]&&(!pPads[i].striche().length||(PRUEF&&pruefeSchrift(w,dtAndereFuer(w),pPads[i])!=='passt')));
   if(offen>=0){still();meldung(pPads[offen].striche().length?'„'+pListe[offen]+'“ ist noch nicht richtig abgeschrieben. Löschen (⌫) und genau abschreiben.':'Schreib zuerst „'+pListe[offen]+'“ rechts richtig ab.');const r=$('dtReihen').querySelector('.dtreihe[data-i="'+offen+'"] .dtvb');r.classList.remove('no');void r.offsetWidth;r.classList.add('no');ansage(()=>sprich('Schreib die roten Wörter genau ab – Buchstabe für Buchstabe!',1));return;}
-  DTP.push({d:isoHeute(),z:new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),f,n:pListe.length});DTP=DTP.slice(-30);
+  DTP.push({w:LW_WOCHEN[dtWoche][0],d:isoHeute(),z:new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),f,n:pListe.length});DTP=DTP.slice(-30);
   /* falsch geschriebene Wörter kommen im Lernwörter-Weg nochmal auf Stufe 3 (Kästchen) */
   pListe.forEach((w,i)=>{if(!pOk[i]){const st=dtSt(w);if(st.s>2){st.s=2;st.n=0;}}});dtSpeichern();
   still();if(!f){const neu=belRichtig(PRO*3);await ansage(()=>sprich('Null Fehler! Super gemacht!',1));if(neu)await feiere(neu);}
   else if(f>=pListe.length/2){meldung(f+' Fehler – das war heute noch schwer. Zuerst im Lernwörter-Weg üben, dann nochmal probieren.');await ansage(()=>sprich('Das war noch schwer. Wir üben die Wörter zuerst im Lernwörter-Weg.',1));}
   else{meldung(f+' Fehler – diese Wörter üben wir im Lernwörter-Weg nochmal.');await ansage(()=>sprich('Fast alles richtig! Die roten Wörter üben wir nochmal.',1));}
   dtProbeStart();});
+$('dtWoche').innerHTML=LW_WOCHEN.map((w,i)=>'<option value="'+i+'">'+(i?'früher: ':'')+w[0]+'</option>').join('');$('dtWoche').value=dtWoche;
+$('dtWoche').addEventListener('change',()=>{dtWoche=+$('dtWoche').value;try{localStorage.setItem('lw-dtwoche',dtWoche);}catch(e){}still();dtWort=null;
+  if(dtArt==='weg'){dtStarte(dtAuswahl());setTimeout(dtHoer,250);}else dtProbeStart();});
 /* Modus */
-$('dtModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;dtArt=c.dataset.m;document.querySelectorAll('#dtModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();
+$('dtModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||!c.dataset.m)return;dtArt=c.dataset.m;document.querySelectorAll('#dtModus .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));still();
   $('dtPruefen').querySelector('span').textContent='Prüfen';
   if(dtArt==='weg'){dtStarte(dtAuswahl());setTimeout(dtHoer,250);}else dtProbeStart();});
 const zeigeDt=()=>{if(dtArt==='weg'){if(!dtWort||!dtWoerter().includes(dtWort))dtStarte(dtAuswahl());else dtListe();}else if($('dtKorr').hidden&&$('dtSchreib').hidden)dtProbeStart();};
