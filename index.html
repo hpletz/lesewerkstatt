@@ -271,12 +271,39 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .dtvb.no{animation:wackel .4s}
 .dtweg{position:absolute;right:2px;top:2px;z-index:2;font-size:16px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--soft);cursor:pointer;padding:0}
 .dtreihe.falsch{border-color:#e5484d}
+.spiel .box{width:min(1000px,96vw);height:min(760px,94vh)}
+.sptop{display:flex;align-items:center;gap:10px}.sptop h2{margin:0;font-size:22px;flex:1}
+.spuhr{width:140px;height:14px;border-radius:8px;background:var(--line);overflow:hidden}.spuhr div{height:100%;background:var(--gruen);transition:width .5s linear}
+.spfeld{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
+.spmenue{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-content:center}
+.spmenue button{font:inherit;font-size:20px;font-weight:700;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
+.spmenue span{font-size:56px}
+.spmem{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px}
+.spmem button{position:relative;border:0;border-radius:16px;background:#7fb3ff;font:inherit;cursor:pointer;min-height:0;transition:transform .3s;transform-style:preserve-3d}
+.spmem button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:16px;backface-visibility:hidden}
+.spmem .hinten{font-size:40px;color:#fff;font-weight:800;background:#2f6fd6}
+.spmem .vorne{transform:rotateY(180deg);background:var(--card);border:3px solid var(--line);font-size:clamp(34px,6vw,60px)}
+.spmem .mw{position:static!important;font-size:clamp(26px,3.6vw,40px);transform:none;border:0;background:none}
+.spmem button.auf{transform:rotateY(180deg)}.spmem button.ok .vorne{border-color:var(--gruen);background:#c9f0d8}
+.spkopf{font-size:20px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}.spkopf .spz{font-size:36px}.spkopf .btn{height:44px;padding:0 12px}
+.spflug{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(#cfe8ff,#eaf5ff)}
+.spding{position:absolute;border:0;cursor:pointer;font:inherit;padding:0;touch-action:none}
+.spding.ballon{width:86px;height:104px;border-radius:50% 50% 46% 46%;color:#23202a;font-size:40px;display:flex;align-items:center;justify-content:center;box-shadow:inset -8px -10px 0 rgba(0,0,0,.08)}
+.spding.fisch{background:none;font-size:64px;line-height:1}
+.spding.weg{transition:transform .3s,opacity .3s;transform:scale(1.6)!important;opacity:0}
+.spding.no{animation:wackel .4s}
+.spmal{flex:1;min-height:0;display:flex;gap:10px}.spmal canvas{flex:1;min-width:0;border-radius:16px;border:2px solid var(--line);touch-action:none;background:#fff}
+.spfarben{display:flex;flex-direction:column;gap:8px;overflow:auto}.spfarben button{width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;font-size:26px;background:var(--card)}
+.spfarben button.an{box-shadow:0 0 0 4px var(--blau)}
+.spende{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;font-weight:700;line-height:1.5}
+.tix{font:inherit;font-size:16px;border:2px solid #b388ff;background:#f3ecff;border-radius:12px;padding:4px 10px;cursor:pointer;color:var(--ink)}
+.tix.leer{border-color:var(--line);background:var(--card);color:var(--soft)}
 </style>
 </head>
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.82</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.83</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -496,6 +523,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <div class="album" id="album" hidden><div class="box"><h2>Mein Regal</h2><p class="hint" id="albumInfo"></p><div class="tiere regal" id="albumTiere"></div><div class="row"><button class="btn" id="albumZu">Zurück</button></div></div></div>
 <div id="tonAnz" aria-live="polite"></div>
 <div class="feier" id="feier" hidden></div>
+<div class="album spiel" id="spiel" hidden><div class="box"><div class="sptop"><button class="btn leise" id="spMenueKn">☰ Spiele</button><h2 id="spTitel">Spiele</h2><div class="spuhr"><div id="spZeit"></div></div><b id="spRest"></b><button class="btn" id="spZu">Fertig</button></div><div class="spfeld" id="spFeld"></div></div></div>
 <div class="album" id="pin" hidden><div class="box" style="width:min(420px,92vw);height:auto;align-items:center">
   <h2 id="pinTitel">Eltern-PIN</h2><p class="hint" id="pinText"></p>
   <div class="pinpunkte" id="pinPunkte"></div>
@@ -848,16 +876,16 @@ const belHtml=verlor=>{const n=naechstes();
   return '<div class="bel'+(verlor?' minus':'')+'"><span class="neu'+(BEL.schritt>=ZIEL-PRO?' fast':'')+'" aria-label="Nächster Schatz">'+n[0]+'</span><div class="weg">'+
    Array.from({length:SCHRITTE},(_,i)=>{const teil=Math.max(0,Math.min(PRO,BEL.schritt-i*PRO)),voll=teil===PRO,vl=verlor&&i===Math.floor(BEL.schritt/PRO);
      return '<span class="fs'+(voll?' an':'')+(vl&&!teil?' verlor':'')+'"'+(teil&&!voll?' style="background:linear-gradient(to top,#c9f0d8 '+Math.round(teil/PRO*100)+'%,transparent '+Math.round(teil/PRO*100)+'%);border-style:solid;border-color:var(--gruen)"':'')+'>'+(voll?'🐾':vl&&!teil?'✗':'')+'</span>';}).join('')+'</div></div>'+
-   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b>'+((BEL.serie||0)>=2&&BEL.liste.length?'<b class="f" title="Fehler hintereinander">⚠️ '+BEL.serie+'/'+SERIE+'</b>':'')+'<button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button></div>';};
+   '<div class="heute">Heute: <b class="r">✓ '+BEL.r+'</b><b class="f">✗ '+BEL.f+'</b>'+((BEL.serie||0)>=2&&BEL.liste.length?'<b class="f" title="Fehler hintereinander">⚠️ '+BEL.serie+'/'+SERIE+'</b>':'')+'<button class="zoo" data-zoo="1">🗄️ Mein Regal '+BEL.liste.length+'</button><button class="tix'+((BEL.tickets||0)?'':' leer')+'" data-tix="1" aria-label="Spiel-Tickets">🎮 '+(BEL.tickets||0)+'</button></div>';};
 const zeigeBel=verlor=>{belTag();const h=belHtml(verlor);$('hoSterne').innerHTML=h;$('diSterne').innerHTML=h;$('ldSterne').innerHTML=h;$('dtSterne').innerHTML=h;$('hoZahl').textContent='';$('diZahl').textContent='';};
 const SERIE=5;/* 5 Fehler hintereinander = die zuletzt gewonnene Belohnung fällt aus dem Regal */
-const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.serie=0;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;}belSpeichern();zeigeBel(false);return neu;};
+const belRichtig=(p=PRO)=>{belTag();BEL.r++;BEL.serie=0;BEL.schritt+=p;let neu=null;if(BEL.schritt>=ZIEL){const i=naechstesI();neu=SCHATZ[i];BEL.liste.push({t:i,d:isoHeute()});BEL.schritt=0;BEL.tickets=(BEL.tickets||0)+1;}belSpeichern();zeigeBel(false);return neu;};
 const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p);BEL.serie=(BEL.serie||0)+1;let weg=null;
   if(BEL.serie>=SERIE){BEL.serie=0;if(BEL.liste.length){const x=BEL.liste.pop();weg=SCHATZ[x.t];}}
   belSpeichern();zeigeBel(true);return weg;};
 const verliere=async t=>{const f=$('feier');f.innerHTML='<div class="gross" style="animation:none;opacity:.5;transform:rotate(25deg) translateY(20px)">'+t[0]+'</div><div>Oh nein! 5 Fehler hintereinander.</div><div>'+esc(t[1])+' ist aus dem Regal gefallen.</div><div style="font-size:20px;font-weight:400">Mit genauem Hinhören und Schreiben holst du dir wieder neue Schätze!</div>';f.hidden=false;still();
   await Promise.all([ansage(()=>sprich('Oh nein! Fünf Fehler hintereinander. '+t[1]+' ist aus dem Regal gefallen.',1.1)),pause(3200)]);await pause(600);f.hidden=true;};
-const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:20px;font-weight:400">Schau in dein Regal</div>';f.hidden=false;still();await Promise.all([ansage(()=>sprich('Super! Neu in deinem Regal: '+t[1]+'!',1.2)),pause(2600)]);await pause(700);f.hidden=true;};
+const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:22px">+ 1 Spiel-Ticket 🎮</div>';f.hidden=false;still();await Promise.all([ansage(()=>sprich('Super! Neu in deinem Regal: '+t[1]+'! Und ein Spiel-Ticket!',1.2)),pause(2600)]);await pause(700);f.hidden=true;};
 const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
   const n=naechstes(),fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size;
   $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+SCHATZ[x.t][0]+'</span><b>'+esc(SCHATZ[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
@@ -1170,14 +1198,14 @@ let letzteAktion=0;
 const zielFuer=iso=>{const d=new Date(iso+'T12:00:00').getDay();return d===0||d===6?ZZIEL.we:ZZIEL.wo;};
 /* Feuerwerk, wenn das Tagesziel erreicht ist */
 const feuerwerk=async()=>{const c=document.createElement('canvas');c.className='feuer';document.body.appendChild(c);
-  const tx=document.createElement('div');tx.className='feuertext';tx.innerHTML='🎉 Hurra! 🎉<br>Übungszeit geschafft!';document.body.appendChild(tx);
+  const tx=document.createElement('div');tx.className='feuertext';tx.innerHTML='🎉 Hurra! 🎉<br>Übungszeit geschafft!<br><span style="font-size:.6em">+ 1 Spiel-Ticket 🎮</span>';document.body.appendChild(tx);
   const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,g=c.getContext('2d'),T=[],ende=performance.now()+5500,farben=['#ff4d6d','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
   const knall=()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),f=farben[Math.floor(Math.random()*farben.length)];for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,v=(2+Math.random()*5)*devicePixelRatio;T.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f});}};
   const reduziert=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let n=0;const schritt=now=>{g.clearRect(0,0,W,H);if(!reduziert&&now<ende-1200&&n++%22===0)knall();
     for(const p of T){p.x+=p.vx;p.y+=p.vy;p.vy+=.06*devicePixelRatio;p.vx*=.985;p.l-=.012;if(p.l>0){g.globalAlpha=p.l;g.fillStyle=p.f;g.beginPath();g.arc(p.x,p.y,3*devicePixelRatio,0,7);g.fill();}}
     if(now<ende)requestAnimationFrame(schritt);else{c.remove();tx.remove();}};
-  knall();requestAnimationFrame(schritt);still();await ansage(()=>sprich('Hurra! Deine Übungszeit für heute ist geschafft! Super gemacht!',1));};
+  knall();requestAnimationFrame(schritt);still();await ansage(()=>sprich('Hurra! Deine Übungszeit für heute ist geschafft! Dafür gibt es ein Spiel-Ticket!',1));};
 const zeitSpeichern=()=>{try{localStorage.setItem('lw-zeit',JSON.stringify(ZEIT));}catch(e){}};
 let uhrErst=true;
 const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=Math.max(1,zielFuer(t)),f=Math.min(1,min/z),voll=min>=z;
@@ -1189,11 +1217,11 @@ let uhrB=0;window.addEventListener('resize',()=>{const w=$('uhr').clientWidth;if
 let zeitTick=0;
 setInterval(()=>{if(document.visibilityState!=='visible')return;
   /* nicht im Eltern-Bereich, nicht bei offener PIN/Regal; nur wer in den letzten 20 s etwas getippt hat (beim Zuhören bis 3 min) */
-  if($('v-el').classList.contains('on')||!$('pin').hidden||!$('album').hidden)return;
+  if($('v-el').classList.contains('on')||!$('pin').hidden||!$('album').hidden||!$('spiel').hidden)return;
   const seit=Date.now()-letzteAktion,aktiv=seit<20000||(tonTiefe>0&&seit<180000);if(!aktiv)return;
   const t=isoHeute(),vorher=Math.floor((ZEIT[t]||0)/60);ZEIT[t]=(ZEIT[t]||0)+1;
   if(++zeitTick%5===0)zeitSpeichern();
-  const jetzt=Math.floor(ZEIT[t]/60);if(jetzt!==vorher){zeigeUhr();if(jetzt===zielFuer(t))setTimeout(feuerwerk,300);}},1000);
+  const jetzt=Math.floor(ZEIT[t]/60);if(jetzt!==vorher){zeigeUhr();if(jetzt===zielFuer(t)){if(BEL.bonus!==t){BEL.bonus=t;BEL.tickets=(BEL.tickets||0)+1;belSpeichern();zeigeBel(false);}setTimeout(feuerwerk,300);}}},1000);
 document.addEventListener('visibilitychange',zeitSpeichern);window.addEventListener('pagehide',zeitSpeichern);
 $('uhr').addEventListener('click',()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t);meldung(min>=z?'Heute '+min+' Minuten geübt – Ziel geschafft! ⭐':'Heute '+min+' von '+z+' Minuten geübt. Noch '+(z-min)+' Minuten.');});
 zeigeUhr();
@@ -1201,12 +1229,16 @@ const zeigeZeitAdmin=()=>{const tage=[];for(let i=0;i<7;i++){const d=new Date();
   const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
   $('elListe').innerHTML='<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start;align-items:center">'+
     '<label class="chip">Ziel Mo–Fr <input type="number" id="zWo" min="0" max="240" value="'+ZZIEL.wo+'" style="width:64px;font:inherit"> min</label>'+
-    '<label class="chip">Ziel Sa–So <input type="number" id="zWe" min="0" max="240" value="'+ZZIEL.we+'" style="width:64px;font:inherit"> min</label></div></div>'+
+    '<label class="chip">Ziel Sa–So <input type="number" id="zWe" min="0" max="240" value="'+ZZIEL.we+'" style="width:64px;font:inherit"> min</label>'+
+    '<label class="chip">🎮 Spielrunde <input type="number" id="zSp" min="1" max="10" value="'+SPIEL.dauer+'" style="width:52px;font:inherit"> min</label>'+
+    '<label class="chip">🎮 Tickets <input type="number" id="zTix" min="0" max="50" value="'+(BEL.tickets||0)+'" style="width:52px;font:inherit"></label></div></div>'+
     '<div class="ek" style="grid-column:1/-1"><table class="ztab"><tr><th>Tag</th><th>Geübt</th><th>Ziel</th><th></th><th></th></tr>'+
     tage.map(t=>{const m=Math.floor((ZEIT[t]||0)/60),z=zielFuer(t),d=new Date(t+'T12:00:00');return '<tr><td>'+wt[d.getDay()]+' '+datumDe(t)+'</td><td>'+(ZEIT[t]?m+' min':'–')+'</td><td>'+z+' min</td><td class="'+(m>=z?'ok">✓ geschafft':t===isoHeute()?'">läuft noch':!ZEIT[t]?'">–':'nein">nicht erreicht')+'</td><td>'+(ZEIT[t]?'<button class="chip" data-zweg="'+t+'">Zurücksetzen</button>':'')+'</td></tr>';}).join('')+'</table></div>';
-  $('elStand').textContent='Gezählt wird nur aktive Zeit in den Übungen: in den letzten 20 Sekunden etwas getippt oder geschrieben (beim Zuhören bis 3 Minuten). Eltern-Bereich, PIN und Regal zählen nicht. Bleibt gespeichert, auch nach Neustart.';
+  $('elStand').textContent='Gezählt wird nur aktive Zeit in den Übungen: in den letzten 20 Sekunden etwas getippt oder geschrieben (beim Zuhören bis 3 Minuten). Eltern-Bereich, PIN, Regal und Spiele zählen nicht. Spiel-Tickets: 1 pro neuem Schatz und 1 am Tagesziel. Bleibt gespeichert, auch nach Neustart.';
   const sp=()=>{ZZIEL={wo:Math.max(0,+$('zWo').value||0),we:Math.max(0,+$('zWe').value||0)};try{localStorage.setItem('lw-zeitziel',JSON.stringify(ZZIEL));}catch(e){}zeigeUhr();};
   $('elListe').querySelectorAll('[data-zweg]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.zweg;if(!confirm('Übungszeit vom '+datumDe(t)+' auf 0 setzen?'))return;delete ZEIT[t];zeitSpeichern();zeigeUhr();zeigeZeitAdmin();}));
+  $('zSp').addEventListener('change',()=>{SPIEL.dauer=Math.max(1,Math.min(10,Math.round(+$('zSp').value||3)));spielSpeichern();zeigeZeitAdmin();});
+  $('zTix').addEventListener('change',()=>{BEL.tickets=Math.max(0,Math.min(50,Math.round(+$('zTix').value||0)));belSpeichern();zeigeBel(false);zeigeZeitAdmin();});
   $('zWo').addEventListener('change',()=>{sp();zeigeZeitAdmin();});$('zWe').addEventListener('change',()=>{sp();zeigeZeitAdmin();});};
 
 const zeigeDtAdmin=()=>{const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -1518,6 +1550,77 @@ $('dtModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!
   $('dtPruefen').querySelector('span').textContent='Prüfen';
   if(dtArt==='weg'){dtStarte(dtAuswahl());setTimeout(dtHoer,250);}else dtProbeStart();});
 const zeigeDt=()=>{if(dtArt==='weg'){if(!dtWort||!dtWoerter().includes(dtWort))dtStarte(dtAuswahl());else dtListe();}else if($('dtKorr').hidden&&$('dtSchreib').hidden)dtProbeStart();};
+
+/* ---------- Spiele als Belohnung: jeder neue Schatz und das erreichte Tagesziel bringen ein Spiel-Ticket.
+   Ein Ticket = eine Spielrunde (Dauer im Eltern-Bereich, 1–10 Min.). Spielzeit zählt nicht als Übungszeit. ---------- */
+let SPIEL={dauer:3};try{Object.assign(SPIEL,JSON.parse(localStorage.getItem('lw-spiel'))||{});}catch(e){}
+const spielSpeichern=()=>{try{localStorage.setItem('lw-spiel',JSON.stringify(SPIEL));}catch(e){}};
+const SP_TIERE=['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🐵','🦁','🐯','🐨','🐷','🐮','🐔','🐧','🦄'];
+const SP_WB=[['Lama','🦙'],['Wal','🐋'],['Esel','🫏'],['Limo','🥤'],['Lolli','🍭'],['Wolle','🧶'],['Oma','👵'],['Mama','👩'],['Salami','🍕'],['Welle','🌊'],['Amsel','🐦'],['Sessel','🪑'],['Emu','🐦‍⬛'],['Eis','🍦']].filter(([w])=>[...w].every(c=>bVon(c)));
+let spEnde=0,spUhr=null,spLauf=null;
+const spOffen=()=>!$('spiel').hidden;
+const spStopp=()=>{if(spLauf){cancelAnimationFrame(spLauf);spLauf=null;}};
+const spMenue=()=>{spStopp();$('spTitel').textContent='Wähle ein Spiel';
+  $('spFeld').innerHTML='<div class="spmenue">'+[['tm','🐶','Tier-Memory'],['wm','🦙','Wort-Memory'],['bal','🎈','Buchstaben-Ballone'],['fi','🐟','Fische fangen'],['ma','🎨','Malen']].map(x=>'<button data-sp="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>').join('')+'</div>';};
+const spStart=()=>{if(!(BEL.tickets>0)){still();meldung('Für ein Spiel brauchst du ein Ticket 🎮 – das gibt es für jeden neuen Schatz und wenn die Übungszeit geschafft ist.');return;}
+  BEL.tickets--;belSpeichern();zeigeBel(false);still();spEnde=Date.now()+SPIEL.dauer*60000;$('spiel').hidden=false;spMenue();
+  clearInterval(spUhr);spUhr=setInterval(spTick,500);spTick();};
+const spTick=()=>{const rest=Math.max(0,spEnde-Date.now()),ges=SPIEL.dauer*60000;$('spZeit').style.width=(rest/ges*100)+'%';
+  $('spRest').textContent=Math.ceil(rest/60000)+' Min.';
+  if(rest<=0){clearInterval(spUhr);spStopp();$('spTitel').textContent='Spielzeit vorbei!';$('spFeld').innerHTML='<div class="spende">⏰<br>Die Spielzeit ist vorbei.<br><small>Weiter üben – mit dem nächsten Schatz gibt es ein neues Ticket!</small></div>';
+    ansage(()=>sprich('Die Spielzeit ist vorbei. Weiter üben!',1));setTimeout(()=>{$('spiel').hidden=true;},4500);}};
+$('spZu').addEventListener('click',()=>{if(spEnde>Date.now()&&!confirm('Spiel beenden? Die restliche Spielzeit verfällt.'))return;clearInterval(spUhr);spStopp();$('spiel').hidden=true;});
+$('spMenueKn').addEventListener('click',spMenue);
+document.addEventListener('click',e=>{if(e.target.closest('[data-tix]'))spStart();});
+/* Memory (Tiere oder Wort ↔ Bild) */
+const spMemory=wort=>{const paare=mische(wort?SP_WB.slice():SP_TIERE.map(t=>[t,t])).slice(0,6);
+  const karten=mische(paare.flatMap((p,i)=>[{k:i,z:wort?'<span class="mw">'+schrift(p[0],false)+'</span>':p[0],w:wort?p[0]:null},{k:i,z:p[1]}]));
+  $('spTitel').textContent=wort?'Wort-Memory: Finde Wort und Bild!':'Tier-Memory: Finde die Paare!';
+  $('spFeld').innerHTML='<div class="spmem">'+karten.map((c,i)=>'<button data-i="'+i+'"><span class="vorne">'+c.z+'</span><span class="hinten">?</span></button>').join('')+'</div>';
+  let offen=[],gefunden=0,sperre=false;
+  $('spFeld').querySelector('.spmem').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||sperre||b.classList.contains('auf'))return;const c=karten[+b.dataset.i];
+    b.classList.add('auf');offen.push(b);if(c.w){still();spiele(kWortDa(c.w),c.w,.7);}
+    if(offen.length<2)return;const[a,d]=offen;offen=[];
+    if(karten[+a.dataset.i].k===karten[+d.dataset.i].k){a.classList.add('ok');d.classList.add('ok');gefunden++;
+      if(gefunden===paare.length){await pause(500);$('spTitel').textContent='Alle gefunden! 🎉';await pause(1800);if(spOffen()&&spEnde>Date.now())spMemory(wort);}}
+    else{sperre=true;await pause(1000);a.classList.remove('auf');d.classList.remove('auf');sperre=false;}});};
+/* bewegte Dinge antippen: Ballone mit Buchstaben (Ziel-Laut) oder Fische */
+const spFlieger=art=>{const feld=document.createElement('div');feld.className='spflug';$('spFeld').innerHTML='';
+  const kopf=document.createElement('div');kopf.className='spkopf';$('spFeld').append(kopf,feld);
+  let punkte=0,ziel=null,obj=[],letzt=performance.now(),neuIn=0;
+  const neuesZiel=()=>{ziel=mische(BU.slice())[0];kopf.innerHTML='Tippe alle Ballone mit <b class="spz">'+schrift(ziel.g+ziel.k,false)+'</b> <button class="btn leise" id="spHoer">'+IKON_LAUT+'</button> <span class="spp">⭐ '+punkte+'</span>';
+    $('spHoer').onclick=()=>{still();if(hatTon(ziel))spiele('laut:'+ziel.g,ziel.v?ziel.k:null,.9);else sprich(ziel.v?ziel.k:ziel.k+ziel.k+ziel.k,.8);};$('spHoer').onclick();};
+  if(art==='bal'){$('spTitel').textContent='Buchstaben-Ballone';neuesZiel();}else{$('spTitel').textContent='Fische fangen';kopf.textContent='Tippe die Fische! 🐟 0';}
+  const farben=['#ff6b81','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
+  const mach=()=>{const W=feld.clientWidth,H=feld.clientHeight,e=document.createElement('button');e.className='spding';
+    if(art==='bal'){const b=Math.random()<.4?ziel:mische(BU.slice())[0];e.dataset.g=b.g;e.innerHTML='<span>'+schrift(Math.random()<.5?b.g:b.k,false)+'</span>';e.style.background=farben[Math.floor(Math.random()*farben.length)];e.classList.add('ballon');
+      obj.push({e,x:20+Math.random()*(W-110),y:H+10,vx:0,vy:-(40+Math.random()*35)});}
+    else{const f=mische(['🐟','🐠','🐡','🦈','🐙','🦀'])[0],links=Math.random()<.5;e.textContent=f;e.classList.add('fisch');if(!links)e.style.transform='scaleX(-1)';
+      obj.push({e,x:links?-80:W+10,y:20+Math.random()*(H-100),vx:(links?1:-1)*(60+Math.random()*70),vy:0,wob:Math.random()*6});}
+    feld.appendChild(e);};
+  feld.addEventListener('pointerdown',e=>{const t=e.target.closest('.spding');if(!t||t.classList.contains('weg'))return;
+    if(art==='fi'||t.dataset.g===ziel.g){t.classList.add('weg');punkte++;setTimeout(()=>t.remove(),350);obj=obj.filter(o=>o.e!==t);
+      if(art==='fi')kopf.textContent='Tippe die Fische! 🐟 '+punkte;else{kopf.querySelector('.spp').textContent='⭐ '+punkte;if(punkte%6===0)neuesZiel();}}
+    else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');}});
+  const schritt=now=>{const dt=Math.min(.05,(now-letzt)/1000);letzt=now;neuIn-=dt;if(neuIn<=0){mach();neuIn=art==='bal'?.9:1.1;}
+    const W=feld.clientWidth,H=feld.clientHeight;
+    obj=obj.filter(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt+(o.wob?Math.sin(now/300+o.wob)*0.6:0);o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';
+      const raus=o.y<-120||o.x<-120||o.x>W+120;if(raus)o.e.remove();return !raus;});
+    if(spOffen())spLauf=requestAnimationFrame(schritt);};
+  spLauf=requestAnimationFrame(schritt);};
+/* Malen */
+const spMalen=()=>{$('spTitel').textContent='Malen';const F=['#23202a','#e5484d','#f2a516','#ffd166','#2f9e5f','#2f6fd6','#b388ff','#ff8fab','#8d6e63'];
+  $('spFeld').innerHTML='<div class="spmal"><canvas></canvas><div class="spfarben">'+F.map((f,i)=>'<button data-f="'+f+'" style="background:'+f+'"'+(i===1?' class="an"':'')+'></button>').join('')+'<button data-weg="1">🧽</button></div></div>';
+  const cv=$('spFeld').querySelector('canvas'),g=cv.getContext('2d'),r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;g.scale(d,d);
+  g.fillStyle='#fff';g.fillRect(0,0,r.width,r.height);g.lineCap='round';g.lineJoin='round';g.lineWidth=12;g.strokeStyle=F[1];let alt=null;
+  const p=e=>{const q=cv.getBoundingClientRect();return[e.clientX-q.left,e.clientY-q.top];};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);alt=p(e);g.beginPath();g.arc(alt[0],alt[1],6,0,7);g.fillStyle=g.strokeStyle;g.fill();});
+  cv.addEventListener('pointermove',e=>{if(!alt)return;const n=p(e);g.beginPath();g.moveTo(...alt);g.lineTo(...n);g.stroke();alt=n;});
+  const ende=()=>{alt=null;};cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+  $('spFeld').querySelector('.spfarben').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.weg){g.fillStyle='#fff';g.fillRect(0,0,r.width,r.height);return;}g.strokeStyle=b.dataset.f;$('spFeld').querySelectorAll('.spfarben button').forEach(x=>x.classList.toggle('an',x===b));});};
+$('spFeld').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;still();
+  if(a==='tm')spMemory(false);else if(a==='wm')spMemory(true);else if(a==='bal'||a==='fi')spFlieger(a);else spMalen();});
 
 /* ---------- Reiter ---------- */
 const reiter=['bu','si','wo','ho','di','ld','dt','lk','ge','el'];
