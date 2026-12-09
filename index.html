@@ -265,7 +265,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.76</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.77</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -517,8 +517,9 @@ const WOERTER=[...new Set([
  /* Winterblatt 9.12.2026 (Silbenbögen, Sätze „… will …“) und Abschreib-Sätze */
  'will','Wil-li','wem','so-was','Le-a','I-sa','Si-si','Li-am','E-mi-li-a','Lol-li'])];
 /* Schul-Lernwörter, die diktiert werden – die aktuelle Woche zuerst (kommt im Diktat öfter dran) */
-const LW_WOCHE=['wo','was','Wale','Salami','los','also'];
-const LW_FRUEHER=['Esel','lese','male','Salami','Susi','Lisa','und','Oma','lila','im','Mama','Ich','Lama','am'];
+/* vorläufig (9.12.): Vermutung der Eltern nach dem Winterblatt – tauschen, sobald die echte Liste da ist */
+const LW_WOCHE=['will','Willi','Wolle','Wilma','Lisa','Welle'];
+const LW_FRUEHER=['wo','was','Wale','Salami','los','also','Esel','lese','male','Salami','Susi','Lisa','und','Oma','lila','im','Mama','Ich','Lama','am'];
 /* Silben und Piloten-Paare aus dem Heft */
 const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo',
  /* Silbenreime mit Mitlaut am Ende */
