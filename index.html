@@ -121,7 +121,12 @@ main{flex:1;min-height:0}
 @media(prefers-reduced-motion:reduce){.wahl .tile.no{animation:none;opacity:.5}}
 .hoer{height:72px;font-size:24px;align-self:center}
 .foot{font-size:13px;color:var(--soft);margin:0;text-align:center}
-.tab.eltern{min-width:52px;padding:0 10px;color:var(--soft)}
+.tab.eltern{min-width:52px;padding:0 10px;color:var(--soft);position:relative}
+.tab.eltern.fehlt::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#f2a516}
+.elfehlt{background:#fff4d6;border:2px solid #f2c35b;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;text-align:left}
+.elfehlt b{margin-right:4px}
+.elfehlt button{font:inherit;font-size:15px;border:1px solid #e6c46a;background:#fff;border-radius:9px;padding:1px 8px;margin:2px 2px;cursor:pointer}
+.ek.blink{animation:wackel .5s 2;outline:3px solid #f2a516}
 .tab.eltern.halten{background:var(--blauf);border-color:var(--blau)}
 .view.eltern.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .elzeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -271,7 +276,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.80</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.81</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -477,6 +482,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="btn leise" id="elPin">PIN ändern</button>
         <button class="btn" id="elFertig">Fertig</button>
       </div>
+      <div class="elfehlt" id="elFehlt" hidden></div>
       <p class="hint" id="elHinweis">„Aufnehmen“ tippen, sprechen, „Stopp“ tippen. Mit „Anhören“ prüfen, bei Bedarf neu aufnehmen. Laute gedehnt sprechen: „Mmm“, „Sss“, „Lll“, „Www“ – nie „em“, „es“.</p>
     </div>
     <div class="panel"><div class="elgrid" id="elListe"></div><p class="foot" id="elStand"></p></div>
@@ -559,7 +565,7 @@ const dbGet=k=>tx('readonly',st=>st.get(k));
 const dbPut=(k,v)=>tx('readwrite',st=>st.put(v,k));
 const dbKeys=()=>tx('readonly',st=>st.getAllKeys());
 const HAT=new Set();
-const geladen=dbKeys().then(k=>{(k||[]).forEach(x=>HAT.add(x));});
+const geladen=dbKeys().then(k=>{(k||[]).forEach(x=>HAT.add(x));setTimeout(()=>{try{zeigeFehlt();}catch(e){}},0);});
 let dauerhaft=false;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().then(v=>{dauerhaft=!!v;});}catch(e){}
 
 let stimme=null;
@@ -887,6 +893,20 @@ const LISTEN={
   wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),...LOB.map((t,i)=>({id:'lob:'+(i+1),t})),...TROST.map((t,i)=>({id:'trost:'+(i+1),t}))],
 };
 let elArt='laut',elGe=0;
+/* Was noch einzusprechen ist (ohne Gedichte): alle Laute, die aktuellen Lernwörter, die neuesten Wörter und Silben – beim nächsten Blatt hier ergänzen */
+const NEU_SILBEN=['lem','wum','mas','um','im','am','es','as','us','wil','wol','wel','lol','mil'];
+const fehlt=()=>{const klein=new Set([...HAT].map(x=>x.toLowerCase())),nicht=l=>l.filter(x=>!HAT.has(x.id)&&!klein.has(x.id.toLowerCase()));
+  const neuW=WO_GRUPPEN[0][1].map(w=>({id:kWort(w),t:w.replace(/-/g,'')})).filter(x=>!LW_WOCHE.some(l=>kWort(l)===x.id));
+  return {laut:nicht(LISTEN.laut()),lw:nicht(LW_WOCHE.map(t=>({id:kWort(t),t}))),neuW:nicht(neuW),neuS:nicht(NEU_SILBEN.map(x=>({id:kSilbe(x),t:x}))),
+    silbe:nicht(LISTEN.silbe()).length,wort:nicht(LISTEN.wort()).length};};
+const zeigeFehlt=()=>{const f=fehlt(),wichtig=f.laut.length+f.lw.length+f.neuW.length+f.neuS.length;
+  $('t-el').classList.toggle('fehlt',wichtig>0);
+  const teil=(name,art,l)=>l.length?'<div><b>'+name+':</b>'+l.map(x=>'<button data-fehlt="'+art+'|'+esc(x.id)+'">'+esc(x.t)+'</button>').join('')+'</div>':'';
+  $('elFehlt').hidden=false;
+  $('elFehlt').innerHTML=wichtig?'🎙️ <b>Noch einzusprechen</b> (antippen = hinspringen):'+teil('Laute','laut',f.laut)+teil('★ Lernwörter','lw',f.lw)+teil('Neue Wörter ('+WO_GRUPPEN[0][0].replace(/^Neu: /,'')+')','wort',f.neuW)+teil('Neue Silben','silbe',f.neuS)+
+    '<div style="color:var(--soft)">Sonst fehlen noch '+f.silbe+' Silben und '+f.wort+' Wörter – dort liest die Computerstimme.</div>'
+    :'✅ Alles Wichtige ist eingesprochen.'+(f.silbe+f.wort?' <span style="color:var(--soft)">(Ohne Aufnahme: '+f.silbe+' Silben, '+f.wort+' Wörter – dort liest die Computerstimme.)</span>':'');};
+
 /* ---------- Gedichte: Text tippen die Eltern ein (bleibt nur am iPad und in der Sicherung) ---------- */
 let GED=[];try{GED=JSON.parse(localStorage.getItem('lw-gedichte'))||[];}catch(e){GED=[];}
 const gedSpeichern=()=>{try{localStorage.setItem('lw-gedichte',JSON.stringify(GED));}catch(e){}};
@@ -921,6 +941,7 @@ const regalKlick=e=>{
   belSpeichern();zeigeBel(false);zeigeEltern();return true;
 };
 const zeigeEltern=()=>{
+  try{zeigeFehlt();}catch(e){}
   const l=elArt==='regal'||elArt==='zeit'||elArt==='dt'?[]:LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
@@ -942,6 +963,8 @@ $('elListe').addEventListener('click',e=>{
   const a=e.target.closest('[data-auf]'),b=e.target.closest('[data-ab]');
   if(a)starteAufnahme(a.dataset.auf,a);else if(b){still();/* Eltern hören die Aufnahme immer so, wie sie aufgenommen wurde */ansage(()=>unzerlegt(()=>spiele(b.dataset.ab)));}
 });
+$('elFehlt').addEventListener('click',e=>{const b=e.target.closest('[data-fehlt]');if(!b)return;const[art,id]=b.dataset.fehlt.split('|');elArt=art;zeigeEltern();
+  const k=$('elListe').querySelector('[data-auf="'+CSS.escape(id)+'"]');if(k){const ek=k.closest('.ek');ek.scrollIntoView({block:'center',behavior:'smooth'});ek.classList.add('blink');setTimeout(()=>ek.classList.remove('blink'),1400);}});
 ['laut','silbe','lw','wort','ge','regal','zeit','dt'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
 const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
