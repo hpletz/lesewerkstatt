@@ -265,7 +265,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.75</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.76</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -439,6 +439,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="chip" data-m="sil" aria-pressed="true">Silben</button>
         <button class="chip" data-m="paa" aria-pressed="false">Silbenpaare</button>
         <button class="chip" data-m="rei" aria-pressed="false">Reime</button>
+        <button class="chip" data-m="wor" aria-pressed="false">Wörter</button>
         <button class="chip" data-m="sat" aria-pressed="false">Sätze</button>
       </div>
       <p class="hint">Lies das blau Umrandete laut vor! Tipp eine Silbe an, dann hörst du, ob du richtig gelesen hast. Etwas anderes antippen = das üben.</p>
@@ -512,14 +513,18 @@ const WOERTER=[...new Set([
  /* Schreibheft Dez. 2026: Silbenbogen-Übungswörter */
  'Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi','Sa-sa','Sa-so-mi','Su-so-la','Si-sa-so','La-mo','La-se','Su-sa','lo-me','le-su','sa-su','i-me','ma-su',
  /* Blätter 5.12.2026: Lernwörter W-Woche, Silbenreime-Blatt („… muss …“) */
- 'wo','was','muss','Sa-mi','El-sa','E-li-as','Lu-is'])];
+ 'wo','was','muss','Sa-mi','El-sa','E-li-as','Lu-is',
+ /* Winterblatt 9.12.2026 (Silbenbögen, Sätze „… will …“) und Abschreib-Sätze */
+ 'will','Wil-li','wem','so-was','Le-a','I-sa','Si-si','Li-am','E-mi-li-a','Lol-li'])];
 /* Schul-Lernwörter, die diktiert werden – die aktuelle Woche zuerst (kommt im Diktat öfter dran) */
 const LW_WOCHE=['wo','was','Wale','Salami','los','also'];
 const LW_FRUEHER=['Esel','lese','male','Salami','Susi','Lisa','und','Oma','lila','im','Mama','Ich','Lama','am'];
 /* Silben und Piloten-Paare aus dem Heft */
 const HEFT_SILBEN=['ma','mi','mo','mu','me','la','lo','le','li','sa','se','si','so','su','ai','au','oi','io','ui','eo',
  /* Silbenreime mit Mitlaut am Ende */
- 'sim','sam','sum','mim','mam','mum','mom','som'];
+ 'sim','sam','sum','mim','mam','mum','mom','som',
+ /* Winterblatt 9.12.: li-lu-lem, su-se-sam, wi-wa-wum, me-mo-mas, im-am-um, es-as-us */
+ 'lem','wum','mas','im','am','um','es','as','us','wil','wol','wel','lol','mil'];
 /* Diktat-Silben: nur was im Heft steht oder in den Lernwörtern vorkommt */
 const DI_SILBEN=[...new Set([...HEFT_SILBEN,...WOERTER.filter(w=>w.includes('-')).flatMap(w=>w.split('-').map(x=>x.toLowerCase())).filter(x=>x.length>1)])];
 const VERWECHSEL={L:['S','M'],S:['L','M'],M:['W','L','A'],W:['M','L'],A:['E','M'],E:['I','A'],I:['E','L'],O:['U','A'],U:['O','W']};
@@ -753,7 +758,8 @@ $('siWeg').addEventListener('click',()=>siPad.leeren());
 const woPad=nachspur($('woPad'));
 /* Wörter nach Datum gruppiert – das Neueste oben und offen, Älteres eingeklappt (antippen zum Aufklappen) */
 const WO_GRUPPEN=[
-  ['Neu: W-Woche (Dez.)',['wo','was','Wa-le','Sa-la-mi','los','al-so','muss','Sa-mi','El-sa','E-li-as','Lu-is']],
+  ['Neu: Winterblatt (9.12.)',['will','Wil-li','Wil-ma','wem','so-was','Wal','Wol-le','Wel-le','Lol-li','Li-mo','E-mil','E-mi-li-a','Li-am','Le-a','I-sa','Si-si','Il-se','Ma-mi']],
+  ['W-Woche (Dez.)',['wo','was','Wa-le','Sa-la-mi','los','al-so','muss','Sa-mi','El-sa','E-li-as','Lu-is']],
   ['Schreibheft (Dez.)',['Ma-mi','Mi-mi','Mo-mo','E-mu','A-li','Le-o','Lo-la','Le-la','Lo-se','Am-sel','ist']],
   ['Lernwörter 27.11.',['E-sel','le-se','ma-le','Su-si','Li-sa','und']],
   ['Lernwörter 20.11.',['O-ma','li-la','im','Ma-ma','Ich','La-ma','am']],
@@ -1176,9 +1182,19 @@ const zeigeDtAdmin=()=>{const wt=['So','Mo','Di','Mi','Do','Fr','Sa'];
   $('dtWegNeu').addEventListener('click',()=>{if(!confirm('Lernwörter-Weg für alle Wörter wieder bei Stufe 1 beginnen?'))return;DTW={};dtSpeichern();dtWort=null;zeigeEltern();});};
 
 /* ---------- Bereich 8: Lesekarte wie in der Schule (Silbenbögen, Piloten gelb, laut lesen, antippen zum Prüfen) ---------- */
-const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me'];
-const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as'];
-const LK_SAETZE=[['Ich','le-se','im',['🛏️','Bett']],['Ich','le-se','am',['🪑','Sessel']],['Ich','le-se','im',['🚗','Auto']],['Ich','le-se','am',['🛋️','Sofa']],['Ich','le-se','um',['2 🕑','zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']]];
+const LK_PAARE=['We li','We mi','Wa lo','Wi mo','Wa le','Wu wu','Wu si','We si','Wo me','Wo sa','Wa mu','Lo si','Lo se','Lo mo','La mo','La ma','Le lo','Lu mu','Li mo','Le la','So li mi','Si li mi','Si lo mi','Se lu ma','Si lu so','Sa la mi','mi mo ma','me mu mi','ma mi me',
+  /* Winterblatt 9.12. */
+  'Wil ma','Wil li','E mil','E mi li a','El sa','Li am','Le a','Li sa','Su si','Il se','I sa','Si si','Wol le','Wel le','Lol li','Li mo'];
+const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim mam mum','mom mim mam','som sim sam','wa we wi','lu la li le','am em im','is os es as',
+  /* Winterblatt 9.12. */
+  'li lu lem','su se sam','wi wa wum','me mo mas','im am um','es as us'];
+const LK_SAETZE=[['Ich','le-se','im',['🛏️','Bett']],['Ich','le-se','am',['🪑','Sessel']],['Ich','le-se','im',['🚗','Auto']],['Ich','le-se','am',['🛋️','Sofa']],['Ich','le-se','um',['2 🕑','zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']],
+  /* Winterblatt und Abschreib-Sätze 9.12.: das Bild am Ende zeigt das letzte Wort */
+  ['Su-si','will','E-mils','Wal',['🐋','Wal',1]],['El-sa','will','Wil-mas','Lol-li',['🍭','Lolli',1]],['Wil-li','will','Li-sas','Wol-le',['🧶','Wolle',1]],
+  ['Si-si','will','Ma-mis','La-ma',['🦙','Lama',1]],['Wil-li','will','Le-as','Li-mo',['🥤','Limo',1]],['I-sa','will','Il-ses','E-sel',['🫏','Esel',1]],
+  ['E-mi-li-a','will','Li-ams','Sa-la-mi',['🍕','Salami',1]],['El-sa','will','Wil-mas','La-ma',['🦙','Lama',1]],['Il-se','will','Mi-as','Sa-la-mi',['🍕','Salami',1]]];
+/* Wörterkarte vom Winterblatt (wie im Rahmen auf dem Blatt) */
+const LK_WOERTER=['Li-sa was Wil-ma','will La-ma Ma-mi','Wel-le wo Wil-li','Wal was Wol-le','will so-was wem','Wil-ma Wil-li E-mil','E-mi-li-a El-sa Li-am','Le-a Li-sa Su-si','Il-se I-sa Si-si'];
 let lkArt='sil',lkZeilen=[],lkGelesen=0,lkWahl=0;
 /* Abschnitte zum Üben: bei Silbenpaaren jedes Paar („mi mo ma“), sonst die ganze Zeile */
 const lkSegs=()=>[...$('lkKarte').querySelectorAll(lkArt==='paa'?'.lseg':'.lzeile')];
@@ -1193,8 +1209,9 @@ const neueLk=()=>{
   if(lkArt==='sil')lkZeilen=[zufallsZeile(),zufallsZeile(),zufallsZeile(),zufallsZeile()].map(z=>({t:z}));
   else if(lkArt==='paa'){const q=mische(LK_PAARE);lkZeilen=Array.from({length:4},(_,i)=>({t:q.slice(i*2,i*2+2).join('|')}));}
   else if(lkArt==='rei')lkZeilen=mische(LK_REIME).slice(0,4).map(z=>({t:z}));
-  else lkZeilen=mische(LK_SAETZE).slice(0,4).map(z=>({satz:z}));
-  $('lkKarte').innerHTML=lkZeilen.map((z,i)=>'<div class="lzeile'+(z.satz?' satz':'')+'" data-z="'+i+'">'+(z.satz?z.satz.map(w=>Array.isArray(w)?'<button class="lbild" data-b="'+esc(w[1])+'" aria-label="'+esc(w[1])+'">'+w[0]+'</button><span class="lpunkt" style="margin-left:-20px">.</span>':lkWort(w)).join(' '):
+  else if(lkArt==='wor')lkZeilen=mische(LK_WOERTER).slice(0,4).map(z=>({woe:z}));
+  else lkZeilen=mische(LK_SAETZE).slice(0,3).map(z=>({satz:z}));
+  $('lkKarte').innerHTML=lkZeilen.map((z,i)=>'<div class="lzeile'+(z.satz||z.woe?' satz':'')+'" data-z="'+i+'">'+(z.woe?z.woe.split(' ').map(lkWort).join(' '):z.satz?z.satz.map(w=>Array.isArray(w)?'<button class="lbild" data-b="'+esc(w[1])+'"'+(w[2]?' data-deko="1"':'')+' aria-label="'+esc(w[1])+'">'+w[0]+'</button><span class="lpunkt" style="margin-left:-20px">.</span>':lkWort(w)).join(' '):
     z.t.split(/[|]/).map(g=>'<span class="lwort lseg" style="gap:10px">'+g.split(' ').map(lkSil).join('')+'</span>').join(''))+'</div>').join('');
   lkWahl=0;lkMarkiere();
 };
@@ -1215,7 +1232,7 @@ $('lkVor').addEventListener('click',async()=>{if(lkLaeuft)return;lkLaeuft=true;s
       for(const el of [...z.querySelectorAll('.lwort,.lbild')]){
         if(el.classList.contains('lwort')){const sil=[...el.querySelectorAll('.lsil')],w=sil.map(x=>x.dataset.s).join('');sil.forEach(x=>x.classList.add('lies'));
           await ansage(()=>unzerlegt(()=>spiele(kWortDa(w),w,.75)));sil.forEach(x=>x.classList.remove('lies'));}
-        else{el.classList.add('lies');await ansage(()=>sprich(el.dataset.b,.8));el.classList.remove('lies');}
+        else if(!el.dataset.deko){el.classList.add('lies');await ansage(()=>sprich(el.dataset.b,.8));el.classList.remove('lies');}
         await pause(120);}
       z.classList.remove('aktiv');continue;}
     for(const el of [...z.querySelectorAll('.lsil,.lbild')]){
