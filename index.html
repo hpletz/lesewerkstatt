@@ -25,10 +25,10 @@
 html,body{height:100%;margin:0;overscroll-behavior:none}
 html{position:fixed;inset:0;overflow:hidden;touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font:18px/1.3 "Andika","Comic Sans MS",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px;user-select:none;-webkit-user-select:none}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:15px;line-height:1.1;color:var(--soft);font-weight:700}
 .kopf{display:flex;flex-direction:column;gap:3px;flex:1 1 220px;min-width:200px}
-.zbar{position:relative;height:40px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0;cursor:pointer;overflow:visible;font:inherit}
+.zbar{position:relative;height:50px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0;cursor:pointer;overflow:visible;font:inherit}
 .zspur{position:absolute;inset:3px 40px 3px 3px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--blk) - 2px),rgba(0,0,0,.08) calc(var(--blk) - 2px) var(--blk))}
 .zfill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:999px;background:linear-gradient(90deg,#7fb1ff,var(--blau));width:0;transition:width .8s}
 .zbar.still .zfill,.zbar.still .zlaeufer{transition:none}
@@ -205,7 +205,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .geruest .k.lies svg{stroke:#fff}
 .tasten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;flex:1;align-content:center}
 .tasten .tile{aspect-ratio:1.1;font-size:clamp(34px,4.5vw,64px)}
-.kschatz{display:flex;gap:6px}.kschatz button{font-size:20px;font-weight:700;height:50px;padding:0 12px;border-radius:14px}
+.kschatz{display:flex;gap:6px}.kschatz button{font-size:20px;font-weight:700;height:50px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:14px}
 .tempo{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:3px}
 .tempo button{font-size:21px;width:38px;height:40px;border:0;border-radius:10px;background:none;cursor:pointer;opacity:.45}
 .tempo button[aria-pressed=true]{background:var(--blauf);opacity:1;box-shadow:inset 0 0 0 2px var(--blau)}
@@ -305,7 +305,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.86</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.87</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
