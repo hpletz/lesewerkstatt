@@ -303,7 +303,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.83</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.84</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -672,6 +672,8 @@ const spieleKern=async(id,ersatz,rate=.65)=>{
       /* danach das Ganze in normalem Tempo, nicht gedehnt */
       return await ansage(()=>spiele(id,ersatz,rate));}finally{buchstabiert=false;}}}
   const c=ctxHol();
+  /* Silbe aus nur einem Buchstaben (E-mi-li-a, I-sa, O-ma): ohne eigene Silben-Aufnahme den aufgenommenen Laut nehmen statt der Computerstimme */
+  if(!HAT.has(id)&&/^silbe:.$/.test(id)){const b=bVon(id.slice(6));if(b&&HAT.has('laut:'+b.g))id='laut:'+b.g;}
   if(!HAT.has(id)){const k=kiVon(id);if(k&&HAT.has(k))id=k;}
   let buf=HAT.has(id)?await holePuffer(id):null;if(buf)buf=gedehnt(id,buf);
   if(buf){return new Promise(res=>{try{if(c.state!=='running')c.resume();const q=c.createBufferSource();q.buffer=buf;q.connect(c.destination);q.onended=res;laeuft=q;q.start();if(ml)lauf(ml.boxen,buf.duration);setTimeout(res,buf.duration*1000+400);}catch(e){res();}});}
