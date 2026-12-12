@@ -250,6 +250,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .dtliste button[aria-pressed=true]{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
 .dtliste button.fertig{background:#c9f0d8;border-color:var(--gruen)}
 .dtliste.viele button{font-size:16px;min-height:36px;padding:1px 7px}
+.dtliste .andeut{letter-spacing:.08em}
 .dtliste .pk{display:flex;gap:3px}.dtliste .pk i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dtliste .pk i.an{background:var(--gruen)}.dtliste .pk i.halb{background:#f2a516}
 .dtstufe{margin:0;text-align:center;font-weight:800;font-size:17px;color:var(--blau)}
 .dtschreib:not([hidden]),.dtkorr:not([hidden]){min-width:0;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
@@ -305,7 +306,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.89</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.90</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1427,9 +1428,10 @@ const dtMarkiere=()=>{$('dtGeruest').querySelectorAll('.k').forEach(k=>k.classLi
 const dtListe=()=>{const ws=dtWoerter();
   $('dtListe').classList.toggle('viele',ws.length>9);
   $('dtSterne').hidden=ws.length>18;
-  /* Wörter nicht ausschreiben – sonst wird abgeschrieben. Nur Nummer, Stand und ⭐ */
+  /* Wörter nicht ganz ausschreiben – sonst wird abgeschrieben: nur Anfangs- und Endbuchstabe, dazwischen Punkte (kurze Wörter nur der Anfang) */
+  const andeuten=w=>{const z=[...w];return z.length<=3?z[0]+'·'.repeat(z.length-1):z[0]+'·'.repeat(z.length-2)+z[z.length-1];};
   $('dtListe').innerHTML=ws.map((w,i)=>{const st=dtSt(w),fertig=st.s>=4;
-    return '<button data-w="'+w+'" aria-label="Wort '+(i+1)+'" aria-pressed="'+(w===dtWort)+'"'+(fertig?' class="fertig"':'')+'><span>'+(fertig?'⭐ ':'')+'Wort '+(i+1)+'</span><span class="pk">'+DT_STUFEN.map((_,i)=>'<i class="'+(i<st.s?'an':i===st.s&&st.n?'halb':'')+'"></i>').join('')+'</span></button>';}).join('');};
+    return '<button data-w="'+w+'" aria-label="Lernwort '+(i+1)+'" aria-pressed="'+(w===dtWort)+'"'+(fertig?' class="fertig"':'')+'><span>'+(fertig?'⭐ ':'')+'<span class="andeut">'+schrift(andeuten(w),false)+'</span></span><span class="pk">'+DT_STUFEN.map((_,i)=>'<i class="'+(i<st.s?'an':i===st.s&&st.n?'halb':'')+'"></i>').join('')+'</span></button>';}).join('');};
 const dtAuswahl=()=>{const ws=dtWoerter();let offen=ws.filter(w=>dtSt(w).s<4);
   if(!offen.length){ws.forEach(w=>{DTW[w.toLowerCase()]={s:3,n:0};});dtSpeichern();offen=ws;meldung('Alle Lernwörter geschafft! Jetzt nochmal zur Wiederholung schreiben.');}
   const min=Math.min(...offen.map(w=>dtSt(w).s));let kand=offen.filter(w=>dtSt(w).s===min);
