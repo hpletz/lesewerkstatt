@@ -305,7 +305,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.88</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.89</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1427,8 +1427,9 @@ const dtMarkiere=()=>{$('dtGeruest').querySelectorAll('.k').forEach(k=>k.classLi
 const dtListe=()=>{const ws=dtWoerter();
   $('dtListe').classList.toggle('viele',ws.length>9);
   $('dtSterne').hidden=ws.length>18;
-  $('dtListe').innerHTML=ws.map(w=>{const st=dtSt(w),fertig=st.s>=4;
-    return '<button data-w="'+w+'" aria-pressed="'+(w===dtWort)+'"'+(fertig?' class="fertig"':'')+'><span>'+(fertig?'⭐ ':'')+w+'</span><span class="pk">'+DT_STUFEN.map((_,i)=>'<i class="'+(i<st.s?'an':i===st.s&&st.n?'halb':'')+'"></i>').join('')+'</span></button>';}).join('');};
+  /* Wörter nicht ausschreiben – sonst wird abgeschrieben. Nur Nummer, Stand und ⭐ */
+  $('dtListe').innerHTML=ws.map((w,i)=>{const st=dtSt(w),fertig=st.s>=4;
+    return '<button data-w="'+w+'" aria-label="Wort '+(i+1)+'" aria-pressed="'+(w===dtWort)+'"'+(fertig?' class="fertig"':'')+'><span>'+(fertig?'⭐ ':'')+'Wort '+(i+1)+'</span><span class="pk">'+DT_STUFEN.map((_,i)=>'<i class="'+(i<st.s?'an':i===st.s&&st.n?'halb':'')+'"></i>').join('')+'</span></button>';}).join('');};
 const dtAuswahl=()=>{const ws=dtWoerter();let offen=ws.filter(w=>dtSt(w).s<4);
   if(!offen.length){ws.forEach(w=>{DTW[w.toLowerCase()]={s:3,n:0};});dtSpeichern();offen=ws;meldung('Alle Lernwörter geschafft! Jetzt nochmal zur Wiederholung schreiben.');}
   const min=Math.min(...offen.map(w=>dtSt(w).s));let kand=offen.filter(w=>dtSt(w).s===min);
@@ -1447,7 +1448,7 @@ const dtStarte=w=>{dtWort=w;const st=dtSt(w);dtStufe=Math.min(st.s,3);dtPos=0;dt
     dtPos=0;$('dtGeruest').querySelectorAll('.sb').forEach(s=>s.classList.remove('an'));
   }else if(dtStufe===1){dtNaechstePos();dtMarkiere();dtWahlZeigen();$('dtHint').textContent='Welchen Laut hörst du hier? Kästchen für Kästchen.';}
   else if(dtStufe===2){dtNaechstePos();dtMarkiere();$('dtHint').textContent='Tipp für jedes Kästchen den richtigen Buchstaben.';}
-  else{dtPad.vorlage(w,true);$('dtHilfe').hidden=true;$('dtHint').textContent='Sprich das Wort langsam mit: „'+[...w].map(c=>/[aeioulmsw]/i.test(c)?c+c.toLowerCase()+c.toLowerCase():c).join('')+'“ – dann schreib es auf.';}
+  else{dtPad.vorlage(w,true);$('dtHilfe').hidden=true;$('dtHint').textContent='Sprich das Wort langsam und gedehnt mit, Laut für Laut – dann schreib es auf.';}
 };
 const dtWahlZeigen=()=>{const b=bVon(dtWort[dtPos]);let andere=(VERWECHSEL[b.g]||[]).map(g=>BU.find(x=>x.g===g)).filter(Boolean);
   andere=mische(andere).slice(0,2);mische(BU.filter(x=>x!==b&&!andere.includes(x))).forEach(x=>{if(andere.length<2)andere.push(x);});
