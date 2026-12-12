@@ -306,7 +306,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.91</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.92</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1076,7 +1076,51 @@ const abstand=b=>{const D=new Float32Array(N*N).fill(99),q=[];for(let i=0;i<N*N;
 const vergleich=(a,b)=>{const da=abstand(a),db=abstand(b);let s1=0,n1=0,s2=0,n2=0;for(let i=0;i<N*N;i++){if(a[i]){s1+=db[i];n1++;}if(b[i]){s2+=da[i];n2++;}}return(n1?s1/n1:99)+(n2?s2/n2:99);};
 let PRUEF=true;try{PRUEF=localStorage.getItem('lw-pruefung')!=='aus';}catch(e){}
 /* Ergebnis: 'leer' | 'passt' | 'passtnicht' */
+/* ---------- Genauere Wort-Prüfung (1.92): Buchstabe für Buchstabe ----------
+   Striche werden zu Buchstaben-Gruppen (überlappend in x, i-Punkte dazu). Stimmt die Anzahl nicht (wil statt will) → passt nicht.
+   Sonst wird jede Gruppe mit dem Buchstaben an dieser Stelle verglichen, und zwar im selben Wort (gleiche Höhe: l ist höher als i),
+   gegen dasselbe Wort mit einem anderen Buchstaben an dieser Stelle (wili statt will). */
+const kasten=(src,x0,x1,y0,y1)=>{const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0),r=document.createElement('canvas');r.width=r.height=N;const g=r.getContext('2d');
+  const k=(N-4)/Math.max(w,h);g.drawImage(src,x0,y0,w,h,(N-w*k)/2,(N-h*k)/2,w*k,h*k);const q=g.getImageData(0,0,N,N).data,b=new Uint8Array(N*N);for(let i=0;i<N*N;i++)b[i]=q[i*4+3]>70?1:0;return b;};
+const wortBild=t=>{const c=document.createElement('canvas');c.width=Math.max(400,t.length*170+60);c.height=300;const g=c.getContext('2d');g.font='160px Andika, sans-serif';g.textBaseline='alphabetic';
+  let x=20;const base=230,hoch=g.measureText('l').actualBoundingBoxAscent||118,dick=16;g.lineCap='round';g.lineWidth=dick;const pos=[];
+  for(const ch of t){const a=x;if(ch==='l'){const w=hoch*.34;g.beginPath();g.moveTo(x+w*.35,base-hoch);g.lineTo(x+w*.35,base-hoch*.3);g.quadraticCurveTo(x+w*.35,base+dick*.2,x+w*1.05,base-hoch*.08);g.stroke();x+=w*1.25;}
+    else if(ch==='I'){const w=hoch*.28;g.beginPath();g.moveTo(x+w*.5,base-hoch*.95);g.lineTo(x+w*.5,base);g.stroke();x+=w;}
+    else{g.fillText(ch,x,base);x+=g.measureText(ch).width;}pos.push([a,x]);}
+  const d=g.getImageData(0,0,c.width,c.height).data;let y0=c.height,y1=0;for(let y=0;y<c.height;y++)for(let xx=0;xx<x+10;xx++)if(d[(y*c.width+xx)*4+3]>70){if(y<y0)y0=y;if(y>y1)y1=y;}
+  /* Buchstaben-Spalten auf die Tinte zuschneiden */
+  const spalte=xx=>{for(let y=y0;y<=y1;y++)if(d[(y*c.width+xx)*4+3]>70)return true;return false;};
+  const kast=pos.map(([a,b])=>{a=Math.floor(a);b=Math.ceil(b);let l=a,r=b;while(l<r&&!spalte(l))l++;while(r>l&&!spalte(r))r--;
+    let t=y1,u=y0;for(let y=y0;y<=y1;y++)for(let xx=l;xx<=r;xx++)if(d[(y*c.width+xx)*4+3]>70){if(y<t)t=y;if(y>u)u=y;}return[l,r+1,t,u+1];});
+  return{c,kast,y0,y1:y1+1};};
+const BRF=new Map();
+const buchstabeImWort=(t,k)=>{const key=t+'|'+k;if(BRF.has(key))return BRF.get(key);const w=wortBild(t),[a,b,y0,y1]=w.kast[k];const r=kasten(w.c,a,b,y0,y1);BRF.set(key,r);return r;};
+const tinteGruppen=st=>{const box=st.map(s=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});return{s,x0,x1,y0,y1};});
+  if(!box.length)return null;const Y0=Math.min(...box.map(b=>b.y0)),Y1=Math.max(...box.map(b=>b.y1)),H=Math.max(20,Y1-Y0);
+  const klein=b=>Math.max(b.x1-b.x0,b.y1-b.y0)<H*.2,gross=box.filter(b=>!klein(b)).sort((a,b)=>a.x0-b.x0),gr=[];
+  gross.forEach(b=>{const l=gr[gr.length-1];if(l&&b.x0<=l.x1+H*.04){l.x1=Math.max(l.x1,b.x1);l.y0=Math.min(l.y0,b.y0);l.y1=Math.max(l.y1,b.y1);l.st.push(b.s);}else gr.push({x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1,st:[b.s]});});
+  box.filter(klein).forEach(b=>{const m=(b.x0+b.x1)/2;let best=null,bd=1e9;gr.forEach(g=>{const d=m<g.x0?g.x0-m:m>g.x1?m-g.x1:0;if(d<bd){bd=d;best=g;}});if(best&&bd<H*.25){best.punkt=true;best.st.push(b.s);best.x0=Math.min(best.x0,b.x0);best.x1=Math.max(best.x1,b.x1);best.y0=Math.min(best.y0,b.y0);best.y1=Math.max(best.y1,b.y1);}else gr.push({x0:b.x0,x1:b.x1,y0:b.y0,y1:b.y1,st:[b.s]});});
+  gr.sort((a,b)=>a.x0-b.x0);
+  /* alle Striche auf eine Leinwand, Gruppen als Kästen in voller Worthöhe */
+  const lw=H/11,m=Math.ceil(lw),X0=Math.min(...box.map(b=>b.x0)),X1=Math.max(...box.map(b=>b.x1));
+  const c=document.createElement('canvas');c.width=Math.ceil(X1-X0+2*m);c.height=Math.ceil(H+2*m);const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;
+  st.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x-X0+m,y-Y0+m):g.moveTo(x-X0+m,y-Y0+m));if(s.length===1)g.lineTo(s[0][0]-X0+m+.1,s[0][1]-Y0+m);g.stroke();});
+  return gr.map(q=>{const r=kasten(c,Math.max(0,q.x0-X0),Math.min(c.width,q.x1-X0+2*m),Math.max(0,q.y0-Y0),Math.min(c.height,q.y1-Y0+2*m));r.punkt=!!q.punkt;return r;});};
+const pruefeWort=(ziel,pad)=>{const st=pad.striche();if(!st.length||st.flat().length<3)return'leer';
+  const z=[...ziel],gr=tinteGruppen(st);if(!gr)return'leer';
+  if(gr.length!==z.length)return'passtnicht';
+  const kand=[...new Set(BU.flatMap(b=>[b.g,b.k]))];
+  for(let k=0;k<z.length;k++){const ch=z[k],soll=vergleich(gr[k],buchstabeImWort(ziel,k));
+    const alt=kand.filter(c=>c.toLowerCase()!==ch.toLowerCase()).map(c=>vergleich(gr[k],buchstabeImWort(z.map((x,i)=>i===k?c:x).join(''),k)));
+    const besser=alt.filter(v=>v*1.15<soll).length;
+    /* i braucht einen Punkt, l hat keinen (wili / wlll statt will) */
+    if(ch==='i'&&!gr[k].punkt||ch==='l'&&gr[k].punkt)return'passtnicht';
+    /* sonst großzügig (Kinderschrift): unter den besten 4 und nicht ganz anders */
+    if(soll>5||besser>3)return'passtnicht';}
+  return'passt';};
 const pruefeSchrift=(ziel,andere,pad=diPad)=>{
+  /* Wörter und Silben: Buchstabe für Buchstabe; nur ein Buchstabenpaar (Aa) wie bisher als Ganzes */
+  if(ziel.length>=2&&!(ziel.length===2&&ziel[0].toLowerCase()===ziel[1]))return pruefeWort(ziel,pad);
   const t=tinteRaster(pad.striche());if(!t)return'leer';
   const z=vergleich(t,textRaster(ziel));
   const rest=[...new Set(andere)].filter(x=>x.toLowerCase()!==ziel.toLowerCase()).map(x=>vergleich(t,textRaster(x)));
