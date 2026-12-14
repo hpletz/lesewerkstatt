@@ -326,7 +326,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.01</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.02</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1135,7 +1135,15 @@ const kasten=(src,x0,x1,y0,y1)=>{const w=Math.max(1,x1-x0),h=Math.max(1,y1-y0),r
   const k=(N-4)/Math.max(w,h);g.drawImage(src,x0,y0,w,h,(N-w*k)/2,(N-h*k)/2,w*k,h*k);const q=g.getImageData(0,0,N,N).data,b=new Uint8Array(N*N);for(let i=0;i<N*N;i++)b[i]=q[i*4+3]>70?1:0;return b;};
 const wortBild=t=>{const c=document.createElement('canvas');c.width=Math.max(400,t.length*170+60);c.height=300;const g=c.getContext('2d');g.font='160px Andika, sans-serif';g.textBaseline='alphabetic';
   let x=20;const base=230,hoch=g.measureText('l').actualBoundingBoxAscent||118,dick=16;g.lineCap='round';g.lineWidth=dick;const pos=[];
-  for(const ch of t){const a=x;if(ch==='l'){const w=hoch*.34;g.beginPath();g.moveTo(x+w*.35,base-hoch);g.lineTo(x+w*.35,base-hoch*.3);g.quadraticCurveTo(x+w*.35,base+dick*.2,x+w*1.05,base-hoch*.08);g.stroke();x+=w*1.25;}
+  /* kleine Schulbuchstaben als Striche (wie Kinder sie schreiben, einstöckiges a) – unabhängig von der Bildschirmschrift */
+  const xh=hoch*.6,pf=(pts,ox)=>{g.beginPath();pts.forEach(([px,py],i)=>{const X=ox+px*xh,Y=base+py*xh;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();};
+  const bogen=(cx,cy,r,a0,a1,ox)=>{g.beginPath();g.arc(ox+cx*xh,base+cy*xh,r*xh,a0*Math.PI/180,a1*Math.PI/180,a1<a0);g.stroke();};
+  const SCHUL={a:[.9,o=>{bogen(.42,-.5,.42,0,360,o);pf([[.86,-1],[.86,0]],o);}],o:[.9,o=>bogen(.45,-.5,.45,0,360,o)],
+    e:[.9,o=>{pf([[.05,-.5],[.85,-.5]],o);bogen(.45,-.5,.42,0,-300,o);}],u:[.85,o=>{pf([[0,-1],[0,-.4]],o);bogen(.4,-.4,.4,180,0,o);pf([[.8,-1],[.8,0]],o);}],
+    m:[1.3,o=>{pf([[0,-1],[0,0]],o);pf([[0,-.7],[.15,-.95],[.32,-1],[.5,-.9],[.6,-.7],[.6,0]],o);pf([[.6,-.7],[.75,-.95],[.92,-1],[1.1,-.9],[1.2,-.7],[1.2,0]],o);}],
+    s:[.7,o=>pf([[.65,-.9],[.35,-1],[.08,-.8],[.2,-.55],[.55,-.45],[.65,-.2],[.4,0],[.05,-.1]],o)],w:[1.2,o=>pf([[0,-1],[.3,0],[.6,-.7],[.9,0],[1.2,-1]],o)],
+    r:[.6,o=>{pf([[.05,-1],[.05,0]],o);pf([[.05,-.55],[.25,-.92],[.6,-1]],o);}]};
+  for(const ch of t){const a=x;if(SCHUL[ch]){const[w,f]=SCHUL[ch];f(x+dick/2);x+=w*xh+dick+xh*.25;}else if(ch==='l'){const w=hoch*.34;g.beginPath();g.moveTo(x+w*.35,base-hoch);g.lineTo(x+w*.35,base-hoch*.3);g.quadraticCurveTo(x+w*.35,base+dick*.2,x+w*1.05,base-hoch*.08);g.stroke();x+=w*1.25;}
     else if(ch==='I'){const w=hoch*.28;g.beginPath();g.moveTo(x+w*.5,base-hoch*.95);g.lineTo(x+w*.5,base);g.stroke();x+=w;}
     else{g.fillText(ch,x,base);x+=g.measureText(ch).width;}pos.push([a,x]);}
   const d=g.getImageData(0,0,c.width,c.height).data;let y0=c.height,y1=0;for(let y=0;y<c.height;y++)for(let xx=0;xx<x+10;xx++)if(d[(y*c.width+xx)*4+3]>70){if(y<y0)y0=y;if(y>y1)y1=y;}
@@ -1165,7 +1173,7 @@ const tinteGruppen=st=>{const box=st.map(s=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s
   return gr.map(q=>{const r=kasten(c,Math.max(0,q.x0-X0),Math.min(c.width,q.x1-X0+2*m),Math.max(0,q.y0-Y0),Math.min(c.height,q.y1-Y0+2*m));r.punkt=!!q.punkt;r.box=[q.x0,q.y0,q.x1,q.y1];r.rel=(q.y1-q.y0)/Math.max(1,...gr.map(g=>g.y1-g.y0));return r;});};
 /* letzte Prüfung zum Anzeigen: welche Buchstaben die App gesehen hat und welche nicht passen */
 let ERK=null;
-const pruefeWort=(ziel,pad)=>{ERK=null;const st=pad.striche();if(!st.length||st.flat().length<3)return'leer';
+const pruefeWort=(ziel,pad,streng)=>{ERK=null;const st=pad.striche();if(!st.length||st.flat().length<3)return'leer';
   const z=[...ziel],gr=tinteGruppen(st);if(!gr)return'leer';
   ERK={ziel,n:gr.length,boxen:gr.map(g=>g.box),stat:gr.map(()=>'')};
   if(gr.length!==z.length){ERK.grund=gr.length<z.length?'zuwenig':'zuviel';return'passtnicht';}
@@ -1177,6 +1185,10 @@ const pruefeWort=(ziel,pad)=>{ERK=null;const st=pad.striche();if(!st.length||st.
     else if(hatHoch&&/[A-ZÄÖÜl]/.test(ch)&&g.rel<.6)gut=false;
     else if(hatHoch&&/[aceomnrsuvwxz]/.test(ch)&&g.rel>.88)gut=false;
     else if(vergleich(g,buchstabeImWort(ziel,k))>6.2)gut=false;
+    /* streng (beim Verbessern, Vorlage steht da): kleine Buchstaben gegen die anderen kleinen vergleichen – r/s, a/o … */
+    else if(streng&&/[aeomrsuw]/.test(ch)){const soll=vergleich(g,buchstabeImWort(ziel,k));
+      const alt=[...'aeomrsuw'].filter(c=>c!==ch).map(c=>vergleich(g,buchstabeImWort(z.map((x,i)=>i===k?c:x).join(''),k)));
+      if(alt.filter(v=>v*1.15<soll).length>1)gut=false;}
     ERK.stat[k]=gut?'ok':'falsch';if(!gut)erg='passtnicht';}
   /* vertauschte Nachbarn (ow statt wo, lae statt ale): passen die zwei Buchstaben über Kreuz deutlich besser? */
   for(let k=0;k+1<z.length;k++){if(z[k].toLowerCase()===z[k+1].toLowerCase())continue;
@@ -1191,9 +1203,9 @@ const zeigeErkennung=padEl=>{padEl.querySelectorAll('.erk').forEach(x=>x.remove(
     d.innerHTML='<b>'+(ERK.grund?(k+1):esc(z[k]||'?'))+'</b>';padEl.appendChild(d);});
   if(ERK.grund){const d=document.createElement('div');d.className='erk info';d.textContent='Ich sehe '+ERK.n+' Buchstaben – „'+ERK.ziel+'“ hat '+z.length+'. '+(ERK.grund==='zuwenig'?'Etwas mehr Abstand zwischen den Buchstaben!':'');padEl.appendChild(d);}
   const weg=()=>{padEl.querySelectorAll('.erk').forEach(x=>x.remove());padEl.removeEventListener('pointerdown',weg);};padEl.addEventListener('pointerdown',weg);};
-const pruefeSchrift=(ziel,andere,pad=diPad)=>{
+const pruefeSchrift=(ziel,andere,pad=diPad,streng=false)=>{
   /* Wörter und Silben: Buchstabe für Buchstabe; nur ein Buchstabenpaar (Aa) wie bisher als Ganzes */
-  if(ziel.length>=2&&!(ziel.length===2&&ziel[0].toLowerCase()===ziel[1]))return pruefeWort(ziel,pad);
+  if(ziel.length>=2&&!(ziel.length===2&&ziel[0].toLowerCase()===ziel[1]))return pruefeWort(ziel,pad,streng);
   const t=tinteRaster(pad.striche());if(!t)return'leer';
   const z=vergleich(t,textRaster(ziel));
   const rest=[...new Set(andere)].filter(x=>x.toLowerCase()!==ziel.toLowerCase()).map(x=>vergleich(t,textRaster(x)));
@@ -1695,7 +1707,7 @@ $('dtVbLoeschen').addEventListener('click',()=>vbPad.leeren());
 $('dtVbWort').addEventListener('click',()=>{if(vbI>=0){still();spiele(kWortDa(pListe[vbI]),pListe[vbI],.5);}});
 $('dtVbFertig').addEventListener('click',async()=>{if(vbI<0)return;const w=pListe[vbI];
   if(!vbPad.striche().length){meldung('Zuerst das Wort abschreiben.');return;}
-  const ok=!PRUEF||pruefeSchrift(w,dtAndereFuer(w),vbPad)==='passt';if(PRUEF)zeigeErkennung($('dtVbPad'));
+  const ok=!PRUEF||pruefeSchrift(w,dtAndereFuer(w),vbPad,true)==='passt';if(PRUEF)zeigeErkennung($('dtVbPad'));
   if(!ok){still();meldung(ERK&&ERK.grund?'Ich sehe '+ERK.n+' Buchstaben – „'+w+'“ hat '+w.length+'. Schreib die Buchstaben mit etwas Abstand.':'„'+w+'“ ist noch nicht richtig abgeschrieben. Die rot umrandeten Buchstaben stimmen noch nicht.');ansage(()=>sag('rote'));return;}
   pVb[vbI]={bild:$('dtVbPad').querySelector('canvas').toDataURL('image/png'),ok:true};$('dtGrossVb').hidden=true;dtReihenStand();
   /* nächstes rotes Wort gleich öffnen */
