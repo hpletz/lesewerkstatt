@@ -313,7 +313,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.96</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.97</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -719,6 +719,8 @@ const lobe=()=>{const x=zufall(LOB,'lob');return ansage(()=>spiele(x.id,x.t,.9))
 const troeste=()=>{const x=zufall(TROST,'trost');return ansage(()=>spiele(x.id,x.t,.85));};
 const kSilbe=t=>'silbe:'+t.toLowerCase(),kWort=t=>'wort:'+t.replace(/-/g,'');
 const laut=async b=>{still();await spiele('laut:'+b.g,b.v?b.k:null,.6);};
+/* angetippten Buchstaben zuerst hören (nur mit eigener Laut-Aufnahme), dann wird geprüft */
+const tippLaut=async g=>{const b=BU.find(x=>x.g===g);if(!b||!hatTon(b))return;still();await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(120);};
 
 /* ---------- Aufnehmen ---------- */
 let strom=null,rec=null,recId=null,recKnopf=null,recZeit=null;
@@ -1455,6 +1457,7 @@ $('ldModus').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!
 const ldWeiter=async()=>{await pause(500);neuesLd();await pause(250);ldHoer();};
 /* Anfang/Mitte/Ende */
 $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||ldSperre||!ldZiel)return;
+  if(t.dataset.g){ldSperre=true;await tippLaut(t.dataset.g);ldSperre=false;}
   const b=bVon(ldZiel.t[ldPos]);
   if(t.dataset.g===b.g&&ldArt==='gan'){t.classList.add('ok');ldFuelle(ldPos);ldFalschHier=0;ldPos++;
     if(ldPos<ldZiel.t.length){ldSperre=true;await pause(350);ldSperre=false;ldMarkiere();ldWahlZeigen();return;}
@@ -1476,6 +1479,7 @@ $('ldWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile')
 const ldLautFuerLaut=async()=>{const z=[...ldZiel.t];for(let i=0;i<z.length;i++){const k=ldBox(i),b=bVon(z[i]);k&&k.classList.add('aktiv');if(b&&hatTon(b))await ansage(()=>spiele('laut:'+b.g,b.v?b.k:null,.9));await pause(350);k&&k.classList.remove('aktiv');}ldMarkiere();await pause(200);await spiele(kWort(ldZiel.t),ldZiel.t,.5);};
 /* Kästchen */
 $('ldTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||ldSperre||!ldZiel)return;
+  if(t.dataset.g){ldSperre=true;await tippLaut(t.dataset.g);ldSperre=false;}
   const b=bVon(ldZiel.t[ldPos]);
   if(t.dataset.g===b.g){ldFuelle(ldPos);ldFalschHier=0;ldPos++;
     if(ldPos>=ldZiel.t.length){ldSperre=true;still();
@@ -1568,6 +1572,7 @@ $('dtListe').addEventListener('click',e=>{const b=e.target.closest('[data-w]');i
 $('dtWeiter').addEventListener('click',()=>{still();ueberspringen();if(dtArt==='weg')dtNaechstes();});
 /* Stufe 1 (Legen) und 2 (Auswählen) */
 $('dtWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||dtSperre||!dtWort||t.classList.contains('ok'))return;
+  if(t.dataset.g){dtSperre=true;await tippLaut(t.dataset.g);dtSperre=false;}
   if(dtStufe===0){const i=+t.dataset.i;
     if(dtTeile[i]===dtTeile[dtPos]){t.classList.add('ok');t.disabled=true;
       if(dtTeile.length===dtWort.length)dtFuelle(dtPos);else{let a=0;for(let j=0;j<dtPos;j++)a+=dtTeile[j].length;[...dtTeile[dtPos]].forEach((_,j)=>dtFuelle(a+j));const sb=$('dtGeruest').querySelector('.sb[data-s="'+dtPos+'"]');sb&&sb.classList.add('an');
@@ -1584,6 +1589,7 @@ $('dtWahl').addEventListener('click',async e=>{const t=e.target.closest('.tile')
 });
 /* Stufe 3 (Kästchen) */
 $('dtTasten').addEventListener('click',async e=>{const t=e.target.closest('.tile');if(!t||dtSperre||!dtWort||dtArt!=='weg')return;
+  dtSperre=true;await tippLaut(t.dataset.g);dtSperre=false;
   const b=bVon(dtWort[dtPos]);
   if(t.dataset.g===b.g){dtFuelle(dtPos);dtPos++;dtNaechstePos();if(dtPos>=dtWort.length)await dtGeschafft();else dtMarkiere();}
   else{const k=dtBox(dtPos);k.classList.remove('no');void k.offsetWidth;k.classList.add('no');dtFehlZaehlen();still();
