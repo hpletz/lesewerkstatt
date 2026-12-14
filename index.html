@@ -282,6 +282,12 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .dtgrossvb:not([hidden]){position:absolute;inset:0;z-index:5;background:var(--card);border-radius:16px;display:flex;flex-direction:column;gap:10px;padding:6px}
 .dtvbwort{text-align:center;font-size:clamp(40px,7vh,72px);line-height:1.1}
 .dtgrossvb .pad{flex:1;min-height:0}
+.erk{position:absolute;border:3px solid;border-radius:10px;pointer-events:none;z-index:3}
+.erk b{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:20px;background:#fff;border-radius:8px;padding:0 6px}
+.erk.ok{border-color:var(--gruen)}.erk.ok b{color:var(--gruen)}
+.erk.falsch{border-color:#e5484d;background:rgba(229,72,77,.08)}.erk.falsch b{color:#e5484d}
+.erk.unklar{border-color:#f2a516}.erk.unklar b{color:#b07400}
+.erk.info{position:absolute;left:8px;right:8px;bottom:8px;top:auto;border:0;background:#fff4d6;color:#7a5200;font-size:17px;padding:6px 10px;text-align:center}
 .dtvb .pad{min-height:0;border-radius:10px}
 .dtreihe:not(.falsch) .dtvb{opacity:.55}
 .dtreihe.falsch .dtvb .pad{border-color:#e5484d;border-style:solid;background:#fff8f8}
@@ -320,7 +326,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.00</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.01</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1139,7 +1145,9 @@ const wortBild=t=>{const c=document.createElement('canvas');c.width=Math.max(400
     let t=y1,u=y0;for(let y=y0;y<=y1;y++)for(let xx=l;xx<=r;xx++)if(d[(y*c.width+xx)*4+3]>70){if(y<t)t=y;if(y>u)u=y;}return[l,r+1,t,u+1];});
   return{c,kast,y0,y1:y1+1};};
 const BRF=new Map();
-const buchstabeImWort=(t,k)=>{const key=t+'|'+k;if(BRF.has(key))return BRF.get(key);const w=wortBild(t),[a,b,y0,y1]=w.kast[k];const r=kasten(w.c,a,b,y0,y1);BRF.set(key,r);return r;};
+const buchstabeImWort=(t,k)=>{const key=t+'|'+k;if(BRF.has(key))return BRF.get(key);const w=wortBild(t),[a,b,y0,y1]=w.kast[k];const r=kasten(w.c,a,b,y0,y1);
+  /* Höhe im Verhältnis zum höchsten Buchstaben des Wortes (M ist hoch, a ist klein) */
+  r.rel=(y1-y0)/Math.max(1,...w.kast.map(q=>q[3]-q[2]));BRF.set(key,r);return r;};
 const tinteGruppen=st=>{const box=st.map(s=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});return{s,x0,x1,y0,y1};});
   if(!box.length)return null;const Y0=Math.min(...box.map(b=>b.y0)),Y1=Math.max(...box.map(b=>b.y1)),H=Math.max(20,Y1-Y0);
   const klein=b=>Math.max(b.x1-b.x0,b.y1-b.y0)<H*.2,gross=box.filter(b=>!klein(b)).sort((a,b)=>a.x0-b.x0),gr=[];
@@ -1154,19 +1162,35 @@ const tinteGruppen=st=>{const box=st.map(s=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;s
   const lw=H/11,m=Math.ceil(lw),X0=Math.min(...box.map(b=>b.x0)),X1=Math.max(...box.map(b=>b.x1));
   const c=document.createElement('canvas');c.width=Math.ceil(X1-X0+2*m);c.height=Math.ceil(H+2*m);const g=c.getContext('2d');g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;
   st.forEach(s=>{g.beginPath();s.forEach(([x,y],i)=>i?g.lineTo(x-X0+m,y-Y0+m):g.moveTo(x-X0+m,y-Y0+m));if(s.length===1)g.lineTo(s[0][0]-X0+m+.1,s[0][1]-Y0+m);g.stroke();});
-  return gr.map(q=>{const r=kasten(c,Math.max(0,q.x0-X0),Math.min(c.width,q.x1-X0+2*m),Math.max(0,q.y0-Y0),Math.min(c.height,q.y1-Y0+2*m));r.punkt=!!q.punkt;return r;});};
-const pruefeWort=(ziel,pad)=>{const st=pad.striche();if(!st.length||st.flat().length<3)return'leer';
+  return gr.map(q=>{const r=kasten(c,Math.max(0,q.x0-X0),Math.min(c.width,q.x1-X0+2*m),Math.max(0,q.y0-Y0),Math.min(c.height,q.y1-Y0+2*m));r.punkt=!!q.punkt;r.box=[q.x0,q.y0,q.x1,q.y1];r.rel=(q.y1-q.y0)/Math.max(1,...gr.map(g=>g.y1-g.y0));return r;});};
+/* letzte Prüfung zum Anzeigen: welche Buchstaben die App gesehen hat und welche nicht passen */
+let ERK=null;
+const pruefeWort=(ziel,pad)=>{ERK=null;const st=pad.striche();if(!st.length||st.flat().length<3)return'leer';
   const z=[...ziel],gr=tinteGruppen(st);if(!gr)return'leer';
-  if(gr.length!==z.length)return'passtnicht';
-  const kand=[...new Set(BU.flatMap(b=>[b.g,b.k]))];
-  for(let k=0;k<z.length;k++){const ch=z[k],soll=vergleich(gr[k],buchstabeImWort(ziel,k));
-    const alt=kand.filter(c=>c.toLowerCase()!==ch.toLowerCase()).map(c=>vergleich(gr[k],buchstabeImWort(z.map((x,i)=>i===k?c:x).join(''),k)));
-    const besser=alt.filter(v=>v*1.15<soll).length;
-    /* i braucht einen Punkt, l hat keinen (wili / wlll statt will) */
-    if(ch==='i'&&!gr[k].punkt||ch==='l'&&gr[k].punkt)return'passtnicht';
-    /* sonst sehr großzügig (Kinderschrift, Ziffern/Kritzel fallen trotzdem durch): unter den besten 6 und nicht ganz anders */
-    if(soll>5.5||besser>5)return'passtnicht';}
-  return'passt';};
+  ERK={ziel,n:gr.length,boxen:gr.map(g=>g.box),stat:gr.map(()=>'')};
+  if(gr.length!==z.length){ERK.grund=gr.length<z.length?'zuwenig':'zuviel';return'passtnicht';}
+  /* Buchstabenform am Computer zu erkennen ist bei Kinderschrift unzuverlässig (M, a, o …) – darum nur, was sicher geht:
+     Anzahl, i-Punkt, groß/klein (Höhe) und grobes Gekritzel */
+  let erg='passt';const hatHoch=z.some(c=>/[A-ZÄÖÜl]/.test(c));
+  for(let k=0;k<z.length;k++){const ch=z[k],g=gr[k];let gut=true;
+    if(ch==='i'&&!g.punkt||ch==='l'&&g.punkt)gut=false;
+    else if(hatHoch&&/[A-ZÄÖÜl]/.test(ch)&&g.rel<.6)gut=false;
+    else if(hatHoch&&/[aceomnrsuvwxz]/.test(ch)&&g.rel>.88)gut=false;
+    else if(vergleich(g,buchstabeImWort(ziel,k))>6.2)gut=false;
+    ERK.stat[k]=gut?'ok':'falsch';if(!gut)erg='passtnicht';}
+  /* vertauschte Nachbarn (ow statt wo, lae statt ale): passen die zwei Buchstaben über Kreuz deutlich besser? */
+  for(let k=0;k+1<z.length;k++){if(z[k].toLowerCase()===z[k+1].toLowerCase())continue;
+    const A=buchstabeImWort(ziel,k),B=buchstabeImWort(ziel,k+1),gerade=vergleich(gr[k],A)+vergleich(gr[k+1],B),kreuz=vergleich(gr[k],B)+vergleich(gr[k+1],A);
+    if(kreuz*1.3<gerade){ERK.stat[k]=ERK.stat[k+1]='falsch';erg='passtnicht';}}
+  return erg;};
+/* Einblendung über dem Schreibfeld: Kästen um die erkannten Buchstaben, grün passt, rot passt nicht */
+const zeigeErkennung=padEl=>{padEl.querySelectorAll('.erk').forEach(x=>x.remove());if(!ERK)return;
+  const z=[...ERK.ziel];
+  ERK.boxen.forEach((b,k)=>{const d=document.createElement('div');d.className='erk '+(ERK.grund?'unklar':ERK.stat[k]);
+    d.style.cssText='left:'+(b[0]-6)+'px;top:'+(b[1]-6)+'px;width:'+(b[2]-b[0]+12)+'px;height:'+(b[3]-b[1]+12)+'px';
+    d.innerHTML='<b>'+(ERK.grund?(k+1):esc(z[k]||'?'))+'</b>';padEl.appendChild(d);});
+  if(ERK.grund){const d=document.createElement('div');d.className='erk info';d.textContent='Ich sehe '+ERK.n+' Buchstaben – „'+ERK.ziel+'“ hat '+z.length+'. '+(ERK.grund==='zuwenig'?'Etwas mehr Abstand zwischen den Buchstaben!':'');padEl.appendChild(d);}
+  const weg=()=>{padEl.querySelectorAll('.erk').forEach(x=>x.remove());padEl.removeEventListener('pointerdown',weg);};padEl.addEventListener('pointerdown',weg);};
 const pruefeSchrift=(ziel,andere,pad=diPad)=>{
   /* Wörter und Silben: Buchstabe für Buchstabe; nur ein Buchstabenpaar (Aa) wie bisher als Ganzes */
   if(ziel.length>=2&&!(ziel.length===2&&ziel[0].toLowerCase()===ziel[1]))return pruefeWort(ziel,pad);
@@ -1224,7 +1248,7 @@ let diPruefLaeuft=false,diVersuche=0;
 $('diZeig').addEventListener('click',async()=>{
   if(!PRUEF){diPad.zeigen();diKnoepfe(true,'selbst');diHoer();return;}
   if(diPruefLaeuft)return;
-  const e=pruefeSchrift(diZiel.t,diAndere());
+  const e=pruefeSchrift(diZiel.t,diAndere());if(e==='passtnicht'&&diZiel.t.length>1)zeigeErkennung($('diPad'));
   if(e==='leer'){still();meldung('Zuerst schreiben, dann prüfen.');ansage(()=>sag('zuerst'));return;}
   diPruefLaeuft=true;if(e==='passt')diPad.zeigen();
   try{
@@ -1619,7 +1643,7 @@ const dtAndereFuer=w=>{const p=[...new Set([...LW_WOCHE,...LW_FRUEHER,...WOERTER
 const dtAndere=()=>{const p=[...new Set([...LW_WOCHE,...LW_FRUEHER,...WOERTER.map(w=>w.replace(/-/g,''))])];const gl=p.filter(x=>Math.abs(x.length-dtWort.length)<=1);return mische(gl).slice(0,14);};
 $('dtPruefen').addEventListener('click',async()=>{if(dtSperre||!dtWort)return;
   if(dtArt==='probe')return dtProbeWeiter();
-  const e=PRUEF?pruefeSchrift(dtWort,dtAndere(),dtPad):'passt';
+  const e=PRUEF?pruefeSchrift(dtWort,dtAndere(),dtPad):'passt';if(PRUEF&&e==='passtnicht')zeigeErkennung($('dtPad'));
   if(e==='leer'){still();meldung('Zuerst schreiben, dann prüfen.');ansage(()=>sag('zuerst'));return;}
   if(e==='passt'){dtPad.zeigen();if(dtVersuche)dtFehler=dtVersuche;await dtGeschafft();return;}
   dtSperre=true;dtVersuche++;dtFehlZaehlen();$('dtHilfe').hidden=dtVersuche<2;still();
@@ -1671,8 +1695,8 @@ $('dtVbLoeschen').addEventListener('click',()=>vbPad.leeren());
 $('dtVbWort').addEventListener('click',()=>{if(vbI>=0){still();spiele(kWortDa(pListe[vbI]),pListe[vbI],.5);}});
 $('dtVbFertig').addEventListener('click',async()=>{if(vbI<0)return;const w=pListe[vbI];
   if(!vbPad.striche().length){meldung('Zuerst das Wort abschreiben.');return;}
-  const ok=!PRUEF||pruefeSchrift(w,dtAndereFuer(w),vbPad)==='passt';
-  if(!ok){still();meldung('„'+w+'“ ist noch nicht richtig abgeschrieben. Löschen und Buchstabe für Buchstabe abschreiben.');ansage(()=>sag('rote'));return;}
+  const ok=!PRUEF||pruefeSchrift(w,dtAndereFuer(w),vbPad)==='passt';if(PRUEF)zeigeErkennung($('dtVbPad'));
+  if(!ok){still();meldung(ERK&&ERK.grund?'Ich sehe '+ERK.n+' Buchstaben – „'+w+'“ hat '+w.length+'. Schreib die Buchstaben mit etwas Abstand.':'„'+w+'“ ist noch nicht richtig abgeschrieben. Die rot umrandeten Buchstaben stimmen noch nicht.');ansage(()=>sag('rote'));return;}
   pVb[vbI]={bild:$('dtVbPad').querySelector('canvas').toDataURL('image/png'),ok:true};$('dtGrossVb').hidden=true;dtReihenStand();
   /* nächstes rotes Wort gleich öffnen */
   const n=pListe.findIndex((x,i)=>!pOk[i]&&!(pVb[i]&&pVb[i].ok));if(n>=0)setTimeout(()=>vbOeffnen(n),400);else meldung('Alles verbessert! Jetzt „Fertig verbessert“ tippen.');});
