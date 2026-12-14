@@ -99,8 +99,6 @@ main{flex:1;min-height:0}
 .album h2{margin:0;text-align:center}
 .album .tiere{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:start;overflow:auto}
 .album .t{display:flex;flex-direction:column;align-items:center;padding:4px 2px 6px;font-size:14px;line-height:1.15}
-.album .regal{gap:0 6px;background:linear-gradient(#f3e3cc,#f3e3cc);border:10px solid #9c6b3e;border-radius:10px;padding:0 8px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 118px,#b07a45 118px,#b07a45 130px);background-color:#f6ead8}
-.album .regal .t{height:130px;justify-content:flex-end;padding-bottom:16px}
 .album .t b{font-size:15px}.album .t small{font-size:13px;color:var(--soft)}
 .album .t span{font-size:52px;line-height:1.1}
 .sz{position:relative;display:inline-block}
@@ -109,6 +107,15 @@ main{flex:1;min-height:0}
 .sz i.zb{font-size:.5em;left:50%;top:.28em;transform:translateX(-50%)}
 .sz i.zm{font-size:.45em;right:-.15em;bottom:0}
 .album .t.zu span{filter:brightness(0);opacity:.15}
+.schrank{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));background:linear-gradient(90deg,#5e3a1c,#7d4f2a 6%,#7d4f2a 94%,#5e3a1c);padding:10px 12px 12px;border-radius:16px;box-shadow:0 8px 18px rgba(0,0,0,.25),inset 0 0 0 3px #4a2c14}
+.fach{display:flex;flex-direction:column;min-height:0}
+.fach .wand{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;background:linear-gradient(#e6cfac,#f4e4ca);box-shadow:inset 0 10px 10px -8px rgba(0,0,0,.45),inset 8px 0 8px -8px rgba(0,0,0,.3),inset -8px 0 8px -8px rgba(0,0,0,.3)}
+.fach .brett{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:34px;background:linear-gradient(#d49a5f,#b07440 40%,#8f5a2e);border-radius:0 0 4px 4px;box-shadow:0 4px 5px rgba(0,0,0,.3);margin:0 -6px;padding:0 6px}
+.fach .stueck{display:flex;justify-content:center;align-items:flex-end;padding:0;border:0;background:none;font-size:min(50px,7.5vh);line-height:1;cursor:pointer;filter:drop-shadow(0 4px 2px rgba(0,0,0,.25));margin-bottom:-2px}
+.fach .stueck.zu{filter:brightness(0);opacity:.18}
+.fach .schild{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;line-height:1.05;color:#fff7ea;text-shadow:0 1px 1px rgba(0,0,0,.45);padding:0 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;align-self:center}
+.rgseite{display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;color:var(--soft)}
+.rgseite button[disabled]{opacity:.3}
 .feier{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,248,236,.92);z-index:10;font-size:34px;font-weight:700;gap:6px}
 .feier .gross{font-size:170px;line-height:1;animation:hops 1s ease-out}
 @keyframes hops{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
@@ -326,7 +333,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.02</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.03</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -553,7 +560,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
   <textarea id="geDlgText" placeholder="Gedicht hier eintippen oder einfügen – jede Zeile in eine eigene Zeile"></textarea>
   <div class="row"><button class="btn leise" id="geDlgWeg">Gedicht löschen</button><button class="btn leise" id="geDlgAb">Abbrechen</button><button class="btn" id="geDlgOk">Speichern</button></div>
 </div></div>
-<div class="album" id="album" hidden><div class="box"><h2>Mein Regal</h2><p class="hint" id="albumInfo"></p><div class="tiere regal" id="albumTiere"></div><div class="row"><button class="btn" id="albumZu">Zurück</button></div></div></div>
+<div class="album" id="album" hidden><div class="box"><h2>Mein Regal</h2><p class="hint" id="albumInfo"></p><div class="schrank" id="albumTiere"></div><div class="row rgseite"><button class="chip" id="rgVor" aria-label="vorige Seite">◀</button><span id="rgSeite"></span><button class="chip" id="rgNach" aria-label="nächste Seite">▶</button><button class="btn" id="albumZu">Zurück</button></div></div></div>
 <div id="tonAnz" aria-live="polite"></div>
 <div class="feier" id="feier" hidden></div>
 <div class="album spiel" id="spiel" hidden><div class="box"><div class="sptop"><button class="btn leise" id="spMenueKn">☰ Spiele</button><h2 id="spTitel">Spiele</h2><div class="spuhr"><div id="spZeit"></div></div><b id="spRest"></b><button class="btn" id="spZu">Fertig</button></div><div class="spfeld" id="spFeld"></div></div></div>
@@ -937,11 +944,24 @@ const belFalsch=(p=PRO)=>{belTag();BEL.f++;BEL.schritt=Math.max(0,BEL.schritt-p)
 const verliere=async t=>{const f=$('feier');f.innerHTML='<div class="gross" style="animation:none;opacity:.5;transform:rotate(25deg) translateY(20px)">'+t[0]+'</div><div>Oh nein! 5 Fehler hintereinander.</div><div>'+esc(t[1])+' ist aus dem Regal gefallen.</div><div style="font-size:20px;font-weight:400">Mit genauem Hinhören und Schreiben holst du dir wieder neue Schätze!</div>';f.hidden=false;still();
   await Promise.all([ansage(()=>sag('verloren')),pause(3200)]);await pause(600);f.hidden=true;};
 const feiere=async t=>{const f=$('feier');f.innerHTML='<div class="gross">'+t[0]+'</div><div>Neu im Regal: '+esc(t[1])+'!</div><div style="font-size:22px">+ 1 Spiel-Ticket 🎮</div>';f.hidden=false;still();await Promise.all([ansage(()=>sag('schatz')),pause(2600)]);await pause(700);f.hidden=true;};
-const zeigeAlbum=()=>{const l=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);
-  const n=naechstes(),fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size;
-  $('albumTiere').innerHTML=l.map(x=>'<div class="t"><span>'+SCHATZ[x.t][0]+'</span><b>'+esc(SCHATZ[x.t][1])+'</b><small>'+datumDe(x.d)+'</small></div>').join('')+'<div class="t zu"><span>'+n[0]+'</span><b>?</b><small>als Nächstes</small></div>';
+const RG_PRO=24;let rgSeite=-1,rgListe=[];
+const zeigeRegalSeite=()=>{const n=naechstes(),alle=[...rgListe.map(x=>({e:SCHATZ[x.t][0],name:SCHATZ[x.t][1],d:x.d})),{e:n[0],name:'?',zu:1}];
+  const seiten=Math.max(1,Math.ceil(alle.length/RG_PRO));if(rgSeite<0||rgSeite>=seiten)rgSeite=seiten-1;
+  const teil=alle.slice(rgSeite*RG_PRO,rgSeite*RG_PRO+RG_PRO);let h='';
+  for(let r=0;r<4;r++){const z=teil.slice(r*6,r*6+6);let w='',b='';
+    for(let c=0;c<6;c++){const x=z[c];w+=x?'<button class="stueck'+(x.zu?' zu':'')+'" data-rgi="'+(rgSeite*RG_PRO+r*6+c)+'">'+x.e+'</button>':'<span></span>';b+='<span class="schild">'+(x?(x.zu?'?':esc(x.name)):'')+'</span>';}
+    h+='<div class="fach"><div class="wand">'+w+'</div><div class="brett">'+b+'</div></div>';}
+  $('albumTiere').innerHTML=h;$('albumTiere').alle=alle;
+  $('rgSeite').textContent=seiten>1?'Seite '+(rgSeite+1)+' von '+seiten:'';$('rgVor').hidden=$('rgNach').hidden=seiten<2;
+  $('rgVor').disabled=rgSeite===0;$('rgNach').disabled=rgSeite===seiten-1;};
+const zeigeAlbum=()=>{rgListe=BEL.liste.map((x,i)=>({...x,i})).sort((a,b)=>(a.d||'0').localeCompare(b.d||'0')||a.i-b.i);rgSeite=-1;
+  const fehlt=SCHATZ.length-new Set(BEL.liste.map(x=>x.t)).size,l=rgListe;
   $('albumInfo').textContent=l.length?(l.length+(l.length===1?' Schatz':' Schätze')+' im Regal'+(fehlt?' · noch '+fehlt+' zu entdecken':' · alle entdeckt!')):'Dein Regal ist noch leer. Sammle Pfoten für deinen ersten Schatz!';
-  $('album').hidden=false;};
+  zeigeRegalSeite();$('album').hidden=false;};
+$('rgVor').addEventListener('click',()=>{rgSeite--;zeigeRegalSeite();});
+$('rgNach').addEventListener('click',()=>{rgSeite++;zeigeRegalSeite();});
+$('albumTiere').addEventListener('click',e=>{const t=e.target.closest('[data-rgi]');if(!t)return;const x=$('albumTiere').alle[+t.dataset.rgi];
+  meldung(x.zu?'Das kommt als Nächstes – wer weiß, was es ist?':x.name+(x.d?' · seit '+datumDe(x.d):''));});
 document.addEventListener('click',e=>{if(e.target.closest('[data-zoo]')){still();zeigeAlbum();}});
 $('albumZu').addEventListener('click',()=>{$('album').hidden=true;});
 $('feier').addEventListener('click',()=>{$('feier').hidden=true;});
