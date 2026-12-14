@@ -240,6 +240,13 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .gdlg input,.gdlg textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;user-select:text;-webkit-user-select:text}
 .gdlg textarea{flex:1;resize:none}
 .btn.leise.spielt,.karte.spielt{background:var(--blau);color:#fff;border-color:var(--blau)}
+.ldsil:not([hidden]){flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.ldsil .bild{font-size:min(150px,20vh);line-height:1}
+.ldsil .boegen{display:flex;gap:14px}
+.ldsil .boegen button{width:min(120px,22vw);height:110px;border:3px solid var(--line);border-radius:18px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:12px;font:inherit;font-size:30px;color:var(--ink)}
+.ldsil .boegen button i{display:block;width:80%;height:26px;border:5px solid #e5484d;border-top:0;border-radius:0 0 60px 60px}
+.ldsil .boegen button.ok{background:#c9f0d8;border-color:var(--gruen)}.ldsil .boegen button.no{animation:wackel .4s}
+.ldsil .boegen button.an{border-color:var(--blau);box-shadow:0 0 0 3px var(--blau)}
 .dtwochen{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .dtwochen label{display:flex;align-items:center;gap:6px;font-size:15px;padding:4px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
 .dtwochen label:has(input:checked){border-color:var(--blau);color:var(--blau);font-weight:700}
@@ -306,7 +313,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.92</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.93</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -430,13 +437,14 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="chip" data-m="end" aria-pressed="false">Ende</button>
         <button class="chip" data-m="gan" aria-pressed="false">Ganzes Wort</button>
         <button class="chip" data-m="kas" aria-pressed="false">Kästchen</button>
+        <button class="chip" data-m="sil" aria-pressed="false">Silbe mit r</button>
       </div>
       <div class="row"><button class="btn hoer" id="ldAb"></button><button class="btn weiter" id="ldWeiter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><span>Nächstes</span></button></div>
       <div class="geruest ld" id="ldGeruest" aria-label="Wortgerüst"></div>
       <p class="hint" id="ldHint"></p>
       <div class="sterne" id="ldSterne" aria-live="polite"></div>
     </div>
-    <div class="panel"><div class="wahl" id="ldWahl"></div><div class="tasten" id="ldTasten" hidden></div></div>
+    <div class="panel"><div class="wahl" id="ldWahl"></div><div class="tasten" id="ldTasten" hidden></div><div class="ldsil" id="ldSil" hidden></div></div>
   </section>
   <section class="view" id="v-dt" role="tabpanel" aria-labelledby="t-dt">
     <div class="panel">
@@ -563,12 +571,15 @@ const WOERTER=[...new Set([
  /* Winterblatt 9.12.2026 (Silbenbögen, Sätze „… will …“) und Abschreib-Sätze */
  'will','Wil-li','wem','so-was','Le-a','I-sa','Si-si','Li-am','E-mi-li-a','Lol-li',
  /* Lesebuch S. 36/37 (12.12.2026): Buchstabe R r, Ganzwort „ist“ */
- 'Ro-se','Ro-si','Sa-ra','La-ra','Ro-mi','ro-sa','Sa-lo-me','Ma-ri-o','Ma-ra','Mi-ra','so','Ma-ri-a','Sa-mi-ra','ar-me'])];
+ 'Ro-se','Ro-si','Sa-ra','La-ra','Ro-mi','ro-sa','Sa-lo-me','Ma-ri-o','Ma-ra','Mi-ra','so','Ma-ri-a','Sa-mi-ra','ar-me',
+ /* Lernwörter R-Woche (14.12.) */
+ 'wir','wer'])];
 /* Schul-Lernwörter, die diktiert werden – die aktuelle Woche zuerst (kommt im Diktat öfter dran) */
 /* Lernwörter nach Wochen – die erste ist die aktuelle (vorläufig 9.12.: Vermutung nach dem Winterblatt, tauschen sobald die echte Liste da ist).
    Ältere bleiben erhalten und sind im Stern-Reiter anwählbar. */
 const LW_WOCHEN=[
-  ['Neu (Dez.)',['will','Willi','Wolle','Wilma','Lisa','Welle']],
+  ['R-Woche (Dez.)',['Rose','wir','rosa','Mario','wer','Sara','will']],
+  ['Winterwörter',['will','Willi','Wolle','Wilma','Lisa','Welle']],
   ['W-Woche',['wo','was','Wale','Salami','los','also']],
   ['27.11.',['Esel','lese','male','Susi','Lisa','und']],
   ['20.11.',['Oma','lila','im','Mama','Ich','Lama','am']]];
@@ -815,7 +826,7 @@ $('siWeg').addEventListener('click',()=>siPad.leeren());
 const woPad=nachspur($('woPad'));
 /* Wörter nach Datum gruppiert – das Neueste oben und offen, Älteres eingeklappt (antippen zum Aufklappen) */
 const WO_GRUPPEN=[
-  ['Neu: Buchstabe R (12.12.)',['ist','Ro-se','Ro-si','Ro-mi','ro-sa','Sa-ra','La-ra','Ma-ra','Mi-ra','Ma-ri-o','Ma-ri-a','Sa-mi-ra','Sa-lo-me','ar-me','so','wo','Wa-le','li-la']],
+  ['Neu: Buchstabe R (12.12.)',['wir','wer','ist','Ro-se','Ro-si','Ro-mi','ro-sa','Sa-ra','La-ra','Ma-ra','Mi-ra','Ma-ri-o','Ma-ri-a','Sa-mi-ra','Sa-lo-me','ar-me','so','wo','Wa-le','li-la']],
   ['Winterblatt (9.12.)',['will','Wil-li','Wil-ma','wem','so-was','Wal','Wol-le','Wel-le','Lol-li','Li-mo','E-mil','E-mi-li-a','Li-am','Le-a','I-sa','Si-si','Il-se','Ma-mi']],
   ['W-Woche (Dez.)',['wo','was','Wa-le','Sa-la-mi','los','al-so','muss','Sa-mi','El-sa','E-li-as','Lu-is']],
   ['Schreibheft (Dez.)',['Ma-mi','Mi-mi','Mo-mo','E-mu','A-li','Le-o','Lo-la','Le-la','Lo-se','Am-sel','ist']],
@@ -1314,7 +1325,9 @@ const LK_REIME=['si sa so','mi ma mo','ma mu mi','sa su si','sim sam sum','mim m
   /* Winterblatt 9.12. */
   'li lu lem','su se sam','wi wa wum','me mo mas','im am um','es as us',
   /* Lesebuch R r (12.12.) */
-  'Ro Ri Ru Ra Re','ra ro re ri ru','Ra Re Ri','ro ru ra'];
+  'Ro Ri Ru Ra Re','ra ro re ri ru','Ra Re Ri','ro ru ra',
+  /* Arbeitsheft R r (14.12.): Silbentabellen */
+  'Sa Si Su Se So','Wa Wi Wu We Wo','Ra Ri Ru Re Ro','wa we wi wo wu','ra re ri ro ru'];
 const LK_SAETZE=[['Ich','le-se','im',['🛏️','Bett']],['Ich','le-se','am',['🪑','Sessel']],['Ich','le-se','im',['🚗','Auto']],['Ich','le-se','am',['🛋️','Sofa']],['Ich','le-se','um',['2 🕑','zwei Uhr']],['Sa-mi','muss',['📖','lesen']],['El-sa','muss',['🍲','kochen']],['Li-sa','muss',['🪥','Zähne putzen']],['Lu-is','muss',['⏰','aufstehen']],['Il-se','mag',['🍦','Eis']],['Ma-ma','mag',['🌷','Blumen']],['O-ma','mag',['☕','Kaffee']],
   /* Winterblatt und Abschreib-Sätze 9.12.: das Bild am Ende zeigt das letzte Wort */
   ['Su-si','will','E-mils',['🐋','Wal']],['El-sa','will','Wil-mas',['🍭','Lolli']],['Wil-li','will','Li-sas',['🧶','Wolle']],
@@ -1379,7 +1392,7 @@ const LD_QUATSCH=new Set(['Si-sa','Ma-li','Mu-so','Si-su','Sa-la-ma','Sa-su-mi',
 const LD_W=WOERTER.filter(w=>!LD_QUATSCH.has(w)).map(w=>({s:w.split('-'),t:w.replace(/-/g,'')})).filter(x=>x.t.length>=2&&x.t.length<=5&&[...x.t].every(c=>bVon(c))&&!/au|ei|eu|ai|ie/i.test(x.t));
 let ldArt='anf',ldZiel=null,ldPos=0,ldFehler=0,ldSperre=false,ldFalschHier=0,ldWortFehl=0;
 const ldFehlZaehlen=()=>{ldWortFehl++;if(ldWortFehl>=WEITER_AB)$('ldWeiter').hidden=false;};
-const ldHoer=()=>{if(!ldZiel)return;still();licht($('ldAb'),spiele(kWort(ldZiel.t),ldZiel.t,.5));};
+const ldHoer=()=>{if(ldArt==='sil')return silHoer();if(!ldZiel)return;still();licht($('ldAb'),spiele(kWort(ldZiel.t),ldZiel.t,.5));};
 const ldBoxen=()=>{const g=$('ldGeruest');let i=0;
   g.innerHTML=ldZiel.s.map(sl=>'<div class="sb"><div class="kk">'+[...sl].map(c=>'<span class="k'+(/[aeiou]/i.test(c)?' p':'')+'" data-i="'+(i++)+'"></span>').join('')+'</div><div class="bg"></div></div>').join('');};
 const ldBox=i=>$('ldGeruest').querySelector('[data-i="'+i+'"]');
@@ -1389,7 +1402,25 @@ const ldWahlZeigen=()=>{
   const b=bVon(ldZiel.t[ldPos]);let andere=(VERWECHSEL[b.g]||[]).map(g=>BU.find(x=>x.g===g)).filter(Boolean);
   andere=mische(andere).slice(0,2);mische(BU.filter(x=>x!==b&&!andere.includes(x))).forEach(x=>{if(andere.length<2)andere.push(x);});
   $('ldWahl').innerHTML=mische([b,...andere]).map(x=>'<button class="tile'+(x.v?' v':'')+'" data-g="'+x.g+'"><span>'+schrift(x.g+x.k,false)+'</span></button>').join('');};
+/* „In welcher Silbe hörst du r?“ (Arbeitsheft R r): nur hören – Wörter mit genau einer Silbe mit r, Bild statt Schrift */
+const SIL_R=[['🚀','Ra-ke-te'],['🌹','Ro-se'],['📻','Ra-di-o'],['🐛','Rau-pe'],['🐀','Rat-te'],['👑','Kro-ne'],['🐊','Kro-ko-dil'],['🥁','Trom-mel'],['🎒','Ruck-sack'],
+  ['🦒','Gi-raf-fe'],['🥕','Ka-rot-te'],['🫑','Pa-pri-ka'],['🦓','Ze-bra'],['✂️','Sche-re'],['🏴‍☠️','Pi-rat'],['🐢','Schild-krö-te']].map(([b,w])=>{const s=w.split('-');return{b,s,t:s.join(''),r:s.findIndex(x=>/r/i.test(x))};});
+let silZiel=null;
+const silHoer=()=>{if(!silZiel)return;still();licht($('ldAb'),unzerlegt(()=>spiele(kWort(silZiel.t),silZiel.t,.5)));};
+const neuesSil=()=>{const vorher=silZiel&&silZiel.t;let z;do{z=SIL_R[Math.floor(Math.random()*SIL_R.length)];}while(z.t===vorher);silZiel=z;ldWortFehl=0;ldFalschHier=0;ldSperre=false;$('ldWeiter').hidden=true;
+  $('ldGeruest').innerHTML='';$('ldWahl').hidden=true;$('ldTasten').hidden=true;$('ldSil').hidden=false;
+  $('ldHint').textContent='Hör gut zu: In welcher Silbe hörst du r? Tipp auf den richtigen Bogen.';
+  $('ldSil').innerHTML='<div class="bild">'+z.b+'</div><div class="boegen">'+z.s.map((_,i)=>'<button data-i="'+i+'" aria-label="Silbe '+(i+1)+'"><i></i></button>').join('')+'</div>';};
+$('ldSil').addEventListener('click',async e=>{const b=e.target.closest('[data-i]');if(!b||ldSperre||!silZiel)return;const i=+b.dataset.i;
+  if(i===silZiel.r){ldSperre=true;b.classList.add('ok');still();const neu=belRichtig(1);await lobe();if(neu)await feiere(neu);
+    /* zur Kontrolle das Wort in Silben zeigen, die r-Silbe leuchtet */
+    $('ldSil').querySelectorAll('.boegen button').forEach((x,j)=>{x.insertAdjacentHTML('afterbegin','<span style="font-size:26px'+(j===silZiel.r?';color:#e5484d;font-weight:700':'')+'">'+silZiel.s[j]+'</span>');});
+    await unzerlegt(()=>spiele(kWort(silZiel.t),silZiel.t,.5));await pause(900);neuesSil();await pause(250);silHoer();}
+  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ldFalschHier++;ldFehlZaehlen();still();
+    if(ldFalschHier>=2){meldung('Klatsch die Silben mit: '+silZiel.s.map(()=>'👏').join(' ')+' – wo brummt das rrr?');}
+    await troeste();silHoer();}});
 const neuesLd=()=>{
+  if(ldArt==='sil'){neuesSil();return;}$('ldSil').hidden=true;
   let pool=LD_W;if(ldArt==='mit')pool=LD_W.filter(x=>x.t.length>=3);
   const vorher=ldZiel&&ldZiel.t;let z;do{z=pool[Math.floor(Math.random()*pool.length)];}while(z.t===vorher&&pool.length>1);
   ldZiel=z;ldFehler=0;ldFalschHier=0;ldWortFehl=0;$('ldWeiter').hidden=true;ldSperre=false;ldBoxen();
