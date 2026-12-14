@@ -30,7 +30,7 @@ h1{margin:0;font-size:15px;line-height:1.1;color:var(--soft);font-weight:700}
 .kopf{display:flex;flex-direction:column;gap:3px;flex:1 1 220px;min-width:200px}
 .zbar{position:relative;height:50px;border:2px solid var(--line);border-radius:999px;background:var(--card);padding:0;cursor:pointer;overflow:visible;font:inherit}
 .zspur{position:absolute;inset:3px 40px 3px 3px;border-radius:999px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--blk) - 2px),rgba(0,0,0,.08) calc(var(--blk) - 2px) var(--blk))}
-.zfill{position:absolute;left:3px;top:3px;bottom:3px;border-radius:999px;background:linear-gradient(90deg,#7fb1ff,var(--blau));width:0;transition:width .8s}
+.zfill{position:absolute;left:3px;top:3px;bottom:3px;max-width:calc(100% - 43px);border-radius:999px;background:linear-gradient(90deg,#7fb1ff,var(--blau));width:0;transition:width .8s}
 .zbar.still .zfill,.zbar.still .zlaeufer{transition:none}
 .zbar.voll .zfill{background:linear-gradient(90deg,#8be0a8,var(--gruen))}
 .zlaeufer{position:absolute;top:50%;font-size:28px;transform:translate(-50%,-55%) scaleX(-1);transition:left .8s;left:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
@@ -313,7 +313,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.98</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.99</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1301,9 +1301,10 @@ let uhrErst=true;
 const zeigeUhr=()=>{const t=isoHeute(),min=Math.floor((ZEIT[t]||0)/60),z=Math.max(1,zielFuer(t)),f=Math.min(1,min/z),voll=min>=z;
   const b=$('uhr');if(b.clientWidth<80){requestAnimationFrame(()=>zeigeUhr());return;}const spur=b.clientWidth-46;
   if(uhrErst){b.classList.add('still');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('still')));uhrErst=false;}b.style.setProperty('--blk',Math.max(6,(b.clientWidth-46)*10/z)+'px');
-  $('zFill').style.width=Math.max(0,f*spur)+'px';$('zLaeufer').style.left=(3+Math.max(14,f*spur))+'px';$('zLaeufer').textContent=voll?'🥳':'🐢';
+  /* in Prozent der Balkenbreite, damit nichts über den Rand läuft, wenn sich die Breite ändert (Ziel erreicht, Drehen, Kopfzeile) */
+  $('zFill').style.width='calc((100% - 46px) * '+f.toFixed(4)+')';$('zLaeufer').style.left='max(17px, calc(3px + (100% - 46px) * '+f.toFixed(4)+'))';$('zLaeufer').textContent=voll?'🥳':'🐢';
   b.classList.toggle('voll',voll);$('uhrMin').textContent=voll?'⭐ Geschafft!':'⏱ noch '+(z-min)+' Min.';$('uhrMin').classList.toggle('voll',voll);};
-let uhrB=0;window.addEventListener('resize',()=>{const w=$('uhr').clientWidth;if(Math.abs(w-uhrB)>2){uhrB=w;uhrErst=true;zeigeUhr();}});
+let uhrB=0;const uhrNeu=()=>{const w=$('uhr').clientWidth;if(Math.abs(w-uhrB)>2){uhrB=w;uhrErst=true;zeigeUhr();}};window.addEventListener('resize',uhrNeu);try{new ResizeObserver(uhrNeu).observe($('uhr'));}catch(e){}
 let zeitTick=0;
 setInterval(()=>{if(document.visibilityState!=='visible')return;
   /* nicht im Eltern-Bereich, nicht bei offener PIN/Regal; nur wer in den letzten 20 s etwas getippt hat (beim Zuhören bis 3 min) */
