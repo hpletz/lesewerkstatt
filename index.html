@@ -124,7 +124,7 @@ main{flex:1;min-height:0}
 .foot{font-size:13px;color:var(--soft);margin:0;text-align:center}
 .tab.eltern{min-width:52px;padding:0 10px;color:var(--soft);position:relative}
 .tab.eltern.fehlt::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#f2a516}
-.elfehlt{background:#fff4d6;border:2px solid #f2c35b;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;text-align:left}
+.elfehlt{max-height:24vh;overflow:auto;flex:none;background:#fff4d6;border:2px solid #f2c35b;border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;text-align:left}
 .elfehlt b{margin-right:4px}
 .elfehlt button{font:inherit;font-size:15px;border:1px solid #e6c46a;background:#fff;border-radius:9px;padding:1px 8px;margin:2px 2px;cursor:pointer}
 .ek.blink{animation:wackel .5s 2;outline:3px solid #f2a516}
@@ -313,7 +313,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.93</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">1.94</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -508,6 +508,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
           <button class="chip" id="el-silbe" aria-pressed="false">Silben</button>
           <button class="chip" id="el-lw" aria-pressed="false">★ Lernwörter</button>
           <button class="chip" id="el-wort" aria-pressed="false">Wörter</button>
+          <button class="chip" id="el-bild" aria-pressed="false">🖼️ Bildwörter</button>
           <button class="chip" id="el-ge" aria-pressed="false">Gedichte</button>
           <button class="chip" id="el-regal" aria-pressed="false">🗄️ Regal</button>
           <button class="chip" id="el-zeit" aria-pressed="false">⏱ Übungszeit</button>
@@ -939,6 +940,7 @@ const LISTEN={
   laut:()=>BU.map(b=>({id:'laut:'+b.g,t:b.v?b.k:b.k+b.k+b.k})),
   silbe:()=>SILBEN.map(x=>({id:kSilbe(x),t:x})),
   lw:()=>[...new Set([...LW_WOCHE,...LW_FRUEHER])].map(t=>({id:kWort(t),t})),
+  bild:()=>SIL_R.map(z=>({id:kWort(z.t),t:z.t})),
   wort:()=>[...WOERTER.map(w=>({id:kWort(w),t:w.replace(/-/g,'')})),...LOB.map((t,i)=>({id:'lob:'+(i+1),t})),...TROST.map((t,i)=>({id:'trost:'+(i+1),t}))],
 };
 let elArt='laut',elGe=0;
@@ -946,13 +948,13 @@ let elArt='laut',elGe=0;
 const NEU_SILBEN=['ra','ro','re','ri','ru','ar','me','mi','lo','ma'];
 const fehlt=()=>{const klein=new Set([...HAT].map(x=>x.toLowerCase())),nicht=l=>l.filter(x=>!HAT.has(x.id)&&!klein.has(x.id.toLowerCase()));
   const neuW=WO_GRUPPEN[0][1].map(w=>({id:kWort(w),t:w.replace(/-/g,'')})).filter(x=>!LW_WOCHE.some(l=>kWort(l)===x.id));
-  return {laut:nicht(LISTEN.laut()),lw:nicht(LW_WOCHE.map(t=>({id:kWort(t),t}))),neuW:nicht(neuW),neuS:nicht(NEU_SILBEN.map(x=>({id:kSilbe(x),t:x}))),
+  return {laut:nicht(LISTEN.laut()),lw:nicht(LW_WOCHE.map(t=>({id:kWort(t),t}))),neuW:nicht(neuW),neuS:nicht(NEU_SILBEN.map(x=>({id:kSilbe(x),t:x}))),bild:nicht(LISTEN.bild()),
     silbe:nicht(LISTEN.silbe()).length,wort:nicht(LISTEN.wort()).length};};
-const zeigeFehlt=()=>{const f=fehlt(),wichtig=f.laut.length+f.lw.length+f.neuW.length+f.neuS.length;
+const zeigeFehlt=()=>{const f=fehlt(),wichtig=f.laut.length+f.lw.length+f.neuW.length+f.neuS.length+f.bild.length;
   $('t-el').classList.toggle('fehlt',wichtig>0);
   const teil=(name,art,l)=>l.length?'<div><b>'+name+':</b>'+l.map(x=>'<button data-fehlt="'+art+'|'+esc(x.id)+'">'+esc(x.t)+'</button>').join('')+'</div>':'';
-  $('elFehlt').hidden=false;
-  $('elFehlt').innerHTML=wichtig?'🎙️ <b>Noch einzusprechen</b> (antippen = hinspringen):'+teil('Laute','laut',f.laut)+teil('★ Lernwörter','lw',f.lw)+teil('Neue Wörter ('+WO_GRUPPEN[0][0].replace(/^Neu: /,'')+')','wort',f.neuW)+teil('Neue Silben','silbe',f.neuS)+
+  $('elFehlt').hidden=['regal','zeit','dt','ge'].includes(elArt);
+  $('elFehlt').innerHTML=wichtig?'🎙️ <b>Noch einzusprechen</b> (antippen = hinspringen):'+teil('Laute','laut',f.laut)+teil('★ Lernwörter','lw',f.lw)+teil('Neue Wörter ('+WO_GRUPPEN[0][0].replace(/^Neu: /,'')+')','wort',f.neuW)+teil('Neue Silben','silbe',f.neuS)+teil('🖼️ Bildwörter (Silbe mit r – gerne von ihr selbst)','bild',f.bild)+
     '<div style="color:var(--soft)">Sonst fehlen noch '+f.silbe+' Silben und '+f.wort+' Wörter – dort liest die Computerstimme.</div>'
     :'✅ Alles Wichtige ist eingesprochen.'+(f.silbe+f.wort?' <span style="color:var(--soft)">(Ohne Aufnahme: '+f.silbe+' Silben, '+f.wort+' Wörter – dort liest die Computerstimme.)</span>':'');};
 
@@ -994,7 +996,7 @@ const zeigeEltern=()=>{
   const l=elArt==='regal'||elArt==='zeit'||elArt==='dt'?[]:LISTEN[elArt]();
   const kopf=elArt!=='ge'?'':'<div class="ek" style="grid-column:1/-1"><div class="row" style="justify-content:flex-start">'+GED.map((g,i)=>'<button class="chip" data-gew="'+i+'" aria-pressed="'+(i===elGe)+'">'+esc(g.titel)+'</button>').join('')+'<button class="chip gneu" data-gneu="1">＋ Neues Gedicht</button>'+(GED[elGe]?'<button class="chip gbe" data-gbe="1">✎ Bearbeiten</button>':'')+'</div></div>';
   $('elListe').innerHTML=kopf+l.map(x=>'<div class="ek'+(HAT.has(x.id)?' hat':'')+'"><span class="nm">'+schrift(x.t,false)+'</span><div class="ekk"><button class="rk auf" data-auf="'+esc(x.id)+'">'+IK_AUF+'<span>Aufnehmen</span></button><button class="rk ab" data-ab="'+esc(x.id)+'"'+(HAT.has(x.id)?'':' disabled')+'>'+IK_AB+'<span>Anhören</span></button></div></div>').join('');
-  ['laut','silbe','lw','wort'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
+  ['laut','silbe','lw','wort','bild'].forEach(k=>{const n=LISTEN[k]().filter(x=>HAT.has(x.id)).length;$('el-'+k).textContent={laut:'Laute',silbe:'Silben',lw:'★ Lernwörter',wort:'Wörter',bild:'🖼️ Bildwörter'}[k]+' '+n+'/'+LISTEN[k]().length;$('el-'+k).setAttribute('aria-pressed',k===elArt);});
   {const a=LISTE_ALLE_GE();$('el-ge').textContent='Gedichte '+a.filter(x=>HAT.has(x)).length+'/'+a.length;$('el-ge').setAttribute('aria-pressed',elArt==='ge');}
   $('el-regal').textContent='🗄️ Regal '+BEL.liste.length;$('el-regal').setAttribute('aria-pressed',elArt==='regal');
   $('el-zeit').setAttribute('aria-pressed',elArt==='zeit');
@@ -1014,7 +1016,7 @@ $('elListe').addEventListener('click',e=>{
 });
 $('elFehlt').addEventListener('click',e=>{const b=e.target.closest('[data-fehlt]');if(!b)return;const[art,id]=b.dataset.fehlt.split('|');elArt=art;zeigeEltern();
   const k=$('elListe').querySelector('[data-auf="'+CSS.escape(id)+'"]');if(k){const ek=k.closest('.ek');ek.scrollIntoView({block:'center',behavior:'smooth'});ek.classList.add('blink');setTimeout(()=>ek.classList.remove('blink'),1400);}});
-['laut','silbe','lw','wort','ge','regal','zeit','dt'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
+['laut','silbe','lw','wort','bild','ge','regal','zeit','dt'].forEach(k=>$('el-'+k).addEventListener('click',()=>{elArt=k;zeigeEltern();}));
 let dlgI=-1;
 const gedDialog=i=>{dlgI=i;const g=GED[i];$('geDlgTitel').value=g?g.titel:'';$('geDlgText').value=g?g.text:'';$('geDlgWeg').hidden=!g;$('geDlg').hidden=false;};
 $('geDlgAb').addEventListener('click',()=>{$('geDlg').hidden=true;});
