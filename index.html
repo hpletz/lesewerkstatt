@@ -305,7 +305,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .sptop{display:flex;align-items:center;gap:10px}.sptop h2{margin:0;font-size:22px;flex:1}
 .spuhr{width:140px;height:14px;border-radius:8px;background:var(--line);overflow:hidden}.spuhr div{height:100%;background:var(--gruen);transition:width .5s linear}
 .spfeld{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;position:relative}
-.spmenue{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;align-content:center}
+.spmenue{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-content:center}
 .spmenue button{font:inherit;font-size:20px;font-weight:700;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:var(--ink)}
 .spmenue span{font-size:56px}
 .spmem{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px}
@@ -322,6 +322,17 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 .spding.fisch{background:none;font-size:64px;line-height:1}
 .spding.weg{transition:transform .3s,opacity .3s;transform:scale(1.6)!important;opacity:0}
 .spding.no{animation:wackel .4s}
+.sprech{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.sprech .aufg{text-align:center;font-size:clamp(40px,7vh,60px);font-weight:800;display:flex;justify-content:center;align-items:center;gap:14px}
+.sprech .aufg .loch{min-width:1.2em;border-bottom:5px solid var(--ink);color:var(--gruen)}
+.sprech .bild{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:18px;background:#fff;border-radius:18px;border:2px solid var(--line);padding:10px}
+.sprech .grp{display:grid;grid-template-columns:repeat(5,auto);gap:4px 6px;font-size:clamp(40px,8vh,72px);line-height:1;padding:10px;border-radius:14px}
+.sprech .grp.a{background:#fff4d6}.sprech .grp.b{background:#e3f0ff}
+.sprech .zei{font-size:48px;font-weight:800;color:var(--soft)}
+.sprech .x{position:relative;opacity:.35}.sprech .x::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e5484d;opacity:1;font-size:.8em}
+.sprech .zahlen{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+.sprech .zahlen button{font:inherit;font-size:clamp(26px,4vh,36px);font-weight:800;height:clamp(54px,9vh,74px);border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0}
+.sprech .zahlen button.no{animation:wackel .4s;border-color:#e5484d}.sprech .zahlen button.ja{background:#c9f0d8;border-color:var(--gruen)}
 .spmal{flex:1;min-height:0;display:flex;gap:10px}.spmal canvas{flex:1;min-width:0;border-radius:16px;border:2px solid var(--line);touch-action:none;background:#fff}
 .spfarben{display:flex;flex-direction:column;gap:8px;overflow:auto}.spfarben button{width:50px;height:50px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;font-size:26px;background:var(--card)}
 .spfarben button.an{box-shadow:0 0 0 4px var(--blau)}
@@ -333,7 +344,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.03</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.04</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -1766,7 +1777,7 @@ let spEnde=0,spUhr=null,spLauf=null;
 const spOffen=()=>!$('spiel').hidden;
 const spStopp=()=>{if(spLauf){cancelAnimationFrame(spLauf);spLauf=null;}};
 const spMenue=()=>{spStopp();$('spTitel').textContent='Wähle ein Spiel';
-  $('spFeld').innerHTML='<div class="spmenue">'+[['tm','🐶','Tier-Memory'],['wm','🦙','Wort-Memory'],['bal','🎈','Buchstaben-Ballone'],['fi','🐟','Fische fangen'],['ma','🎨','Malen']].map(x=>'<button data-sp="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>').join('')+'</div>';};
+  $('spFeld').innerHTML='<div class="spmenue">'+[['tm','🐶','Tier-Memory'],['wm','🦙','Wort-Memory'],['bal','🎈','Buchstaben-Ballone'],['fi','🐟','Fische fangen'],['re','🍎','Rechen-Bilder'],['zb','🔢','Zahlen-Ballone'],['ma','🎨','Malen']].map(x=>'<button data-sp="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>').join('')+'</div>';};
 const spStart=()=>{if(!(BEL.tickets>0)){still();meldung('Für ein Spiel brauchst du ein Ticket 🎮 – das gibt es für jeden neuen Schatz und wenn die Übungszeit geschafft ist.');return;}
   BEL.tickets--;belSpeichern();zeigeBel(false);still();spEnde=Date.now()+SPIEL.dauer*60000;$('spiel').hidden=false;spMenue();
   clearInterval(spUhr);spUhr=setInterval(spTick,500);spTick();};
@@ -1777,6 +1788,24 @@ const spTick=()=>{const rest=Math.max(0,spEnde-Date.now()),ges=SPIEL.dauer*60000
 $('spZu').addEventListener('click',()=>{if(spEnde>Date.now()&&!confirm('Spiel beenden? Die restliche Spielzeit verfällt.'))return;clearInterval(spUhr);spStopp();$('spiel').hidden=true;});
 $('spMenueKn').addEventListener('click',spMenue);
 document.addEventListener('click',e=>{if(e.target.closest('[data-tix]'))spStart();});
+/* Rechnen bis 10 wie im Arbeitsheft: Plus, Minus, Tauschaufgaben, auch mit 0 */
+const zz=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const neueRechnung=()=>{if(Math.random()<.5){let a=zz(0,9),b=zz(0,10-a);if(a+b<2||(a===0&&Math.random()<.7)||(b===0&&Math.random()<.7)){a=zz(1,6);b=zz(1,10-a);}return{a,b,op:'+',e:a+b};}
+  const n=zz(2,10),k=zz(Math.random()<.1?n:1,n);return{a:n,b:k,op:'−',e:n-k};};
+const spRechnen=()=>{$('spTitel').textContent='Rechen-Bilder';let punkte=0,r=null,sperre=false;
+  const DINGE=['🍎','🧁','🥚','🌷','🐤','⭐','🍓','🐞','🎈','🐟'];
+  const neu=()=>{r=neueRechnung();const d=mische(DINGE.slice());
+    const reihe=(n,e,weg=0)=>Array.from({length:n},(_,i)=>'<span'+(i>=n-weg?' class="x"':'')+'>'+e+'</span>').join('');
+    const bild=r.op==='+'?(r.a?'<div class="grp a">'+reihe(r.a,d[0])+'</div>':'<div class="grp a" style="font-size:24px;color:var(--soft)">nichts</div>')+'<span class="zei">+</span>'+(r.b?'<div class="grp b">'+reihe(r.b,d[1])+'</div>':'<div class="grp b" style="font-size:24px;color:var(--soft)">nichts</div>')
+      :'<div class="grp a">'+reihe(r.a,d[0],r.b)+'</div>';
+    $('spFeld').innerHTML='<div class="sprech"><div class="spkopf"><span>Wie viele sind es? Tippe die Zahl.</span><span class="spp">⭐ '+punkte+'</span></div><div class="aufg"><span>'+r.a+'</span><span>'+r.op+'</span><span>'+r.b+'</span><span>=</span><span class="loch">&nbsp;</span></div><div class="bild">'+bild+'</div><div class="zahlen">'+Array.from({length:11},(_,i)=>'<button data-z="'+i+'">'+i+'</button>').join('')+'</div></div>';
+    sperre=false;};
+  neu();
+  spRe=async e=>{const b=e.target.closest('[data-z]');if(!b||sperre||!$('spFeld').querySelector('.sprech'))return;
+    if(+b.dataset.z===r.e){sperre=true;b.classList.add('ja');$('spFeld').querySelector('.loch').textContent=r.e;punkte++;$('spFeld').querySelector('.spp').textContent='⭐ '+punkte;
+      await pause(1100);if(spOffen()&&spEnde>Date.now()&&$('spFeld').querySelector('.sprech'))neu();}
+    else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');}};};
+let spRe=null;$('spFeld').addEventListener('click',e=>{if(spRe&&$('spFeld').querySelector('.sprech'))spRe(e);});
 /* Memory (Tiere oder Wort ↔ Bild) */
 const spMemory=wort=>{const paare=mische(wort?SP_WB.slice():SP_TIERE.map(t=>[t,t])).slice(0,6);
   const karten=mische(paare.flatMap((p,i)=>[{k:i,z:wort?'<span class="mw">'+schrift(p[0],false)+'</span>':p[0],w:wort?p[0]:null},{k:i,z:p[1]}]));
@@ -1795,19 +1824,23 @@ const spFlieger=art=>{const feld=document.createElement('div');feld.className='s
   let punkte=0,ziel=null,obj=[],letzt=performance.now(),neuIn=0;
   const neuesZiel=()=>{ziel=mische(BU.slice())[0];kopf.innerHTML='Tippe alle Ballone mit <b class="spz">'+schrift(ziel.g+ziel.k,false)+'</b> <button class="btn leise" id="spHoer">'+IKON_LAUT+'</button> <span class="spp">⭐ '+punkte+'</span>';
     $('spHoer').onclick=()=>{still();if(hatTon(ziel))spiele('laut:'+ziel.g,ziel.v?ziel.k:null,.9);else sprich(ziel.v?ziel.k:ziel.k+ziel.k+ziel.k,.8);};$('spHoer').onclick();};
-  if(art==='bal'){$('spTitel').textContent='Buchstaben-Ballone';neuesZiel();}else{$('spTitel').textContent='Fische fangen';kopf.textContent='Tippe die Fische! 🐟 0';}
+  const neueRechenZiel=()=>{const r=neueRechnung();ziel={g:String(r.e)};kopf.innerHTML='Tippe die Ballone mit dem Ergebnis von <b class="spz">'+r.a+' '+r.op+' '+r.b+'</b> <span class="spp">⭐ '+punkte+'</span>';};
+  if(art==='zb'){$('spTitel').textContent='Zahlen-Ballone';neueRechenZiel();}
+  else if(art==='bal'){$('spTitel').textContent='Buchstaben-Ballone';neuesZiel();}else{$('spTitel').textContent='Fische fangen';kopf.textContent='Tippe die Fische! 🐟 0';}
   const farben=['#ff6b81','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
   const mach=()=>{const W=feld.clientWidth,H=feld.clientHeight,e=document.createElement('button');e.className='spding';
-    if(art==='bal'){const b=Math.random()<.4?ziel:mische(BU.slice())[0];e.dataset.g=b.g;e.innerHTML='<span>'+schrift(Math.random()<.5?b.g:b.k,false)+'</span>';e.style.background=farben[Math.floor(Math.random()*farben.length)];e.classList.add('ballon');
+    if(art==='zb'){const z=Math.random()<.4?ziel.g:String(zz(0,10));e.dataset.g=z;e.innerHTML='<span>'+z+'</span>';e.style.background=farben[Math.floor(Math.random()*farben.length)];e.classList.add('ballon');
+      obj.push({e,x:20+Math.random()*(W-110),y:H+10,vx:0,vy:-(35+Math.random()*30)});}
+    else if(art==='bal'){const b=Math.random()<.4?ziel:mische(BU.slice())[0];e.dataset.g=b.g;e.innerHTML='<span>'+schrift(Math.random()<.5?b.g:b.k,false)+'</span>';e.style.background=farben[Math.floor(Math.random()*farben.length)];e.classList.add('ballon');
       obj.push({e,x:20+Math.random()*(W-110),y:H+10,vx:0,vy:-(40+Math.random()*35)});}
     else{const f=mische(['🐟','🐠','🐡','🦈','🐙','🦀'])[0],links=Math.random()<.5;e.textContent=f;e.classList.add('fisch');if(!links)e.style.transform='scaleX(-1)';
       obj.push({e,x:links?-80:W+10,y:20+Math.random()*(H-100),vx:(links?1:-1)*(60+Math.random()*70),vy:0,wob:Math.random()*6});}
     feld.appendChild(e);};
   feld.addEventListener('pointerdown',e=>{const t=e.target.closest('.spding');if(!t||t.classList.contains('weg'))return;
     if(art==='fi'||t.dataset.g===ziel.g){t.classList.add('weg');punkte++;setTimeout(()=>t.remove(),350);obj=obj.filter(o=>o.e!==t);
-      if(art==='fi')kopf.textContent='Tippe die Fische! 🐟 '+punkte;else{kopf.querySelector('.spp').textContent='⭐ '+punkte;if(punkte%6===0)neuesZiel();}}
+      if(art==='fi')kopf.textContent='Tippe die Fische! 🐟 '+punkte;else{kopf.querySelector('.spp').textContent='⭐ '+punkte;if(art==='zb'){if(punkte%3===0)neueRechenZiel();}else if(punkte%6===0)neuesZiel();}}
     else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');}});
-  const schritt=now=>{const dt=Math.min(.05,(now-letzt)/1000);letzt=now;neuIn-=dt;if(neuIn<=0){mach();neuIn=art==='bal'?.9:1.1;}
+  const schritt=now=>{const dt=Math.min(.05,(now-letzt)/1000);letzt=now;neuIn-=dt;if(neuIn<=0){mach();neuIn=art==='fi'?1.1:.9;}
     const W=feld.clientWidth,H=feld.clientHeight;
     obj=obj.filter(o=>{o.x+=o.vx*dt;o.y+=o.vy*dt+(o.wob?Math.sin(now/300+o.wob)*0.6:0);o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';
       const raus=o.y<-120||o.x<-120||o.x>W+120;if(raus)o.e.remove();return !raus;});
@@ -1825,7 +1858,7 @@ const spMalen=()=>{$('spTitel').textContent='Malen';const F=['#23202a','#e5484d'
   $('spFeld').querySelector('.spfarben').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.weg){g.fillStyle='#fff';g.fillRect(0,0,r.width,r.height);return;}g.strokeStyle=b.dataset.f;$('spFeld').querySelectorAll('.spfarben button').forEach(x=>x.classList.toggle('an',x===b));});};
 $('spFeld').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(!b)return;const a=b.dataset.sp;still();
-  if(a==='tm')spMemory(false);else if(a==='wm')spMemory(true);else if(a==='bal'||a==='fi')spFlieger(a);else spMalen();});
+  if(a==='tm')spMemory(false);else if(a==='wm')spMemory(true);else if(a==='bal'||a==='fi'||a==='zb')spFlieger(a);else if(a==='re')spRechnen();else spMalen();});
 
 /* ---------- Reiter ---------- */
 const reiter=['bu','si','wo','ho','di','ld','dt','lk','ge','el'];
