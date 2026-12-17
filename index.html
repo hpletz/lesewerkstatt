@@ -158,6 +158,7 @@ main{flex:1;min-height:0}
 .wogr{flex-basis:100%;text-align:left;font:inherit;font-size:17px;font-weight:700;border:0;border-radius:10px;background:var(--blauf);color:var(--ink);padding:6px 12px;cursor:pointer}
 .wogr small{font-weight:400;color:var(--soft)}
 .wogr.offen{background:var(--blau);color:#fff}.wogr.offen small{color:#dde7ff}
+.wuerfel{display:flex;justify-content:center;align-items:center;gap:24px;margin-bottom:14px}.wuerfel .w{font-size:96px;line-height:1;color:#23202a}.wuerfel .wort{font-size:56px}
 .lkarte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;border:2px solid var(--ink);border-radius:6px;background:#fff;padding:10px 14px}
 .lzeile.satz{justify-content:flex-start;gap:6px 26px}
 .lzeile{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:6px 18px;font-size:clamp(34px,5vw,60px);line-height:1.15;padding:4px 0;border-bottom:1px solid var(--line)}
@@ -344,7 +345,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
 <body>
 <header>
   <div class="kopf">
-    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.04</small></h1><span class="ztext" id="uhrMin"></span></div>
+    <div class="kzeile"><h1>Lesewerkstatt <small id="version" style="font-size:.7em;font-weight:400;color:var(--soft)">2.05</small></h1><span class="ztext" id="uhrMin"></span></div>
     <button class="zbar" id="uhr" aria-label="Übungszeit heute"><span class="zspur" id="zSpur"></span><span class="zfill" id="zFill"></span><span class="zlaeufer" id="zLaeufer">🐢</span><span class="zziel">🏆</span></button>
   </div>
   <div class="tempo" role="group" aria-label="Sprechtempo"><button data-sp="0.4" aria-label="extrem langsam">🦥</button><button data-sp="0.55" aria-label="ganz langsam">🐌</button><button data-sp="0.75" aria-label="langsam">🐢</button><button data-sp="1" aria-label="normal">🐇</button></div>
@@ -529,6 +530,7 @@ body.tont nav .tab{pointer-events:none;opacity:.6}
         <button class="chip" data-m="rei" aria-pressed="false">Reime</button>
         <button class="chip" data-m="wor" aria-pressed="false">Wörter</button>
         <button class="chip" data-m="sat" aria-pressed="false">Sätze</button>
+        <button class="chip" data-m="wue" aria-pressed="false">🎲 Würfelsätze</button>
       </div>
       <p class="hint">Lies das blau Umrandete laut vor! Tipp eine Silbe an, dann hörst du, ob du richtig gelesen hast. Etwas anderes antippen = das üben.</p>
       <div class="row"><button class="btn" id="lkVor"></button><button class="btn leise" id="lkNeu"></button></div>
@@ -1442,6 +1444,9 @@ const LK_SAETZE=[['Ich','le-se','im',['🛏️','Bett']],['Ich','le-se','am',['�
   /* Lesebuch S. 37 „Wo?“ – Ganzwort ist; [Bild, Wort, Deko, Satzzeichen] */
   ['Wo','ist','Ma-ri-o?'],['Ist','Ma-ri-o','im',['🚗','Auto',0,'?']],['Wo','ist','Sa-ra?'],['Sa-ra','ist','im',['🚗','Auto']],
   ['Wo','ist','Sa-mi-ra?'],['Wo','ist','Sa-lo-me?'],['Ist','Sa-lo-me','im',['🏠','Haus',0,'?']],['Wo','ist','La-ra?'],['Ar-me','La-ra!']];
+/* Würfelsätze (Blatt 17.12.): zwei Würfel – links Wo/Wer, rechts ein Name, dazwischen „ist“, am Ende „?“ */
+const LK_WUE=[['🏫',['Ro-si','Su-si','Sa-ra','Ma-ri-o','Ro-mi','Ma-ri-a']],['🏠',['Sa-mi-ra','Ma-ra','U-we','Mi-ra','Sa-lo-me','Sa-mu-el']]];
+const WUE_F=['⚀','⚁','⚂','⚃','⚄','⚅'];let lkWueRollt=false;
 /* Wörterkarte vom Winterblatt (wie im Rahmen auf dem Blatt) */
 const LK_WOERTER=['Ro-se Ro-si Ro-mi','Sa-ra La-ra Ma-ra','Mi-ra Ma-ri-o Ma-ri-a','Sa-mi-ra Sa-lo-me ro-sa','wo so ist','Li-sa was Wil-ma','will La-ma Ma-mi','Wel-le wo Wil-li','Wal was Wol-le','will so-was wem','Wil-ma Wil-li E-mil','E-mi-li-a El-sa Li-am','Le-a Li-sa Su-si','Il-se I-sa Si-si'];
 let lkArt='sil',lkZeilen=[],lkGelesen=0,lkWahl=0;
@@ -1459,7 +1464,17 @@ const neueLk=()=>{
   else if(lkArt==='paa'){const q=mische(LK_PAARE);lkZeilen=Array.from({length:4},(_,i)=>({t:q.slice(i*2,i*2+2).join('|')}));}
   else if(lkArt==='rei')lkZeilen=mische(LK_REIME).slice(0,4).map(z=>({t:z}));
   else if(lkArt==='wor')lkZeilen=mische(LK_WOERTER).slice(0,4).map(z=>({woe:z}));
+  else if(lkArt==='wue'){const t=Math.floor(Math.random()*2),a=Math.floor(Math.random()*6),b=Math.floor(Math.random()*6);
+    lkZeilen=[{satz:[a%2?'Wer':'Wo','ist',LK_WUE[t][1][b]+'?'],wue:[t,a,b]}];}
   else lkZeilen=mische(LK_SAETZE).slice(0,3).map(z=>({satz:z}));
+  $('lkNeu').querySelector('span').textContent=lkArt==='wue'?'🎲 Würfeln':'Neue Karte';
+  if(lkArt==='wue'){const[t,a,b]=lkZeilen[0].wue;
+    $('lkKarte').innerHTML='<div class="wuerfel"><span class="wort">'+LK_WUE[t][0]+'</span><span class="w" id="wueA">'+WUE_F[a]+'</span><span class="w" id="wueB">'+WUE_F[b]+'</span></div><div class="lzeile satz" data-z="0">'+lkZeilen[0].satz.map(lkWort).join(' ')+'</div>';
+    lkWahl=0;lkMarkiere();
+    if(!lkWueRollt){lkWueRollt=true;const z=$('lkKarte').querySelector('.lzeile');z.style.visibility='hidden';let n=0;
+      const tick=()=>{if(!$('wueA'))return lkWueRollt=false;if(n++<9){$('wueA').textContent=WUE_F[Math.floor(Math.random()*6)];$('wueB').textContent=WUE_F[Math.floor(Math.random()*6)];setTimeout(tick,70);}
+        else{$('wueA').textContent=WUE_F[a];$('wueB').textContent=WUE_F[b];z.style.visibility='';lkWueRollt=false;}};tick();}
+    return;}
   $('lkKarte').innerHTML=lkZeilen.map((z,i)=>'<div class="lzeile'+(z.satz||z.woe?' satz':'')+'" data-z="'+i+'">'+(z.woe?z.woe.split(' ').map(lkWort).join(' '):z.satz?z.satz.map(w=>Array.isArray(w)?'<button class="lbild" data-b="'+esc(w[1])+'"'+(w[2]?' data-deko="1"':'')+' aria-label="'+esc(w[1])+'">'+w[0]+'</button><span class="lpunkt" style="margin-left:-20px">'+(w[3]||'.')+'</span>':lkWort(w)).join(' '):
     z.t.split(/[|]/).map(g=>'<span class="lwort lseg" style="gap:10px">'+g.split(' ').map(lkSil).join('')+'</span>').join(''))+'</div>').join('');
   lkWahl=0;lkMarkiere();
